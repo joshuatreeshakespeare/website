@@ -1,0 +1,15 @@
+import { z } from "zod";
+
+const text = z.string({ error: (issue) => (issue.input === undefined ? "is missing" : "should be text") });
+
+const frontMatterSchema = z.strictObject({ title: text, description: text });
+
+function describeIssue(issue: z.core.$ZodIssue): string[] {
+  if (issue.code === "unrecognized_keys") return issue.keys.map((key) => `${key} isn't a setting the site knows`);
+  return [`${issue.path.join(".")} ${issue.message}`];
+}
+
+export function validateFrontMatter(frontMatter: unknown): string[] {
+  const result = frontMatterSchema.safeParse(frontMatter);
+  return result.success ? [] : result.error.issues.flatMap(describeIssue);
+}
