@@ -25,8 +25,11 @@ export function selectHugoRelease(versionFile: string, platform: Platform): Hugo
     throw new Error(`No pinned Hugo release file for ${platform.os} ${platform.arch}`);
   }
   const [expectedHash = ""] = checksumLine.split("  ");
-  const downloadUrl = `https://github.com/gohugoio/hugo/releases/download/v${version}/${fileName}`;
-  return { version, fileName, expectedHash, downloadUrl };
+  return { version, fileName, expectedHash, downloadUrl: hugoReleaseDownloadUrl(version, fileName) };
+}
+
+export function hugoReleaseDownloadUrl(version: string, fileName: string): string {
+  return `https://github.com/gohugoio/hugo/releases/download/v${version}/${fileName}`;
 }
 
 export function installedHugoPath(versionFile: string): string {
