@@ -1,0 +1,5 @@
+node_modules/
+.tools/
+public/
+resources/
+.hugo_build.lock

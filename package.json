@@ -1,0 +1,15 @@
+{
+  "name": "jtsc-website",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "setup": "bun scripts/install-hugo.ts",
+    "hugo": "bun scripts/hugo.ts",
+    "build": "bun scripts/hugo.ts build --panicOnWarning",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.5",
+    "typescript": "^7.0.2"
+  }
+}
