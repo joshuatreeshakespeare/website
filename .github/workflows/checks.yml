@@ -26,6 +26,7 @@ jobs:
           kind=$(bun run classify:change "origin/$BASE_BRANCH")
           echo "kind=$kind" >> "$GITHUB_OUTPUT"
           echo "checks found a $kind against $BASE_BRANCH." | tee -a "$GITHUB_STEP_SUMMARY"
+      - run: bun run check:front-matter
       - if: steps.change.outputs.kind == 'Developer change'
         run: bun run format:check
       - if: steps.change.outputs.kind == 'Developer change'
