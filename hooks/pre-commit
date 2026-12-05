@@ -8,3 +8,4 @@ bun run lint
 bun run lint:css
 bun run typecheck
 bun test
+bun run check:front-matter
