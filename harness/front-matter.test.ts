@@ -31,4 +31,34 @@ describe("validateFrontMatter", () => {
 
     expect(validateFrontMatter(frontMatter)).toEqual(["tittle isn't a setting the site knows"]);
   });
+
+  test("accepts an image", () => {
+    const frontMatter = { title: "About", description: "Who we are.", image: "cast.jpg" };
+
+    expect(validateFrontMatter(frontMatter)).toEqual([]);
+  });
+
+  test("reports an image that isn't text", () => {
+    const frontMatter = { title: "About", description: "Who we are.", image: true };
+
+    expect(validateFrontMatter(frontMatter)).toEqual(["image should be text"]);
+  });
+
+  test("accepts the name of a menu", () => {
+    const frontMatter = { title: "About", description: "Who we are.", menu: "main" };
+
+    expect(validateFrontMatter(frontMatter)).toEqual([]);
+  });
+
+  test("accepts a menu entry with its settings", () => {
+    const frontMatter = { title: "About", description: "Who we are.", menu: { main: { weight: 2 } } };
+
+    expect(validateFrontMatter(frontMatter)).toEqual([]);
+  });
+
+  test("reports a menu that is neither a name nor entries", () => {
+    const frontMatter = { title: "About", description: "Who we are.", menu: 2 };
+
+    expect(validateFrontMatter(frontMatter)).toEqual(["menu should name a menu or give its menu entries"]);
+  });
 });
