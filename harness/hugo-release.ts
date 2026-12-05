@@ -8,9 +8,13 @@ export type HugoRelease = {
 };
 
 const releaseFileSuffixes: Record<string, string> = {
-  "linux x64": "linux-amd64.tar.gz",
   "darwin arm64": "darwin-universal.pkg",
+  "linux x64": "linux-amd64.tar.gz",
 };
+
+export function hugoReleaseFileNames(version: string): string[] {
+  return Object.values(releaseFileSuffixes).map((suffix) => `hugo_${version}_${suffix}`);
+}
 
 export function selectHugoRelease(versionFile: string, platform: Platform): HugoRelease {
   const [, ...checksumLines] = versionFile.trim().split("\n");
