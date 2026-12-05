@@ -18,7 +18,8 @@ jobs:
         with:
           bun-version-file: .bun-version
       - run: bun install --frozen-lockfile
-      - id: change
+      - name: Classify the change
+        id: change
         env:
           BASE_BRANCH: ${{ github.base_ref || github.event.repository.default_branch }}
         run: |
