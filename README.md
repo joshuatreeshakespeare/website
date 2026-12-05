@@ -18,7 +18,7 @@ bun run hugo server
 bun test
 ```
 
-The pre-commit hook in `hooks/` runs the fast checks: the Bun and Hugo version checks (installing the pinned Hugo when it's missing), `format:check`, `lint`, `lint:css`, `typecheck` and `bun test`. Each is a script in `package.json` you can run on its own, and the `checks` workflow runs the same ones.
+The pre-commit hook in `hooks/` runs the fast checks: the Bun and Hugo version checks (installing the pinned Hugo when it's missing), `format:check`, `lint`, `lint:css`, `typecheck` and `bun test`. Each is a script in `package.json` you can run on its own, and the `checks` workflow runs the same ones. On a Content change, where every changed path is under `content/`, `checks` skips them and only builds and checks the site; `bun run classify:change` shows which kind your branch is against `origin/main`.
 
 The repo installs its own Hugo and never uses one found on your machine ([ADR 0001](docs/adr/0001-repo-installs-its-own-hugo.md)). `.hugo-version` holds the version on its first line, followed by lines copied from that release's `checksums.txt` for each platform's release file. To upgrade, change all of them together.
 
