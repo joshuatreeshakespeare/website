@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { findUnresolvedReferences } from "./internal-links.ts";
+import { describeUnresolvedReference, findUnresolvedReferences } from "./internal-links.ts";
 
 const baseUrl = "https://joshuatreeshakespeare.github.io/website/";
 
@@ -53,5 +53,13 @@ describe("findUnresolvedReferences", () => {
     const site = { "index.html": '<a href="mailto:info@example.org">Email us</a>' };
 
     expect(findUnresolvedReferences(site, baseUrl)).toEqual([]);
+  });
+});
+
+describe("describeUnresolvedReference", () => {
+  test("names the page and the reference that doesn't resolve", () => {
+    const description = describeUnresolvedReference({ page: "/about/", reference: "/website/workshop/" });
+
+    expect(description).toBe("/about/: /website/workshop/ doesn't resolve");
   });
 });

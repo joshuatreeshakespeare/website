@@ -35,3 +35,7 @@ export function findUnresolvedReferences(site: BuiltSite, baseUrl: string): Unre
       .map((reference) => ({ page: pagePath(filePath), reference }));
   });
 }
+
+export function describeUnresolvedReference({ page, reference }: UnresolvedReference): string {
+  return `${page}: ${reference} doesn't resolve`;
+}
