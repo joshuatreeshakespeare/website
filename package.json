@@ -7,12 +7,15 @@
     "hugo": "bun scripts/hugo.ts",
     "build": "bun scripts/hugo.ts build --panicOnWarning",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@types/bun": "^1.4.5",
     "eslint": "^10.16.0",
+    "prettier": "^3.10.2",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.74.0"
   }
