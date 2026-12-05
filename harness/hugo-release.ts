@@ -34,5 +34,6 @@ export function hugoInstallDirectory(version: string): string {
 }
 
 function pinnedVersion(versionFile: string): string {
-  return versionFile.trim().split("\n")[0]!.trim();
+  const [version = ""] = versionFile.trim().split("\n");
+  return version.trim();
 }
