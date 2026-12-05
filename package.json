@@ -12,7 +12,8 @@
     "format:check": "prettier --check .",
     "lint:css": "stylelint --allow-empty-input \"**/*.css\"",
     "check:bun": "bun scripts/check-bun-version.ts",
-    "check:hugo": "bun scripts/check-hugo-version.ts"
+    "check:hugo": "bun scripts/check-hugo-version.ts",
+    "prepare": "git config core.hooksPath hooks"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
