@@ -4,6 +4,7 @@ export type HugoRelease = {
   version: string;
   fileName: string;
   expectedHash: string;
+  downloadUrl: string;
 };
 
 const releaseFileSuffixes: Record<string, string> = {
@@ -12,13 +13,26 @@ const releaseFileSuffixes: Record<string, string> = {
 };
 
 export function selectHugoRelease(versionFile: string, platform: Platform): HugoRelease {
-  const [versionLine = "", ...checksumLines] = versionFile.trim().split("\n");
-  const version = versionLine.trim();
+  const [, ...checksumLines] = versionFile.trim().split("\n");
+  const version = pinnedVersion(versionFile);
   const fileName = `hugo_${version}_${releaseFileSuffixes[`${platform.os} ${platform.arch}`]}`;
   const checksumLine = checksumLines.find((line) => line.endsWith(`  ${fileName}`));
   if (checksumLine === undefined) {
     throw new Error(`No pinned Hugo release file for ${platform.os} ${platform.arch}`);
   }
   const [expectedHash = ""] = checksumLine.split("  ");
-  return { version, fileName, expectedHash };
+  const downloadUrl = `https://github.com/gohugoio/hugo/releases/download/v${version}/${fileName}`;
+  return { version, fileName, expectedHash, downloadUrl };
+}
+
+export function installedHugoPath(versionFile: string): string {
+  return `${hugoInstallDirectory(pinnedVersion(versionFile))}/hugo`;
+}
+
+export function hugoInstallDirectory(version: string): string {
+  return `.tools/hugo/${version}`;
+}
+
+function pinnedVersion(versionFile: string): string {
+  return versionFile.trim().split("\n")[0]!.trim();
 }

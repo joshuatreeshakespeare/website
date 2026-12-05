@@ -6,6 +6,7 @@ const release = {
   version: "0.171.1",
   fileName: "hugo_0.171.1_linux-amd64.tar.gz",
   expectedHash: "a30d29889401b19712f1994e7083d32588d28a23040b7c9e85025ea820258fd8",
+  downloadUrl: "https://github.com/gohugoio/hugo/releases/download/v0.171.1/hugo_0.171.1_linux-amd64.tar.gz",
 };
 
 describe("refuseUnlessHashMatches", () => {

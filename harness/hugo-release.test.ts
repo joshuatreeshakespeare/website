@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { selectHugoRelease } from "./hugo-release.ts";
+import { installedHugoPath, selectHugoRelease } from "./hugo-release.ts";
 
 const versionFile = `0.171.1
 b73248d5343272af5ba9b7b31910afcb5cee34352ef05a6e3b0a89217abdb6b6  hugo_0.171.1_darwin-universal.pkg
@@ -29,5 +29,21 @@ describe("selectHugoRelease", () => {
     const selectForWindows = () => selectHugoRelease(versionFile, { os: "win32", arch: "x64" });
 
     expect(selectForWindows).toThrow("No pinned Hugo release file for win32 x64");
+  });
+
+  test("downloads from the official gohugoio/hugo release", () => {
+    const release = selectHugoRelease(versionFile, { os: "linux", arch: "x64" });
+
+    expect(release.downloadUrl).toBe(
+      "https://github.com/gohugoio/hugo/releases/download/v0.171.1/hugo_0.171.1_linux-amd64.tar.gz",
+    );
+  });
+});
+
+describe("installedHugoPath", () => {
+  test("keys the installed Hugo by version inside the tools folder", () => {
+    const path = installedHugoPath(versionFile);
+
+    expect(path).toBe(".tools/hugo/0.171.1/hugo");
   });
 });
