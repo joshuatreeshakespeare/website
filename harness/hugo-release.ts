@@ -14,7 +14,7 @@ const releaseFileSuffixes: Record<string, string> = {
 
 export function selectHugoRelease(versionFile: string, platform: Platform): HugoRelease {
   const [, ...checksumLines] = versionFile.trim().split("\n");
-  const version = pinnedVersion(versionFile);
+  const version = pinnedHugoVersion(versionFile);
   const fileName = `hugo_${version}_${releaseFileSuffixes[`${platform.os} ${platform.arch}`]}`;
   const checksumLine = checksumLines.find((line) => line.endsWith(`  ${fileName}`));
   if (checksumLine === undefined) {
@@ -26,14 +26,14 @@ export function selectHugoRelease(versionFile: string, platform: Platform): Hugo
 }
 
 export function installedHugoPath(versionFile: string): string {
-  return `${hugoInstallDirectory(pinnedVersion(versionFile))}/hugo`;
+  return `${hugoInstallDirectory(pinnedHugoVersion(versionFile))}/hugo`;
 }
 
 export function hugoInstallDirectory(version: string): string {
   return `.tools/hugo/${version}`;
 }
 
-function pinnedVersion(versionFile: string): string {
+export function pinnedHugoVersion(versionFile: string): string {
   const [version = ""] = versionFile.trim().split("\n");
   return version.trim();
 }
