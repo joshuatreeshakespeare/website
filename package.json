@@ -11,7 +11,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint:css": "stylelint --allow-empty-input \"**/*.css\"",
-    "check:bun": "bun scripts/check-bun-version.ts"
+    "check:bun": "bun scripts/check-bun-version.ts",
+    "check:hugo": "bun scripts/check-hugo-version.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
