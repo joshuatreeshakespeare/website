@@ -1,0 +1,24 @@
+export type Platform = { os: string; arch: string };
+
+export type HugoRelease = {
+  version: string;
+  fileName: string;
+  expectedHash: string;
+};
+
+const releaseFileSuffixes: Record<string, string> = {
+  "linux x64": "linux-amd64.tar.gz",
+  "darwin arm64": "darwin-universal.pkg",
+};
+
+export function selectHugoRelease(versionFile: string, platform: Platform): HugoRelease {
+  const [versionLine = "", ...checksumLines] = versionFile.trim().split("\n");
+  const version = versionLine.trim();
+  const fileName = `hugo_${version}_${releaseFileSuffixes[`${platform.os} ${platform.arch}`]}`;
+  const checksumLine = checksumLines.find((line) => line.endsWith(`  ${fileName}`));
+  if (checksumLine === undefined) {
+    throw new Error(`No pinned Hugo release file for ${platform.os} ${platform.arch}`);
+  }
+  const [expectedHash = ""] = checksumLine.split("  ");
+  return { version, fileName, expectedHash };
+}
