@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { validateFrontMatter } from "./front-matter.ts";
+import { describeFrontMatterProblem, validateFrontMatter } from "./front-matter.ts";
 
 describe("validateFrontMatter", () => {
   test("accepts a title and a description", () => {
@@ -60,5 +60,13 @@ describe("validateFrontMatter", () => {
     const frontMatter = { title: "About", description: "Who we are.", menu: 2 };
 
     expect(validateFrontMatter(frontMatter)).toEqual(["menu should name a menu or give its menu entries"]);
+  });
+});
+
+describe("describeFrontMatterProblem", () => {
+  test("names the page and the problem", () => {
+    const description = describeFrontMatterProblem("content/about/index.md", "title is missing");
+
+    expect(description).toBe("content/about/index.md: title is missing");
   });
 });

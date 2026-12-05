@@ -22,3 +22,7 @@ export function validateFrontMatter(frontMatter: unknown): string[] {
   const result = frontMatterSchema.safeParse(frontMatter);
   return result.success ? [] : result.error.issues.flatMap(describeIssue);
 }
+
+export function describeFrontMatterProblem(page: string, problem: string): string {
+  return `${page}: ${problem}`;
+}
