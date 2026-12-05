@@ -16,5 +16,10 @@ jobs:
         with:
           bun-version-file: .bun-version
       - run: bun install --frozen-lockfile
+      - run: bun run format:check
+      - run: bun run lint
+      - run: bun run lint:css
+      - run: bun run typecheck
+      - run: bun test
       - run: bun run setup
       - run: bun run build
