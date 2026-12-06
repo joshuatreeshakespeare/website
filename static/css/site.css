@@ -459,6 +459,7 @@ img {
 .band-partners .band-title {
   margin-bottom: 40px;
   font-size: 19px;
+  line-height: 1.45;
   color: var(--text);
 }
 
@@ -920,7 +921,8 @@ img {
     padding: 16px var(--gutter);
   }
 
-  .site-logo img {
+  .site-logo img,
+  .band-partners img {
     width: 80px;
     height: 80px;
   }
