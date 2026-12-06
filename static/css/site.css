@@ -964,6 +964,10 @@ img {
     font-size: 25px;
   }
 
+  .band-announcement {
+    padding: 24px 0;
+  }
+
   .band-call {
     padding-bottom: 32px;
   }
