@@ -91,7 +91,7 @@ The Joshua Tree Shakespeare Company aims to inspire, educate, and unite desert c
 
 {{< /columns >}}
 
-{{< band title="Contact Us" look="contact" >}}
+{{< message-form title="Contact Us" heading="Send Message" look="contact" >}}
 
 ### Better yet, see us in person!
 
@@ -103,8 +103,12 @@ We will get back to you soon!
 
 {{< contact >}}
 
-{{< /band >}}
+{{< /message-form >}}
 
 {{< facebook title="Social" >}}
 
-{{< coming-soon title="Subscribe" />}}
+{{< subscribe-form title="Subscribe" look="subscribe" >}}
+
+Sign up to hear from us about upcoming shows and events.
+
+{{< /subscribe-form >}}

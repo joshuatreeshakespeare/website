@@ -14,3 +14,5 @@ A page of the fixture site.
 {{< contact text="Sign Up Now" subject="Romeo and Juliet Auditions" >}}
 
 {{< /band >}}
+
+{{< message-form title="Sign Up for Audition Info" />}}

@@ -365,12 +365,6 @@ img {
   line-height: 28px;
 }
 
-.band-contact {
-  --band-width: 532px;
-
-  text-align: center;
-}
-
 .band-contact p {
   margin: 0 0 28px;
 }
@@ -500,6 +494,10 @@ img {
 .band-subscribe p {
   margin: 0 0 28px;
   line-height: 28px;
+}
+
+.band-subscribe .band-title {
+  margin-bottom: 31px;
 }
 
 .band-announcement {
@@ -718,16 +716,6 @@ img {
   text-align: right;
 }
 
-.coming-soon {
-  margin-bottom: 0;
-  line-height: 28px;
-  text-align: center;
-}
-
-.band-title:has(+ .coming-soon) {
-  margin-bottom: 31px;
-}
-
 .band:has(.carousel) {
   padding-right: 0;
   padding-left: 0;
@@ -737,6 +725,126 @@ img {
 .carousel-controls,
 .carousel-thumbnails {
   padding: 0 max(var(--gutter), calc((100% - var(--band-width)) / 2));
+}
+
+.mail-form {
+  margin: 0;
+  text-align: left;
+}
+
+.mail-form-heading {
+  margin: 0 0 24px;
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 1.45;
+  letter-spacing: 1px;
+}
+
+.mail-field {
+  position: relative;
+  margin: 0 0 24px;
+}
+
+.mail-field input,
+.mail-field textarea {
+  display: block;
+  width: 100%;
+  height: 60px;
+  padding: 23px 8px 12px;
+  border: 0;
+  border-bottom: 1px solid rgb(226 226 226);
+  border-radius: 0;
+  font:
+    14px / 23.94px Montserrat,
+    Arial,
+    sans-serif;
+  color: rgb(71 71 71);
+  background: white;
+}
+
+.mail-field textarea {
+  height: 117px;
+  resize: vertical;
+}
+
+.mail-field label {
+  position: absolute;
+  top: 18px;
+  left: 8px;
+  font-size: 14px;
+  line-height: 24px;
+  color: rgb(71 71 71);
+  pointer-events: none;
+}
+
+.mail-field :focus + label,
+.mail-field :not(:placeholder-shown) + label {
+  top: 2px;
+  font-size: 12px;
+}
+
+.mail-send {
+  margin: 0;
+  text-align: center;
+}
+
+.mail-send button {
+  display: inline-flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 56px;
+  padding: 8px 12px;
+  border: 1px solid currentcolor;
+  border-radius: 0;
+  font:
+    700 14px / normal Montserrat,
+    Arial,
+    sans-serif;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--link);
+  background: none;
+  cursor: pointer;
+}
+
+.mail-send button::before,
+.mail-send button::after {
+  width: 16px;
+  border-top: 1px solid currentcolor;
+  content: "";
+}
+
+.mail-form-message .mail-send button {
+  min-width: 123px;
+  justify-content: center;
+}
+
+.mail-form-subscribe {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+}
+
+.mail-form-subscribe .mail-field {
+  flex: 1;
+  margin: 0;
+}
+
+.mail-form-subscribe .mail-field input {
+  height: 56px;
+}
+
+.band-subscribe .mail-send button {
+  max-width: 218px;
+}
+
+.band-subscribe p + .mail-form {
+  margin-top: -16px;
+}
+
+.band:not(.band-contact) > .mail-form-message {
+  max-width: 725px;
+  margin: 0 auto;
 }
 
 .facebook {

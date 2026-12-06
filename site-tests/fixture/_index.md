@@ -36,14 +36,18 @@ A column's words.
 
 {{< /columns >}}
 
-{{< coming-soon title="Subscribe" />}}
-
-{{< band title="Contact Us" look="contact" >}}
+{{< message-form title="Contact Us" heading="Send Message" look="contact" >}}
 
 ### Write to us
 
 {{< contact >}}
 
-{{< /band >}}
+{{< /message-form >}}
+
+{{< subscribe-form title="Subscribe" >}}
+
+Sign up to hear from us.
+
+{{< /subscribe-form >}}
 
 {{< facebook title="Social" >}}

@@ -1,0 +1,13 @@
+{{- /* A form whose button opens an email to the contact setting; without JavaScript it sends the subject and the field named body. */ -}}
+{{- $id := .id }}
+{{- $fields := dict
+  "name" `<p class="mail-field"><input id="%[1]s-name" name="name" type="text" autocomplete="name" placeholder=" "><label for="%[1]s-name">Name</label></p>`
+  "email" `<p class="mail-field"><input id="%[1]s-email" name="email" type="email" autocomplete="email" required placeholder=" "><label for="%[1]s-email">Email*</label></p>`
+  "subscriber" `<p class="mail-field"><input id="%[1]s-email" name="body" type="email" autocomplete="email" required placeholder=" "><label for="%[1]s-email">Email</label></p>`
+  "message" `<p class="mail-field"><textarea id="%[1]s-message" name="body" rows="4" placeholder=" "></textarea><label for="%[1]s-message">Message</label></p>`
+}}
+{{- $controls := slice }}
+{{- range .fields }}{{ $controls = $controls | append (printf (index $fields .) $id) }}{{ end }}
+{{- $heading := "" }}
+{{- with .heading }}{{ $heading = printf "<h3 class=\"mail-form-heading\">%s</h3>" . }}{{ end }}
+{{- return printf "<form class=\"mail-form mail-form-%s\" action=\"mailto:%s\" method=\"get\" data-mail-form>%s<input type=\"hidden\" name=\"subject\" value=\"%s\">%s<p class=\"mail-send\"><button type=\"submit\">%s</button></p></form>" .shape site.Params.contact $heading (.subject | htmlEscape) (delimit $controls "") .button }}

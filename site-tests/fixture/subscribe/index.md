@@ -9,10 +9,10 @@ menu:
     name: Subscribe
 ---
 
-{{< coming-soon >}}
+{{< subscribe-form subject="Subscribe" button="Join our mailing list" >}}
 
 # Fixture subscribe
 
-Words before the coming-soon message.
+Words before the form.
 
-{{< /coming-soon >}}
+{{< /subscribe-form >}}

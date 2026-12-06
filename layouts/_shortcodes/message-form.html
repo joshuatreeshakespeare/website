@@ -1,0 +1,6 @@
+{{- $form := partial "mail-form.html" (dict "id" (printf "message-form-%d" .Ordinal) "shape" "message" "heading" (.Get "heading") "subject" (.Get "subject" | default (.Get "title")) "fields" (slice "name" "email" "message") "button" "Send") }}
+{{- $body := $form }}
+{{- with .Inner }}
+{{- $body = printf "<div class=\"columns\"><div class=\"column\">%s</div><div class=\"column\">%s</div></div>" $form (. | $.Page.RenderString (dict "display" "block")) }}
+{{- end }}
+{{- partial "shortcode-band.html" (dict "shortcode" . "body" ($body | safeHTML)) }}

@@ -15,10 +15,13 @@ A page is built from sections, each a full-width band:
 - `{{< band title="..." >}}` ... `{{< /band >}}` holds words and images. `title` is optional.
 - `{{< gallery title="..." >}}` ... `{{< /gallery >}}` lays out its images row by row in three columns, two on a phone, each image in the shortest column so far.
 - `{{< columns title="..." >}}` ... `{{< /columns >}}` sets its parts side by side, separated by a line of three dashes (`---`); on a phone they stack.
-- `{{< coming-soon title="..." />}}` says mailing-list sign-up is coming soon, with the Facebook link. Written `{{< coming-soon >}}` ... `{{< /coming-soon >}}`, it shows its words before that message.
+- `{{< message-form title="..." heading="..." >}}` ... `{{< /message-form >}}` shows a form for a name, an email and a message, with the words beside it; written `{{< message-form title="..." />}}` it shows the form alone.
+- `{{< subscribe-form title="..." button="..." >}}` ... `{{< /subscribe-form >}}` shows its words, then a form for an email. `button` names its button, Sign up unless given.
 - `{{< facebook title="..." >}}` shows the Facebook icon, linked.
 - `{{< carousel title="..." >}}` ... `{{< /carousel >}}` shows its images one at a time, with thumbnails below. With JavaScript it moves on every five seconds, unless the visitor prefers reduced motion, with Previous photo, Pause slideshow and Next photo buttons; without it, the photos scroll sideways and the thumbnails link to them.
 - `{{< scrolling title="..." >}}` ... `{{< /scrolling >}}` scrolls its words and images across the band in one line, with a Pause scrolling switch. For a visitor who prefers reduced motion it stays still.
+
+A form's button opens an email to the contact address, its subject the form's `subject` or else its `title`, and its body each field's label and value. Without JavaScript it still opens the email, with the subject and the message or the subscriber's email in its body.
 
 Inside a section, `{{< contact >}}` writes the contact address, linked to send it an email (`text="..."` names the link instead, and `subject="..."` fills in the email's subject), `{{< address >}}` writes the street address, and `{{< zeffy >}}` writes the Zeffy link.
 

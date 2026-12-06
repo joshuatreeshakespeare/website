@@ -17,7 +17,7 @@ Whether you're an experienced performer or have never stepped onto a stage befor
 
 {{< /band >}}
 
-{{< coming-soon title="Sign Up for Audition Info" />}}
+{{< message-form title="Sign Up for Audition Info" />}}
 
 {{< columns title="The Director - liz wessel" look="director" >}}
 

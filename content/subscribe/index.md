@@ -9,10 +9,10 @@ menu:
     name: Subscribe
 ---
 
-{{< coming-soon look="subscribe" >}}
+{{< subscribe-form look="subscribe" subject="Subscribe" button="Join our mailing list" >}}
 
 # The Story Continues.
 
 Stay connected with Shakespeare in the desert! Join the Joshua Tree Shakespeare Company mailing list for news about upcoming productions, special events, auditions, and more.
 
-{{< /coming-soon >}}
+{{< /subscribe-form >}}

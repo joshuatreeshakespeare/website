@@ -8,10 +8,7 @@ test("every Facebook link on the home page goes to the Facebook setting", async 
     .getByRole("link", { name: /Facebook/ })
     .evaluateAll((links) => links.map((link) => link.getAttribute("href")));
 
-  expect(hrefs).toEqual([
-    "https://www.facebook.com/fixture-facebook-page",
-    "https://www.facebook.com/fixture-facebook-page",
-  ]);
+  expect(hrefs).toEqual(["https://www.facebook.com/fixture-facebook-page"]);
 });
 
 test("every contact link on the home page mails the contact setting", async ({ page }) => {
@@ -35,15 +32,6 @@ test("the header and footer Donate links go to the donate setting", async ({ pag
     "https://www.zeffy.com/en-US/donation-form/fixture-donation",
     "https://www.zeffy.com/en-US/donation-form/fixture-donation",
   ]);
-});
-
-test("the Subscribe page's Facebook link goes to the Facebook setting", async ({ page }) => {
-  await page.goto(new URL("subscribe/", siteUrl(unsearchableSite)).href);
-
-  await expect(page.getByRole("link", { name: "Follow us on Facebook" })).toHaveAttribute(
-    "href",
-    "https://www.facebook.com/fixture-facebook-page",
-  );
 });
 
 test("the Workshop page's Zeffy link goes to the zeffy setting", async ({ page }) => {
