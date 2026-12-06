@@ -38,4 +38,12 @@ A column's words.
 
 {{< coming-soon title="Subscribe" >}}
 
+{{< band title="Contact Us" look="contact" >}}
+
+### Write to us
+
+{{< contact >}}
+
+{{< /band >}}
+
 {{< facebook title="Social" >}}

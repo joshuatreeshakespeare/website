@@ -18,9 +18,11 @@ A page is built from sections, each a full-width band:
 - `{{< coming-soon title="..." >}}` says mailing-list sign-up is coming soon, with the Facebook link.
 - `{{< facebook title="..." >}}` shows the Facebook icon, linked.
 
+Inside a section, `{{< contact >}}` writes the contact address, linked to send it an email.
+
 Each also takes a `look`: `story`, `cast`, `about`, `contact` or `peach`. A section can't hold another section.
 
-The Facebook, donate and Zeffy links, and the address in the footer, are set once in `hugo.toml` under `[params]`.
+The Facebook, donate and Zeffy links, the contact address, and the street address in the footer, are set once in `hugo.toml` under `[params]`.
 
 ## Developing
 

@@ -103,6 +103,8 @@ We will get back to you soon!
 
 ### Joshua Tree Shakespeare Company
 
+{{< contact >}}
+
 {{< /band >}}
 
 {{< facebook title="Social" >}}
