@@ -6,23 +6,9 @@ export async function commentChangePreview(gh: Gh, pullRequestNumber: number, bo
     await gh(["api", "--method", "GET", `repos/{owner}/{repo}/issues/${pullRequestNumber}/comments?per_page=100`]),
   ) as { id: number; body: string }[];
   const earlierComment = comments.find((comment) => isChangePreviewComment(comment.body));
-  if (earlierComment === undefined) {
-    await gh([
-      "api",
-      "--method",
-      "POST",
-      `repos/{owner}/{repo}/issues/${pullRequestNumber}/comments`,
-      "-f",
-      `body=${body}`,
-    ]);
-  } else {
-    await gh([
-      "api",
-      "--method",
-      "PATCH",
-      `repos/{owner}/{repo}/issues/comments/${earlierComment.id}`,
-      "-f",
-      `body=${body}`,
-    ]);
-  }
+  const [method, path] =
+    earlierComment === undefined
+      ? ["POST", `repos/{owner}/{repo}/issues/${pullRequestNumber}/comments`]
+      : ["PATCH", `repos/{owner}/{repo}/issues/comments/${earlierComment.id}`];
+  await gh(["api", "--method", method, path, "-f", `body=${body}`]);
 }
