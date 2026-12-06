@@ -1,5 +1,5 @@
-import type { Git } from "./changed-paths.ts";
 import type { Gh } from "./gh.ts";
+import type { Git } from "./git.ts";
 import type { PinBumpChange } from "./pin-bump-change.ts";
 import { pinBumpFailureIssue } from "./pin-bump-failure-issue.ts";
 

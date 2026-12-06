@@ -1,4 +1,4 @@
-export type Git = (args: string[]) => Promise<string>;
+import type { Git } from "./git.ts";
 
 export async function readChangedPaths(base: string, git: Git): Promise<string[]> {
   const output = await git(["diff", "--name-only", "-z", "--no-renames", `${base}...HEAD`]);
