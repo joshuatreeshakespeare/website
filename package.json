@@ -32,7 +32,8 @@
     "check": "bun run check:fast && bun run build && bun run check:links && bunx playwright install chromium && bun run test:site",
     "classify:change": "bun scripts/classify-change.ts",
     "bump:pins": "bun scripts/bump-pins.ts",
-    "prepare": "git config core.hooksPath hooks"
+    "prepare": "git config core.hooksPath hooks",
+    "watch:run": "bun scripts/watch-run.ts"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
