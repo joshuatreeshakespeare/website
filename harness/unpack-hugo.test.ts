@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { randomBytes } from "node:crypto";
 import { mkdtemp, readdir, writeFile, mkdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { unpackPkg, unpackTarGz } from "./unpack-hugo.ts";
 
 async function standInReleaseFolder() {
@@ -49,6 +49,24 @@ describe("unpackTarGz", () => {
     await unpackTarGz("hugo_0.171.1_linux-amd64.tar.gz", archive, destination).catch((error: unknown) => error);
 
     expect(await Bun.file(join(destination, "hugo")).exists()).toBe(false);
+  });
+
+  test("leaves no scratch folder beside the installed version", async () => {
+    const archive = await standInLinuxArchive();
+    const destination = join(await mkdtemp(join(tmpdir(), "tools-")), "hugo/0.171.1");
+
+    await unpackTarGz("hugo_0.171.1_linux-amd64.tar.gz", archive, destination);
+
+    expect(await readdir(dirname(destination))).toEqual(["0.171.1"]);
+  });
+
+  test("leaves no scratch folder beside the install when the archive is cut short", async () => {
+    const archive = await standInCutShortLinuxArchive();
+    const destination = join(await mkdtemp(join(tmpdir(), "tools-")), "hugo/0.171.1");
+
+    await unpackTarGz("hugo_0.171.1_linux-amd64.tar.gz", archive, destination).catch((error: unknown) => error);
+
+    expect(await readdir(dirname(destination))).toEqual([]);
   });
 });
 
