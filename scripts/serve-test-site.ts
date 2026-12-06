@@ -1,7 +1,7 @@
 import { buildSite } from "../harness/build-site.ts";
 import { serveFolder } from "../harness/built-folder.ts";
 import { pinnedHugo, readHugoVersionFile } from "../harness/pinned-hugo.ts";
-import { builtFolder, fixtureContentFolder, siteUrl, testSites } from "../site-tests/sites.ts";
+import { builtFolder, siteUrl, testSites } from "../site-tests/sites.ts";
 
 const site = testSites.find(({ name }) => name === process.argv[2]);
 if (site === undefined) {
@@ -13,7 +13,7 @@ await buildSite(hugo, [
   "--config",
   site.configFiles.join(","),
   "--contentDir",
-  fixtureContentFolder,
+  site.contentFolder,
   "--destination",
   builtFolder(site),
   "--baseURL",

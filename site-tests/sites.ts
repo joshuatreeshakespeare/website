@@ -1,22 +1,31 @@
 import { pagePathsIn } from "../harness/built-folder.ts";
 
-export type TestSite = { name: string; port: number; configFiles: string[] };
+export type TestSite = { name: string; port: number; configFiles: string[]; contentFolder: string };
 
-export const fixtureContentFolder = "site-tests/fixture";
+const fixtureContentFolder = "site-tests/fixture";
 
 export const unsearchableSite: TestSite = {
   name: "unsearchable",
   port: 4801,
   configFiles: ["hugo.toml", "site-tests/settings.toml"],
+  contentFolder: fixtureContentFolder,
 };
 
 export const searchableSite: TestSite = {
   name: "searchable",
   port: 4802,
   configFiles: ["hugo.toml", "site-tests/settings.toml", "site-tests/searchable.toml"],
+  contentFolder: fixtureContentFolder,
 };
 
-export const testSites = [unsearchableSite, searchableSite];
+export const realSite: TestSite = {
+  name: "real",
+  port: 4803,
+  configFiles: ["hugo.toml"],
+  contentFolder: "content",
+};
+
+export const testSites = [unsearchableSite, searchableSite, realSite];
 
 export function siteUrl(site: TestSite): string {
   return `http://localhost:${site.port}/website/`;
