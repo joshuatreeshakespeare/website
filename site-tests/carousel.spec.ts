@@ -66,3 +66,37 @@ test("the carousel stays on its photo for a visitor who prefers reduced motion",
 
   await expect(currentPhoto(page)).toHaveAttribute("alt", "The first fixture photo");
 });
+
+function scrollToNextPhoto(page: Page): Promise<void> {
+  return page.getByRole("list", { name: "Photos" }).press("ArrowRight");
+}
+
+test("the carousel marks the photo a visitor scrolls to as showing", async ({ page }) => {
+  await page.goto(workshopPage);
+
+  await scrollToNextPhoto(page);
+
+  await expect(currentPhoto(page)).toHaveAttribute("alt", "The second fixture photo");
+});
+
+test("the carousel moves on from the photo a visitor scrolls to", async ({ page }) => {
+  await page.clock.install();
+  await page.goto(workshopPage);
+  await scrollToNextPhoto(page);
+  await expect(currentPhoto(page)).toHaveAttribute("alt", "The second fixture photo");
+
+  await page.clock.runFor(6000);
+
+  await expect(currentPhoto(page)).toHaveAttribute("alt", "The third fixture photo");
+});
+
+test("the Next photo button gives the next photo its full time", async ({ page }) => {
+  await page.clock.install();
+  await page.goto(workshopPage);
+  await page.clock.runFor(4000);
+  await page.getByRole("button", { name: "Next photo" }).click();
+
+  await page.clock.runFor(4000);
+
+  await expect(currentPhoto(page)).toHaveAttribute("alt", "The second fixture photo");
+});
