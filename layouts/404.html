@@ -1,0 +1,4 @@
+{{ define "main" -}}
+  {{- $body := printf "<h1>Page not found</h1>\n<p>There's no page at this address.</p>\n<p><a href=%q>Go to the home page</a></p>" site.Home.RelPermalink }}
+  {{- partial "band.html" (dict "look" "story" "body" ($body | safeHTML)) }}
+{{- end }}

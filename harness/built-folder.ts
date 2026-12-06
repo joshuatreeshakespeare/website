@@ -11,6 +11,13 @@ function isFolderWithoutSlash(filePath: string, pathname: string): boolean {
   return !pathname.endsWith("/") && existsSync(filePath) && statSync(filePath).isDirectory();
 }
 
+async function notFound(folder: string): Promise<Response> {
+  const notFoundPage = Bun.file(join(folder, "404.html"));
+  return (await notFoundPage.exists())
+    ? new Response(notFoundPage, { status: 404 })
+    : new Response("Not found", { status: 404 });
+}
+
 export function serveFolder(folder: string, port: number, sitePath = "/"): Bun.Server<undefined> {
   return Bun.serve({
     port,
@@ -24,7 +31,7 @@ export function serveFolder(folder: string, port: number, sitePath = "/"): Bun.S
         return Response.redirect(`${requestPath}/`, 301);
       }
       const file = Bun.file(join(folder, decodeURIComponent(pathname), pathname.endsWith("/") ? "index.html" : ""));
-      return (await file.exists()) ? new Response(file) : new Response("Not found", { status: 404 });
+      return (await file.exists()) ? new Response(file) : notFound(folder);
     },
   });
 }
