@@ -7,12 +7,16 @@ export const screens = { desktop: devices["Desktop Chrome"], mobile: devices["Pi
 
 export const fixtureContentFolder = "site-tests/fixture";
 
-export const unsearchableSite: TestSite = { name: "unsearchable", port: 4801, configFiles: ["hugo.toml"] };
+export const unsearchableSite: TestSite = {
+  name: "unsearchable",
+  port: 4801,
+  configFiles: ["hugo.toml", "site-tests/settings.toml"],
+};
 
 export const searchableSite: TestSite = {
   name: "searchable",
   port: 4802,
-  configFiles: ["hugo.toml", "site-tests/searchable.toml"],
+  configFiles: ["hugo.toml", "site-tests/settings.toml", "site-tests/searchable.toml"],
 };
 
 export const testSites = [unsearchableSite, searchableSite];
