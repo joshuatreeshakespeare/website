@@ -17,4 +17,12 @@ describe("dockerMissingMessage", () => {
       "act runs the workflow in Docker, and Docker doesn't answer. Install Docker Engine and start it. See docs/agents/running-workflows-locally.md.",
     );
   });
+
+  test("points another platform to the docs page", () => {
+    const message = dockerMissingMessage("win32");
+
+    expect(message).toBe(
+      "act runs the workflow in Docker, and Docker doesn't answer. See docs/agents/running-workflows-locally.md.",
+    );
+  });
 });
