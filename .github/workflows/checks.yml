@@ -2,6 +2,7 @@ name: checks
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, edited]
   workflow_dispatch:
 
 permissions:
@@ -50,7 +51,8 @@ jobs:
         run: bun run test:site
       - name: Report Visual changes
         if: "!cancelled() && steps.browser.outcome == 'success' && steps.change.outputs.kind == 'Developer change'"
-        continue-on-error: true
+        env:
+          PULL_REQUEST_DESCRIPTION: ${{ github.event.pull_request.body }}
         run: bun run report:visual-changes "origin/$BASE_BRANCH"
       - if: "!cancelled() && steps.browser.outcome == 'success' && steps.change.outputs.kind == 'Developer change'"
         continue-on-error: true

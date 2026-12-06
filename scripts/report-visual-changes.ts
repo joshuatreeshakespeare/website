@@ -7,7 +7,7 @@ import { pagePathsIn, serveFolder } from "../harness/built-folder.ts";
 import { comparePage, type Shoot } from "../harness/compare-page.ts";
 import { compareScreenshots } from "../harness/compare-screenshots.ts";
 import { git } from "../harness/git.ts";
-import { matchIntendedChanges, parseIntendedChanges } from "../harness/intended-changes.ts";
+import { hasUnintendedVisualChange, matchIntendedChanges, parseIntendedChanges } from "../harness/intended-changes.ts";
 import { pageUrl } from "../harness/page-paths.ts";
 import { pairPages, type PagePair } from "../harness/page-pairs.ts";
 import { hugo as hugoRelease } from "../harness/hugo-release.ts";
@@ -88,3 +88,6 @@ const pages = await comparePages(pairPages(mainPages, pagePathsIn(join(scratch, 
 servers.forEach((server) => server.stop());
 const match = matchIntendedChanges(pages, parseIntendedChanges(process.env.PULL_REQUEST_DESCRIPTION ?? ""));
 await publishReport(formatVisualChangeReport({ mainSite, ...match }));
+if (hasUnintendedVisualChange(match)) {
+  process.exitCode = 1;
+}
