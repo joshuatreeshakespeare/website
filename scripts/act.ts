@@ -8,8 +8,9 @@ if (docker.exitCode !== 0) {
 }
 
 const act = await pinnedAct(await readActVersionFile());
-// An empty GITHUB_TOKEN stops act from borrowing the one `gh auth token` would give it.
-const run = Bun.spawn([act, "--secret", "GITHUB_TOKEN=", ...process.argv.slice(2)], {
+// An empty GITHUB_TOKEN stops act from borrowing the one `gh auth token` would give it, and an unmounted
+// Docker socket keeps the job's container off the host's Docker. A project .actrc can't set either.
+const run = Bun.spawn([act, "--secret", "GITHUB_TOKEN=", "--container-daemon-socket", "-", ...process.argv.slice(2)], {
   stdio: ["inherit", "inherit", "inherit"],
 });
 process.exit(await run.exited);
