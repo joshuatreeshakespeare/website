@@ -3,7 +3,7 @@ import { randomBytes } from "node:crypto";
 import { mkdtemp, readdir, writeFile, mkdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { unpackPkg, unpackTarGz } from "./unpack-hugo.ts";
+import { unpackPkg, unpackTarGz } from "./unpack-release.ts";
 
 async function standInReleaseFolder() {
   const folder = await mkdtemp(join(tmpdir(), "stand-in-release-"));
@@ -37,7 +37,7 @@ describe("unpackTarGz", () => {
     const archive = await standInLinuxArchive();
     const destination = join(await mkdtemp(join(tmpdir(), "tools-")), "hugo/0.171.1");
 
-    await unpackTarGz("hugo_0.171.1_linux-amd64.tar.gz", archive, destination);
+    await unpackTarGz("hugo")("hugo_0.171.1_linux-amd64.tar.gz", archive, destination);
 
     expect(await readdir(destination)).toEqual(["hugo"]);
   });
@@ -46,7 +46,7 @@ describe("unpackTarGz", () => {
     const archive = await standInCutShortLinuxArchive();
     const destination = join(await mkdtemp(join(tmpdir(), "tools-")), "hugo/0.171.1");
 
-    await unpackTarGz("hugo_0.171.1_linux-amd64.tar.gz", archive, destination).catch((error: unknown) => error);
+    await unpackTarGz("hugo")("hugo_0.171.1_linux-amd64.tar.gz", archive, destination).catch((error: unknown) => error);
 
     expect(await Bun.file(join(destination, "hugo")).exists()).toBe(false);
   });
@@ -55,7 +55,7 @@ describe("unpackTarGz", () => {
     const archive = await standInLinuxArchive();
     const destination = join(await mkdtemp(join(tmpdir(), "tools-")), "hugo/0.171.1");
 
-    await unpackTarGz("hugo_0.171.1_linux-amd64.tar.gz", archive, destination);
+    await unpackTarGz("hugo")("hugo_0.171.1_linux-amd64.tar.gz", archive, destination);
 
     expect(await readdir(dirname(destination))).toEqual(["0.171.1"]);
   });
@@ -64,7 +64,7 @@ describe("unpackTarGz", () => {
     const archive = await standInCutShortLinuxArchive();
     const destination = join(await mkdtemp(join(tmpdir(), "tools-")), "hugo/0.171.1");
 
-    await unpackTarGz("hugo_0.171.1_linux-amd64.tar.gz", archive, destination).catch((error: unknown) => error);
+    await unpackTarGz("hugo")("hugo_0.171.1_linux-amd64.tar.gz", archive, destination).catch((error: unknown) => error);
 
     expect(await readdir(dirname(destination))).toEqual([]);
   });
@@ -75,7 +75,7 @@ describe("unpackPkg", () => {
     const releasePackage = await standInMacPackage();
     const destination = join(await mkdtemp(join(tmpdir(), "tools-")), "hugo/0.171.1");
 
-    await unpackPkg("hugo_0.171.1_darwin-universal.pkg", releasePackage, destination);
+    await unpackPkg("hugo")("hugo_0.171.1_darwin-universal.pkg", releasePackage, destination);
 
     expect(await readdir(destination)).toEqual(["hugo"]);
   });

@@ -1,9 +1,8 @@
 import { join } from "node:path";
-import { download } from "./download.ts";
-import { installedHugoPath } from "./hugo-release.ts";
-import { installHugo } from "./install-hugo.ts";
+import { hugo } from "./hugo-release.ts";
+import { installPinnedBinary, pinnedBinary } from "./pinned-binary.ts";
 import { pinnedTools } from "./pinned-tools.ts";
-import { unpackPkg, unpackTarGz } from "./unpack-hugo.ts";
+import { unpackPkg, unpackTarGz } from "./unpack-release.ts";
 
 export function hugoVersionFileIn(folder = "."): Bun.BunFile {
   return Bun.file(join(folder, pinnedTools.Hugo.versionFile));
@@ -13,16 +12,12 @@ export function readHugoVersionFile(): Promise<string> {
   return hugoVersionFileIn().text();
 }
 
-export async function installPinnedHugo(versionFile: string): Promise<void> {
-  const unpack = process.platform === "darwin" ? unpackPkg : unpackTarGz;
-  await installHugo(versionFile, { os: process.platform, arch: process.arch }, { download, unpack });
+const unpackHugo = process.platform === "darwin" ? unpackPkg(hugo.binary) : unpackTarGz(hugo.binary);
+
+export function installPinnedHugo(versionFile: string): Promise<void> {
+  return installPinnedBinary(hugo, versionFile, unpackHugo);
 }
 
-export async function pinnedHugo(versionFile: string): Promise<string> {
-  const hugo = installedHugoPath(versionFile);
-  if (!(await Bun.file(hugo).exists())) {
-    console.error(`${hugo} is missing, so installing the pinned Hugo`);
-    await installPinnedHugo(versionFile);
-  }
-  return hugo;
+export function pinnedHugo(versionFile: string): Promise<string> {
+  return pinnedBinary(hugo, versionFile, unpackHugo);
 }

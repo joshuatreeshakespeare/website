@@ -1,0 +1,55 @@
+export type Platform = { os: string; arch: string };
+
+export type ReleasedTool = {
+  name: string;
+  repository: string;
+  binary: string;
+  releaseFileNames: (version: string) => Record<string, string>;
+};
+
+export type ToolRelease = {
+  version: string;
+  fileName: string;
+  expectedHash: string;
+  downloadUrl: string;
+};
+
+export function selectRelease(tool: ReleasedTool, versionFile: string, platform: Platform): ToolRelease {
+  const [, ...checksumLines] = versionFile.trim().split("\n");
+  const version = pinnedVersion(versionFile);
+  const releaseFileNames = tool.releaseFileNames(version);
+  const fileName = releaseFileNames[`${platform.os} ${platform.arch}`] ?? "";
+  const checksumLine = checksumLineFor(checksumLines, fileName);
+  if (checksumLine === undefined) {
+    throw new Error(
+      `No pinned ${tool.name} release file for ${platform.os} ${platform.arch}. ${tool.name} is set up only on ${listed(Object.keys(releaseFileNames))}; on Windows, use WSL.`,
+    );
+  }
+  const [expectedHash = ""] = checksumLine.split("  ");
+  return { version, fileName, expectedHash, downloadUrl: releaseDownloadUrl(tool, version, fileName) };
+}
+
+function listed(items: string[]): string {
+  return `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
+}
+
+export function checksumLineFor(checksumLines: string[], fileName: string): string | undefined {
+  return checksumLines.find((line) => line.endsWith(`  ${fileName}`));
+}
+
+export function releaseDownloadUrl(tool: ReleasedTool, version: string, fileName: string): string {
+  return `https://github.com/${tool.repository}/releases/download/v${version}/${fileName}`;
+}
+
+export function installedPath(tool: ReleasedTool, versionFile: string): string {
+  return `${installDirectory(tool, pinnedVersion(versionFile))}/${tool.binary}`;
+}
+
+export function installDirectory(tool: ReleasedTool, version: string): string {
+  return `.tools/${tool.binary}/${version}`;
+}
+
+export function pinnedVersion(versionFile: string): string {
+  const [version = ""] = versionFile.trim().split("\n");
+  return version.trim();
+}

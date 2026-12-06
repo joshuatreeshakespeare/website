@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { hugoVersionFileFrom, installedHugoPath, selectHugoRelease } from "./hugo-release.ts";
+import { hugo, hugoVersionFileFrom } from "./hugo-release.ts";
+import { installedPath, selectRelease } from "./tool-release.ts";
 
 const versionFile = `0.171.1
 b73248d5343272af5ba9b7b31910afcb5cee34352ef05a6e3b0a89217abdb6b6  hugo_0.171.1_darwin-universal.pkg
@@ -7,9 +8,9 @@ fafdf1a78bb49fcf477407e11cb5a4e746cb819aeb870e80253b9e3a6be3537f  hugo_0.171.1_l
 3333333333333333333333333333333333333333333333333333333333333333  hugo_0.171.1_linux-arm64.tar.gz
 `;
 
-describe("selectHugoRelease", () => {
+describe("selectRelease of Hugo", () => {
   test("names the Linux x64 release file and its expected hash", () => {
-    const release = selectHugoRelease(versionFile, { os: "linux", arch: "x64" });
+    const release = selectRelease(hugo, versionFile, { os: "linux", arch: "x64" });
 
     expect(release).toMatchObject({
       fileName: "hugo_0.171.1_linux-amd64.tar.gz",
@@ -18,7 +19,7 @@ describe("selectHugoRelease", () => {
   });
 
   test("names the universal macOS package for Apple Silicon", () => {
-    const release = selectHugoRelease(versionFile, { os: "darwin", arch: "arm64" });
+    const release = selectRelease(hugo, versionFile, { os: "darwin", arch: "arm64" });
 
     expect(release).toMatchObject({
       fileName: "hugo_0.171.1_darwin-universal.pkg",
@@ -27,13 +28,13 @@ describe("selectHugoRelease", () => {
   });
 
   test("names the universal macOS package for Intel Macs", () => {
-    const release = selectHugoRelease(versionFile, { os: "darwin", arch: "x64" });
+    const release = selectRelease(hugo, versionFile, { os: "darwin", arch: "x64" });
 
     expect(release.fileName).toBe("hugo_0.171.1_darwin-universal.pkg");
   });
 
   test("names the Linux arm64 release file and its expected hash", () => {
-    const release = selectHugoRelease(versionFile, { os: "linux", arch: "arm64" });
+    const release = selectRelease(hugo, versionFile, { os: "linux", arch: "arm64" });
 
     expect(release).toMatchObject({
       fileName: "hugo_0.171.1_linux-arm64.tar.gz",
@@ -42,7 +43,7 @@ describe("selectHugoRelease", () => {
   });
 
   test("refuses an unsupported platform, naming the supported ones", () => {
-    const selectForWindows = () => selectHugoRelease(versionFile, { os: "win32", arch: "x64" });
+    const selectForWindows = () => selectRelease(hugo, versionFile, { os: "win32", arch: "x64" });
 
     expect(selectForWindows).toThrow(
       "No pinned Hugo release file for win32 x64. Hugo is set up only on darwin arm64, darwin x64, linux x64 and linux arm64; on Windows, use WSL.",
@@ -50,7 +51,7 @@ describe("selectHugoRelease", () => {
   });
 
   test("downloads from the official gohugoio/hugo release", () => {
-    const release = selectHugoRelease(versionFile, { os: "linux", arch: "x64" });
+    const release = selectRelease(hugo, versionFile, { os: "linux", arch: "x64" });
 
     expect(release.downloadUrl).toBe(
       "https://github.com/gohugoio/hugo/releases/download/v0.171.1/hugo_0.171.1_linux-amd64.tar.gz",
@@ -58,9 +59,9 @@ describe("selectHugoRelease", () => {
   });
 });
 
-describe("installedHugoPath", () => {
+describe("installedPath of Hugo", () => {
   test("keys the installed Hugo by version inside the tools folder", () => {
-    const path = installedHugoPath(versionFile);
+    const path = installedPath(hugo, versionFile);
 
     expect(path).toBe(".tools/hugo/0.171.1/hugo");
   });

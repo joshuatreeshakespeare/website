@@ -1,4 +1,5 @@
-import { hugoReleaseDownloadUrl, hugoVersionFileFrom, pinnedHugoVersion } from "./hugo-release.ts";
+import { hugo, hugoVersionFileFrom } from "./hugo-release.ts";
+import { pinnedVersion, releaseDownloadUrl } from "./tool-release.ts";
 import type { Download } from "./download.ts";
 
 export type PinnedTool = {
@@ -14,9 +15,9 @@ export const pinnedTools = {
     repository: "gohugoio/hugo",
     releaseTagPrefix: "v",
     versionFile: ".hugo-version",
-    pinnedVersion: pinnedHugoVersion,
+    pinnedVersion,
     versionFileFor: async (version, download) => {
-      const checksumsFile = await download(hugoReleaseDownloadUrl(version, `hugo_${version}_checksums.txt`));
+      const checksumsFile = await download(releaseDownloadUrl(hugo, version, `hugo_${version}_checksums.txt`));
       return hugoVersionFileFrom(version, new TextDecoder().decode(checksumsFile));
     },
   },
