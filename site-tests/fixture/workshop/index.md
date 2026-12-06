@@ -13,4 +13,6 @@ menu:
 
 The fixture site's workshop page.
 
+{{< zeffy >}}
+
 {{< /band >}}

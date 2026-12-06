@@ -45,3 +45,12 @@ test("the Subscribe page's Facebook link goes to the Facebook setting", async ({
     "https://www.facebook.com/fixture-facebook-page",
   );
 });
+
+test("the Workshop page's Zeffy link goes to the zeffy setting", async ({ page }) => {
+  await page.goto(new URL("workshop/", siteUrl(unsearchableSite)).href);
+
+  await expect(page.getByRole("link", { name: "zeffy.com" })).toHaveAttribute(
+    "href",
+    "https://www.zeffy.com/en-US/ticketing/fixture-tickets",
+  );
+});
