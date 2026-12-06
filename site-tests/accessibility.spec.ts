@@ -1,10 +1,11 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { pageUrl } from "../harness/page-paths.ts";
 import { builtPagePaths, siteUrl, unsearchableSite } from "./sites.ts";
 
 test("every page passes axe", async ({ page }) => {
   for (const path of builtPagePaths(unsearchableSite)) {
-    await page.goto(new URL(path.slice(1), siteUrl(unsearchableSite)).href);
+    await page.goto(pageUrl(path, siteUrl(unsearchableSite)));
 
     const { violations } = await new AxeBuilder({ page }).analyze();
 

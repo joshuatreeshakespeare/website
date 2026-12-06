@@ -1,9 +1,10 @@
 import { expect, test } from "@playwright/test";
+import { pageUrl } from "../harness/page-paths.ts";
 import { builtPagePaths, searchableSite, siteUrl, unsearchableSite } from "./sites.ts";
 
 test("every page says noindex while the site isn't searchable", async ({ page }) => {
   for (const path of builtPagePaths(unsearchableSite)) {
-    await page.goto(new URL(path.slice(1), siteUrl(unsearchableSite)).href);
+    await page.goto(pageUrl(path, siteUrl(unsearchableSite)));
 
     await expect.soft(page.locator('meta[name="robots"]'), path).toHaveAttribute("content", "noindex");
   }
@@ -17,7 +18,7 @@ test("robots.txt disallows every crawler while the site isn't searchable", async
 
 test("no page says noindex once the site is searchable", async ({ page }) => {
   for (const path of builtPagePaths(searchableSite)) {
-    await page.goto(new URL(path.slice(1), siteUrl(searchableSite)).href);
+    await page.goto(pageUrl(path, siteUrl(searchableSite)));
 
     await expect.soft(page.locator('meta[name="robots"]'), path).toHaveCount(0);
   }

@@ -7,6 +7,7 @@ import { pagePathsIn, serveFolder } from "../harness/built-folder.ts";
 import { comparePage, type Shoot } from "../harness/compare-page.ts";
 import { compareScreenshots } from "../harness/compare-screenshots.ts";
 import { git } from "../harness/git.ts";
+import { pageUrl } from "../harness/page-paths.ts";
 import { pairPages, type PagePair } from "../harness/page-pairs.ts";
 import { pinnedHugo } from "../harness/pinned-hugo.ts";
 import { screens, screenWidths, type ScreenWidth } from "../harness/screens.ts";
@@ -53,8 +54,7 @@ async function saveImages(images: Record<string, Buffer>): Promise<void> {
 
 async function shootAndCompare(browser: Browser, pair: PagePair, width: ScreenWidth): Promise<PageComparison> {
   const siteUrls = { before: mainUrl, after: changeUrl };
-  const shoot: Shoot = (side) =>
-    screenshotPage(browser, screens[width], new URL(pair.page.slice(1), siteUrls[side]).href);
+  const shoot: Shoot = (side) => screenshotPage(browser, screens[width], pageUrl(pair.page, siteUrls[side]));
   const { comparison, images } = await comparePage(pair, width, { shoot, compareScreenshots });
   await saveImages(images);
   return comparison;
