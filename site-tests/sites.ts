@@ -6,7 +6,13 @@ export const fixtureContentFolder = "site-tests/fixture";
 
 export const unsearchableSite: TestSite = { name: "unsearchable", port: 4801, configFiles: ["hugo.toml"] };
 
-export const testSites = [unsearchableSite];
+export const searchableSite: TestSite = {
+  name: "searchable",
+  port: 4802,
+  configFiles: ["hugo.toml", "site-tests/searchable.toml"],
+};
+
+export const testSites = [unsearchableSite, searchableSite];
 
 export function siteUrl(site: TestSite): string {
   return `http://localhost:${site.port}/`;
