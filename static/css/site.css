@@ -339,7 +339,121 @@ img {
 }
 
 .band-peach .band-title {
+  margin-bottom: 32px;
+  text-align: left;
   color: rgb(22 22 22);
+}
+
+.band-peach p a {
+  color: rgb(22 22 22);
+}
+
+.band-board-title {
+  padding-bottom: 0;
+}
+
+.band-board-title h1,
+.band-subscribe h1,
+.band-workshop h1 {
+  margin: 0;
+  font-family: "Archivo Black", Arial, sans-serif;
+  font-size: 28px;
+  font-weight: 400;
+  line-height: 1.27;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--band-title);
+}
+
+.band-board {
+  padding-top: 72px;
+  padding-bottom: 0;
+  text-align: center;
+}
+
+.band-board:last-of-type,
+.band-board:has(+ .band-partners) {
+  padding-bottom: 100px;
+}
+
+.band-board img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.band-board h2 {
+  margin: 0 0 31px;
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+.band-board h3 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+.band-board p {
+  margin: 0 0 28px;
+  line-height: 28px;
+}
+
+.band-partners .band-title {
+  margin-bottom: 40px;
+  font-size: 19px;
+  color: var(--text);
+}
+
+.band-partners p {
+  display: inline-block;
+  margin: 0 24px;
+}
+
+.band-partners {
+  text-align: center;
+}
+
+.band-partners img {
+  width: 100px;
+  height: 100px;
+  object-fit: contain;
+}
+
+.band-workshop .columns {
+  grid-template-columns: 1fr 2fr;
+}
+
+.band-workshop .column:first-child {
+  padding: 60px 24px 0;
+}
+
+.band-workshop h1 {
+  margin-bottom: 16px;
+  text-align: left;
+}
+
+.band-workshop p {
+  margin: 0 0 16px;
+  line-height: 28px;
+}
+
+.band-subscribe {
+  --band-width: 725px;
+
+  text-align: center;
+}
+
+.band-subscribe h1 {
+  margin-bottom: 32px;
+}
+
+.band-subscribe p {
+  margin: 0 0 28px;
+  line-height: 28px;
 }
 
 .coming-soon {
@@ -371,6 +485,19 @@ img {
 
 .site-footer p {
   margin: 0 0 11px;
+}
+
+.site-footer ul {
+  margin: 0 0 40px;
+  padding: 0;
+  list-style: none;
+}
+
+.site-footer li a {
+  font-size: 16px;
+  line-height: 24px;
+  letter-spacing: normal;
+  text-transform: none;
 }
 
 .site-footer-name {
@@ -415,9 +542,18 @@ img {
   }
 
   .columns,
-  .band-cast .columns {
+  .band-cast .columns,
+  .band-workshop .columns {
     grid-template-columns: 1fr;
     gap: 24px;
+  }
+
+  .band-board .column:has(img) {
+    order: -1;
+  }
+
+  .band-workshop .column:first-child {
+    padding: 0;
   }
 
   .band-about .column:last-child {

@@ -20,7 +20,7 @@ A page is built from sections, each a full-width band:
 
 Inside a section, `{{< contact >}}` writes the contact address, linked to send it an email, and `{{< zeffy >}}` writes the Zeffy link.
 
-Each also takes a `look`: `story`, `cast`, `about`, `contact` or `peach`. A section can't hold another section.
+Each also takes a `look`: `story`, `cast`, `about`, `contact`, `peach`, `board-title`, `board`, `partners`, `workshop` or `subscribe`. A section can't hold another section.
 
 The Facebook, donate and Zeffy links, the contact address, and the street address in the footer, are set once in `hugo.toml` under `[params]`.
 
