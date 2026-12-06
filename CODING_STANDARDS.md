@@ -28,7 +28,7 @@ The rules `/code-review` checks a Developer change against. Content changes touc
 - One behavior per test. Several assertions are fine only when they check that one behavior.
 - Several arrange steps mean the code knows too much; split it. Several act steps mean its interface isn't clear to callers.
 - Shell tests use stand-ins that follow the documented formats of what the outside world sends (GitHub release files, checksum files, `git diff --name-only` output).
-- Visual changes are reported, not tested (ADR 0002).
+- Visual changes are reported, not tested, and fail the checks only when they weren't intended (ADR 0002, ADR 0003).
 
 ## Naming
 

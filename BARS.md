@@ -70,6 +70,15 @@ A Bar that may only rise writes `- Ratchet: <the level it has reached>` in place
 - Checks: `check:vendors`
 - Runs: Every change
 
+## Visual changes
+
+### No unintended Visual changes
+
+- Measure: Visual changes on pages the proposed change doesn't list under Intended changes in its description
+- Threshold: 0
+- Checks: `report:visual-changes`
+- Runs: Developer change only
+
 ## Search engines
 
 ### Out of search engines until the switchover
