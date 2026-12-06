@@ -36,7 +36,7 @@ jobs:
       - if: steps.change.outputs.kind == 'Developer change'
         run: bun run typecheck
       - if: steps.change.outputs.kind == 'Developer change'
-        run: bun test
+        run: bun run test:unit
       - run: bun run setup
       - run: bun run build
       - run: bun run check:links
