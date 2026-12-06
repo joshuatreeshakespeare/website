@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { changePreviewComment, forkComment } from "./change-preview-comment.ts";
+import { changePreviewComment, forkComment, removedComment } from "./change-preview-comment.ts";
 
 describe("changePreviewComment", () => {
   test("links the Change preview built from the PR's latest commit", () => {
@@ -22,6 +22,26 @@ describe("forkComment", () => {
         "This pull request comes from a fork, so it gets no Change preview: " +
         "a fork's workflows can't hold the key that pushes Change previews to their site. " +
         "Its Intended changes are still checked.\n",
+    );
+  });
+});
+
+describe("removedComment", () => {
+  test("says the Change preview was removed when its PR was merged or closed", () => {
+    expect(removedComment("closed")).toBe(
+      "<!-- change-preview -->\n" +
+        "The Change preview of this pull request was removed because the pull request was merged or closed.\n\n" +
+        "To bring it back, run the rebuild-change-preview workflow with this pull request's number: " +
+        "https://github.com/joshuatreeshakespeare/website/actions/workflows/rebuild-change-preview.yml\n",
+    );
+  });
+
+  test("says the Change preview was removed when it was idle for 7 days", () => {
+    expect(removedComment("idle")).toBe(
+      "<!-- change-preview -->\n" +
+        "The Change preview of this pull request was removed because it wasn't rebuilt for 7 days.\n\n" +
+        "To bring it back, run the rebuild-change-preview workflow with this pull request's number: " +
+        "https://github.com/joshuatreeshakespeare/website/actions/workflows/rebuild-change-preview.yml\n",
     );
   });
 });

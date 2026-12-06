@@ -21,6 +21,24 @@ export function forkComment(): string {
   );
 }
 
+export type RemovalReason = "closed" | "idle";
+
+const removalReasons: Record<RemovalReason, string> = {
+  closed: "the pull request was merged or closed",
+  idle: "it wasn't rebuilt for 7 days",
+};
+
+const rebuildWorkflowUrl =
+  "https://github.com/joshuatreeshakespeare/website/actions/workflows/rebuild-change-preview.yml";
+
+export function removedComment(reason: RemovalReason): string {
+  return (
+    marker +
+    `The Change preview of this pull request was removed because ${removalReasons[reason]}.\n\n` +
+    `To bring it back, run the rebuild-change-preview workflow with this pull request's number: ${rebuildWorkflowUrl}\n`
+  );
+}
+
 export function isChangePreviewComment(body: string): boolean {
   return body.startsWith(marker);
 }
