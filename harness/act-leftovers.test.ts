@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { namesActGave, pinnedRunnerImages } from "./act-leftovers.ts";
+import { actCleanup, namesActGave, pinnedRunnerImages } from "./act-leftovers.ts";
 
 describe("namesActGave", () => {
   test("picks act's containers out of `docker ps -a --format '{{.Names}}'`", () => {
@@ -30,5 +30,31 @@ describe("pinnedRunnerImages", () => {
     );
 
     expect(images).toEqual(["ghcr.io/catthehacker/ubuntu:act-24.04@sha256:ec71379920ae"]);
+  });
+});
+
+describe("actCleanup", () => {
+  test("deletes the Colima VM on a Mac, where it holds Docker's data", () => {
+    const cleanup = actCleanup("darwin", "/Users/editor");
+
+    expect(cleanup.deleteColimaVm).toBe(true);
+  });
+
+  test("leaves Docker Engine running on Linux, removing only what act made in it", () => {
+    const cleanup = actCleanup("linux", "/home/editor");
+
+    expect(cleanup.deleteColimaVm).toBe(false);
+  });
+
+  test("removes act's Action cache and Colima's image cache on a Mac", () => {
+    const cleanup = actCleanup("darwin", "/Users/editor");
+
+    expect(cleanup.cacheFolders).toEqual(["/Users/editor/.cache/act", "/Users/editor/Library/Caches/colima"]);
+  });
+
+  test("removes act's Action cache on Linux", () => {
+    const cleanup = actCleanup("linux", "/home/editor");
+
+    expect(cleanup.cacheFolders).toEqual(["/home/editor/.cache/act"]);
   });
 });
