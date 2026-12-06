@@ -1,2 +1,37 @@
-{{- $body := printf "<div class=\"gallery\">%s</div>" (.Inner | .Page.RenderString (dict "display" "block")) | safeHTML }}
+{{- /* Lays out the images row by row, each in the shortest column so far, as the Old site's gallery does. */ -}}
+{{- $images := findRESubmatch `!\[[^\]]*\]\(([^)\s]+)\)` .Inner }}
+{{- $layouts := slice }}
+{{- range $columnCount := slice 3 2 }}
+  {{- $heights := slice }}
+  {{- $columns := slice }}
+  {{- range seq $columnCount }}
+    {{- $heights = $heights | append 0.0 }}
+    {{- $columns = $columns | append "" }}
+  {{- end }}
+  {{- range $match := $images }}
+    {{- $image := $.Page.Resources.Get (index $match 1) }}
+    {{- if not $image }}{{ errorf "%s: the image %s isn't in the page's folder" $.Page.File.Path (index $match 1) }}{{ end }}
+    {{- $shortest := 0 }}
+    {{- range $column, $height := $heights }}
+      {{- if lt $height (index $heights $shortest) }}{{ $shortest = $column }}{{ end }}
+    {{- end }}
+    {{- $newHeights := slice }}
+    {{- $newColumns := slice }}
+    {{- range $column, $height := $heights }}
+      {{- if eq $column $shortest }}
+        {{- $newHeights = $newHeights | append (add $height (add (div (float $image.Height) $image.Width) 0.03)) }}
+        {{- $newColumns = $newColumns | append (printf "%s%s" (index $columns $column) ($.Page.RenderString (index $match 0))) }}
+      {{- else }}
+        {{- $newHeights = $newHeights | append $height }}
+        {{- $newColumns = $newColumns | append (index $columns $column) }}
+      {{- end }}
+    {{- end }}
+    {{- $heights = $newHeights }}
+    {{- $columns = $newColumns }}
+  {{- end }}
+  {{- $columnsHTML := slice }}
+  {{- range $columns }}{{ $columnsHTML = $columnsHTML | append (printf "<div class=\"gallery-column\">%s</div>" .) }}{{ end }}
+  {{- $layouts = $layouts | append (printf "<div class=\"gallery gallery-%d-columns\">%s</div>" $columnCount (delimit $columnsHTML "")) }}
+{{- end }}
+{{- $body := delimit $layouts "" | safeHTML }}
 {{- partial "shortcode-band.html" (dict "shortcode" . "body" $body) }}

@@ -277,13 +277,21 @@ img {
 }
 
 .gallery {
-  columns: 3;
-  column-gap: 8px;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
 }
 
-.gallery p {
-  margin: 0 0 8px;
-  break-inside: avoid;
+.gallery-2-columns {
+  display: none;
+}
+
+.gallery-column {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
 }
 
 .gallery img {
@@ -710,8 +718,12 @@ img {
     margin-bottom: 24px;
   }
 
-  .gallery {
-    columns: 2;
+  .gallery-3-columns {
+    display: none;
+  }
+
+  .gallery-2-columns {
+    display: flex;
   }
 
   .columns,
