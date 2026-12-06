@@ -8,6 +8,8 @@
     "act": "bun scripts/act.ts",
     "act:clean": "bun scripts/act-clean.ts",
     "build": "bun scripts/hugo.ts build --panicOnWarning",
+    "build:change-preview": "bun scripts/build-change-preview.ts",
+    "comment:change-preview": "bun scripts/comment-change-preview.ts",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "format": "prettier --write .",

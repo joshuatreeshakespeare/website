@@ -28,7 +28,7 @@ The rules `/code-review` checks a Developer change against. Content changes touc
 - One behavior per test. Several assertions are fine only when they check that one behavior.
 - Several arrange steps mean the code knows too much; split it. Several act steps mean its interface isn't clear to callers.
 - Shell tests use stand-ins that follow the documented formats of what the outside world sends (GitHub release files, checksum files, `git diff --name-only` output).
-- Visual changes are reported, not tested (ADR 0002).
+- Visual changes are reported, not tested, and fail the checks only when they weren't intended (ADR 0002, ADR 0003).
 
 ## Naming
 
@@ -49,6 +49,12 @@ As few as possible, preferably none. When one is needed, say briefly what the co
 
 - Fast checks run in the pre-commit hook; never bypass it with `--no-verify`. If a hook blocks you, run the check directly and fix the cause.
 - Tooling is open source: strict TypeScript, ESLint with a complexity rule, Prettier, Stylelint and html-validate.
+- Each check belongs to one tier. A new check joins the fastest tier it fits in.
+  - **Pre-commit**, on every commit, under 15 seconds: `check:fast`, which is `check:bun`, `install:missing-hugo`, `format:check`, `lint`, `lint:css`, `typecheck`, `test:unit`, `check:front-matter`, `check:bars` and `check:vendors`.
+  - **Fast tier**, the `fast` job of `checks`, on every push to a pull request, draft or not: `classify:change`, `check:front-matter`, `check:bars`, `check:vendors`, on a Developer change `format:check`, `lint`, `lint:css`, `typecheck` and `test:unit`, then `build` and `check:links`.
+  - **Slow tier**, once a pull request is marked ready for review and on every push or description edit while it isn't a draft: the site tests (`test:site` on a Developer change, `test:content-site` on a Content change), split across two `site-tests` shards, and `report:visual-changes` in the `visual-changes` job, all in parallel. Lighthouse budgets join it later.
+  - Locally, an agent runs act (`bun run act`) only on a change that touches a workflow, and says in its report that it did.
+- `checks`, the one check `main` requires, is the job that passes when no job of either tier failed. A draft can't merge, so the Slow tier always runs on the commit that merges.
 
 ## Commits
 

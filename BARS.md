@@ -70,6 +70,15 @@ A Bar that may only rise writes `- Ratchet: <the level it has reached>` in place
 - Checks: `check:vendors`
 - Runs: Every change
 
+## Visual changes
+
+### No unintended Visual changes
+
+- Measure: Visual changes on pages the proposed change doesn't declare as Intended changes: a Developer change lists them in its description, and a Content change declares the pages whose files it touches plus any its description lists
+- Threshold: 0
+- Checks: `report:visual-changes`
+- Runs: Every change
+
 ## Search engines
 
 ### Out of search engines until the switchover
@@ -86,6 +95,13 @@ A Bar that may only rise writes `- Ratchet: <the level it has reached>` in place
 - Checks: `site-tests/search-engines.spec.ts`
 - Runs: Developer change only
 
+### Change previews stay out of search engines
+
+- Measure: pages of a Change preview of the searchable Fixture site without `noindex`, and a `robots.txt` of it that doesn't disallow every crawler
+- Threshold: 0
+- Checks: `site-tests/change-preview.spec.ts`
+- Runs: Developer change only
+
 ## Links
 
 ### Internal links and images resolve
@@ -94,6 +110,13 @@ A Bar that may only rise writes `- Ratchet: <the level it has reached>` in place
 - Threshold: 0
 - Checks: `check:links`
 - Runs: Every change
+
+### Change previews keep their links and images
+
+- Measure: links from a Change preview of the Fixture site to its own pages that leave its `/pr-<number>/` address, and images on it that don't load
+- Threshold: 0
+- Checks: `site-tests/change-preview.spec.ts`
+- Runs: Developer change only
 
 ## Content
 

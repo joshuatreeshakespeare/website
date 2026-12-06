@@ -2,16 +2,20 @@ name: checks
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, edited, ready_for_review]
   workflow_dispatch:
 
 permissions:
   contents: read
 
+env:
+  BASE_BRANCH: ${{ github.base_ref || github.event.repository.default_branch }}
+
 jobs:
-  checks:
+  fast:
     runs-on: ubuntu-latest
-    env:
-      BASE_BRANCH: ${{ github.base_ref || github.event.repository.default_branch }}
+    outputs:
+      kind: ${{ steps.change.outputs.kind }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -39,22 +43,83 @@ jobs:
         run: bun run typecheck
       - if: steps.change.outputs.kind == 'Developer change'
         run: bun run test:unit
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .tools
+          key: hugo-${{ runner.os }}-${{ hashFiles('.hugo-version') }}
       - run: bun run setup
       - run: bun run build
       - run: bun run check:links
-      - id: browser
-        run: bunx playwright install --with-deps chromium
-      - if: steps.change.outputs.kind == 'Content change'
-        run: bun run test:content-site
-      - if: steps.change.outputs.kind == 'Developer change'
-        run: bun run test:site
+
+  site-tests:
+    needs: fast
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: .bun-version
+      - run: bun install --frozen-lockfile
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .tools
+          key: hugo-${{ runner.os }}-${{ hashFiles('.hugo-version') }}
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: chromium-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+      - run: bunx playwright install --with-deps chromium
+      - if: needs.fast.outputs.kind == 'Content change'
+        run: bun run test:content-site --shard=${{ matrix.shard }}/2
+      - if: needs.fast.outputs.kind == 'Developer change'
+        run: bun run test:site --shard=${{ matrix.shard }}/2
+
+  visual-changes:
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: .bun-version
+      - run: bun install --frozen-lockfile
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .tools
+          key: hugo-${{ runner.os }}-${{ hashFiles('.hugo-version') }}
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: chromium-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+      - run: bunx playwright install --with-deps chromium
       - name: Report Visual changes
-        if: "!cancelled() && steps.browser.outcome == 'success' && steps.change.outputs.kind == 'Developer change'"
-        continue-on-error: true
+        env:
+          PULL_REQUEST_DESCRIPTION: ${{ github.event.pull_request.body }}
         run: bun run report:visual-changes "origin/$BASE_BRANCH"
-      - if: "!cancelled() && steps.browser.outcome == 'success' && steps.change.outputs.kind == 'Developer change'"
+      - if: "!cancelled()"
         continue-on-error: true
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: visual-changes
           path: visual-changes/
+
+  checks:
+    needs: [fast, site-tests, visual-changes]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pass unless a job before it failed
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "fast, site-tests and visual-changes: $RESULTS"
+          case " $RESULTS " in
+            *" failure "* | *" cancelled "*) exit 1 ;;
+          esac

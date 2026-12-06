@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
-import { siteUrl, unsearchableSite } from "./sites.ts";
+import { unsearchableSite } from "./sites.ts";
 
 test("every Facebook link on the home page goes to the Facebook setting", async ({ page }) => {
-  await page.goto(siteUrl(unsearchableSite));
+  await page.goto(unsearchableSite.url);
 
   const hrefs = await page
     .getByRole("link", { name: /Facebook/ })
@@ -12,7 +12,7 @@ test("every Facebook link on the home page goes to the Facebook setting", async 
 });
 
 test("every contact link on the home page mails the contact setting", async ({ page }) => {
-  await page.goto(siteUrl(unsearchableSite));
+  await page.goto(unsearchableSite.url);
 
   const hrefs = await page
     .getByRole("link", { name: "fixture-contact@example.org" })
@@ -22,7 +22,7 @@ test("every contact link on the home page mails the contact setting", async ({ p
 });
 
 test("every Donate link goes to the donate setting", async ({ page }) => {
-  await page.goto(siteUrl(unsearchableSite));
+  await page.goto(unsearchableSite.url);
 
   const hrefs = await page
     .getByRole("link", { name: "Donate", includeHidden: true })
@@ -36,7 +36,7 @@ test("every Donate link goes to the donate setting", async ({ page }) => {
 });
 
 test("the Workshop page's Zeffy link goes to the zeffy setting", async ({ page }) => {
-  await page.goto(new URL("workshop/", siteUrl(unsearchableSite)).href);
+  await page.goto(new URL("workshop/", unsearchableSite.url).href);
 
   await expect(page.getByRole("link", { name: "zeffy.com" })).toHaveAttribute(
     "href",
@@ -45,7 +45,7 @@ test("the Workshop page's Zeffy link goes to the zeffy setting", async ({ page }
 });
 
 test("the auditions page's Sign Up Now link mails the contact setting about auditions", async ({ page }) => {
-  await page.goto(new URL("romeo-%26-juliet-auditions", siteUrl(unsearchableSite)).href);
+  await page.goto(new URL("romeo-%26-juliet-auditions", unsearchableSite.url).href);
 
   await expect(page.getByRole("link", { name: "Sign Up Now" })).toHaveAttribute(
     "href",
@@ -54,7 +54,7 @@ test("the auditions page's Sign Up Now link mails the contact setting about audi
 });
 
 test("the auditions page shows the address setting", async ({ page }) => {
-  await page.goto(new URL("romeo-%26-juliet-auditions", siteUrl(unsearchableSite)).href);
+  await page.goto(new URL("romeo-%26-juliet-auditions", unsearchableSite.url).href);
 
   await expect(page.getByRole("main")).toContainText("1 Fixture Street, Fixture Town");
 });

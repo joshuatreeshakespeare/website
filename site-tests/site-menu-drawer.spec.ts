@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
-import { siteUrl, unsearchableSite } from "./sites.ts";
+import { unsearchableSite } from "./sites.ts";
 
 test("the site menu opens as a drawer down the left edge of the screen", async ({ page }) => {
-  await page.goto(siteUrl(unsearchableSite));
+  await page.goto(unsearchableSite.url);
 
   await page.locator("summary", { hasText: "Menu" }).click();
 
@@ -15,7 +15,7 @@ test("the site menu opens as a drawer down the left edge of the screen", async (
 });
 
 test("the drawer's close button closes the site menu", async ({ page }) => {
-  await page.goto(siteUrl(unsearchableSite));
+  await page.goto(unsearchableSite.url);
   await page.locator("summary", { hasText: "Menu" }).click();
 
   await page.locator("summary", { hasText: "Close menu" }).click();

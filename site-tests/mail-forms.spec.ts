@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
-import { siteUrl, unsearchableSite } from "./sites.ts";
+import { unsearchableSite } from "./sites.ts";
 
-const homePage = siteUrl(unsearchableSite);
+const homePage = unsearchableSite.url;
 
 function nextEmail(page: Page): Promise<string> {
   return page.waitForRequest((request) => request.url().startsWith("mailto:")).then((request) => request.url());
