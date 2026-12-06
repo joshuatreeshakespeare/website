@@ -40,6 +40,15 @@ A Bar that may only rise writes `- Ratchet: <the level it has reached>` in place
 - Checks: `site-tests/other-domains.spec.ts`
 - Runs: Developer change only
 
+## Vendors
+
+### Every Vendor is registered
+
+- Measure: addresses and Action publishers in the workflows, scripts, harness, site tests, templates, site scripts and `hugo.toml` that no Vendor in VENDORS.md lists
+- Threshold: 0
+- Checks: `check:vendors`
+- Runs: Every change
+
 ## Search engines
 
 ### Out of search engines until the switchover
