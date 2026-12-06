@@ -9,14 +9,13 @@ import { git } from "../harness/git.ts";
 import { imageFolder } from "../harness/image-folder.ts";
 import { pairPages, type PagePair } from "../harness/page-pairs.ts";
 import { pinnedHugo } from "../harness/pinned-hugo.ts";
+import { screens, screenWidths, type ScreenWidth } from "../harness/screens.ts";
 import { screenshotPage } from "../harness/screenshot-page.ts";
 import {
   formatVisualChangeReport,
   type PageComparison,
-  type ScreenWidth,
   type VisualComparison,
 } from "../harness/visual-change-report.ts";
-import { screens } from "../site-tests/sites.ts";
 
 const [base = "origin/main"] = process.argv.slice(2);
 const reportFolder = "visual-changes";
@@ -73,7 +72,7 @@ async function comparePages(pairs: PagePair[]): Promise<PageComparison[]> {
   const browser = await chromium.launch();
   const comparisons: PageComparison[] = [];
   for (const pair of pairs) {
-    for (const width of ["desktop", "mobile"] as const) {
+    for (const width of screenWidths) {
       comparisons.push(await comparePage(browser, pair, width));
     }
   }

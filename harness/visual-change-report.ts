@@ -1,4 +1,4 @@
-export type ScreenWidth = "desktop" | "mobile";
+import type { ScreenWidth } from "./screens.ts";
 
 type ComparedPage = {
   page: string;

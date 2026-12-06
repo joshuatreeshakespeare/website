@@ -1,5 +1,6 @@
 import { defineConfig } from "@playwright/test";
-import { screens, siteUrl, testSites } from "./site-tests/sites.ts";
+import { screens } from "./harness/screens.ts";
+import { siteUrl, testSites } from "./site-tests/sites.ts";
 
 export default defineConfig({
   testDir: "site-tests",

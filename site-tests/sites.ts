@@ -1,9 +1,6 @@
-import { devices } from "@playwright/test";
 import { pagePathsIn } from "../harness/built-folder.ts";
 
 export type TestSite = { name: string; port: number; configFiles: string[] };
-
-export const screens = { desktop: devices["Desktop Chrome"], mobile: devices["Pixel 7"] };
 
 export const fixtureContentFolder = "site-tests/fixture";
 
