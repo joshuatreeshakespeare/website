@@ -60,7 +60,7 @@ bun run act pull_request -e /tmp/push.json -W .github/workflows/change-preview.y
   --container-options "-v $HOME/previews-stand-in:/previews-stand-in"
 ```
 
-The push step ends with `HEAD -> main`, and the stand-in's `main` then holds `pr-55/` and a root `robots.txt`. To stand in for GitHub Pages, clone the stand-in and serve the clone under `/website-previews/`. The comment step fails, as below. Delete the stand-in afterwards.
+The push step ends with `HEAD -> main`, and the stand-in's `main` then holds `pr-55/`, a root `robots.txt` and a root `.nojekyll`. To stand in for GitHub Pages, clone the stand-in and serve the clone under `/website-previews/`. The comment step fails, as below. Delete the stand-in afterwards.
 
 ## What can't run locally
 

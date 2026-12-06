@@ -56,6 +56,7 @@ jobs:
           rm -rf "$RUNNER_TEMP/previews/pr-$PULL_REQUEST_NUMBER"
           cp -R public "$RUNNER_TEMP/previews/pr-$PULL_REQUEST_NUMBER"
           printf 'User-agent: *\nDisallow: /\n' > "$RUNNER_TEMP/previews/robots.txt"
+          touch "$RUNNER_TEMP/previews/.nojekyll"
           cd "$RUNNER_TEMP/previews"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
