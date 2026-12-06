@@ -107,6 +107,26 @@ describe("declareIntendedChanges", () => {
     expect(declareIntendedChanges(change)).toEqual(["/about/"]);
   });
 
+  test("declares pages a Content change's description lists beside the pages its files touch", () => {
+    const change = {
+      changedPaths: ["content/about/elks-lodge.jpg"],
+      description: "## Intended changes\n\n- `/`\n",
+      listedPages,
+    };
+
+    expect(declareIntendedChanges(change)).toEqual(["/about/", "/"]);
+  });
+
+  test("declares once a page a Content change's description lists and its files touch", () => {
+    const change = {
+      changedPaths: ["content/about/elks-lodge.jpg"],
+      description: "## Intended changes\n\n- `/about/`\n",
+      listedPages,
+    };
+
+    expect(declareIntendedChanges(change)).toEqual(["/about/"]);
+  });
+
   test("declares a Developer change's pages from its description", () => {
     const change = {
       changedPaths: ["layouts/baseof.html"],

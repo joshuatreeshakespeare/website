@@ -24,9 +24,10 @@ export function parseIntendedChanges(description: string): string[] {
 export type ProposedChange = { changedPaths: string[]; description: string; listedPages: ListedPage[] };
 
 export function declareIntendedChanges({ changedPaths, description, listedPages }: ProposedChange): string[] {
+  const describedPages = parseIntendedChanges(description);
   return classifyChange(changedPaths) === "Content change"
-    ? contentChangePages(changedPaths, listedPages)
-    : parseIntendedChanges(description);
+    ? [...new Set([...contentChangePages(changedPaths, listedPages), ...describedPages])]
+    : describedPages;
 }
 
 function isVisualChange(page: PageComparison): boolean {
