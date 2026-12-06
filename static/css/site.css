@@ -1028,6 +1028,11 @@ img {
     padding-bottom: 80px;
   }
 
+  .site-footer {
+    padding-top: 56px;
+    padding-bottom: 56px;
+  }
+
   .band-privacy {
     padding-top: 96px;
     padding-bottom: 32px;
