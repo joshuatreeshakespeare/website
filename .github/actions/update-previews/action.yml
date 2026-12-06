@@ -21,7 +21,8 @@ inputs:
 runs:
   using: composite
   steps:
-    - shell: bash
+    - name: Replace or remove the Change preview and push it
+      shell: bash
       env:
         PREVIEWS_DEPLOY_KEY: ${{ inputs.deploy-key }}
         PREVIEWS_REPOSITORY: ${{ inputs.repository }}
