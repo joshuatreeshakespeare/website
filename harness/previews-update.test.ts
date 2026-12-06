@@ -1,8 +1,10 @@
 import { describe, expect, test } from "bun:test";
 import { previewsUpdate } from "./previews-update.ts";
 
+const now = new Date("2026-12-06T12:00:00Z");
+
 describe("previewsUpdate publishing a Change preview", () => {
-  const publish = { kind: "publish", pullRequestNumber: 55, commit: "9f4129cdeadbeef", verb: "Build" } as const;
+  const publish = { kind: "publish", pullRequestNumber: 55, commit: "9f4129cdeadbeef", verb: "Build", now } as const;
 
   test("replaces the PR's folder with the built Change preview", () => {
     const update = previewsUpdate(publish);
@@ -12,6 +14,10 @@ describe("previewsUpdate publishing a Change preview", () => {
 
   test("names the PR and the short commit it was built from in the commit message", () => {
     expect(previewsUpdate(publish).message).toBe("Build the Change preview of #55 from 9f4129c");
+  });
+
+  test("stamps the Change preview with the time it was published, so an unchanged build still refreshes it", () => {
+    expect(previewsUpdate(publish).writtenFiles["pr-55/.published"]).toBe("2026-12-06T12:00:00.000Z\n");
   });
 
   test("asks every crawler to stay out of the previews site at its root", () => {
@@ -53,7 +59,7 @@ describe("previewsUpdate removing the idle Change previews", () => {
       { pullRequestNumber: 52, lastUpdated: new Date("2026-12-05T12:00:00Z") },
       { pullRequestNumber: 53, lastUpdated: new Date("2026-11-20T12:00:00Z") },
     ],
-    now: new Date("2026-12-06T12:00:00Z"),
+    now,
   } as const;
 
   test("removes the folders of the Change previews idle for 7 days", () => {

@@ -3,7 +3,7 @@ import { idleChangePreviews, idleDays, type ChangePreview } from "./idle-change-
 import { shortCommit } from "./short-commit.ts";
 
 export type PreviewsChange =
-  | { kind: "publish"; pullRequestNumber: number; commit: string; verb: "Build" | "Rebuild" }
+  | { kind: "publish"; pullRequestNumber: number; commit: string; verb: "Build" | "Rebuild"; now: Date }
   | { kind: "remove"; pullRequestNumber: number }
   | { kind: "remove-idle"; previews: readonly ChangePreview[]; now: Date };
 
@@ -37,7 +37,7 @@ export function previewsUpdate(change: PreviewsChange): PreviewsUpdate {
       return {
         removedFolders: [folder],
         publishedFolder: folder,
-        writtenFiles: rootFiles,
+        writtenFiles: { ...rootFiles, [`${folder}/.published`]: `${change.now.toISOString()}\n` },
         message: `${change.verb} the Change preview of #${change.pullRequestNumber} from ${shortCommit(change.commit)}`,
         removedPullRequests: [],
       };

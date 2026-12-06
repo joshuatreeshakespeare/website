@@ -42,7 +42,10 @@ function publishing([number, commit, verb, builtFolder]: string[]): RequestedCha
   if (commit === undefined || (verb !== "Build" && verb !== "Rebuild") || builtFolder === undefined) {
     throw new Error(usage);
   }
-  return { change: { kind: "publish", pullRequestNumber: pullRequestNumber(number), commit, verb }, builtFolder };
+  return {
+    change: { kind: "publish", pullRequestNumber: pullRequestNumber(number), commit, verb, now: new Date() },
+    builtFolder,
+  };
 }
 
 async function requestedChange(): Promise<RequestedChange> {
