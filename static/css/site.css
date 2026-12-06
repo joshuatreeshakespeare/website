@@ -131,11 +131,17 @@ img {
 }
 
 .site-donate {
-  margin: 0 16px 0 auto;
+  margin: 0 32px 0 auto;
   font-size: 14px;
   line-height: 20px;
   letter-spacing: 1px;
   text-transform: uppercase;
+}
+
+.site-sign-in {
+  display: flex;
+  margin-right: 32px;
+  color: rgb(180 139 0);
 }
 
 .site-menu summary {
