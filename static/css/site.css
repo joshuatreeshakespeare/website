@@ -325,12 +325,17 @@ img {
   margin: 0;
 }
 
-.band-cast {
+.band-cast,
+.band-workshop {
   padding: 124px calc(max(var(--gutter), (100% - var(--band-width)) / 2) + 24px);
+}
+
+.band-cast {
   background: var(--peach);
 }
 
-.band-cast .columns {
+.band-cast .columns,
+.band-workshop .columns {
   grid-template-columns: calc((100% + 40px) / 3 - 40px) 1fr;
   gap: 40px;
   align-items: center;
@@ -477,14 +482,6 @@ img {
   object-fit: contain;
 }
 
-.band-workshop .columns {
-  grid-template-columns: 1fr 2fr;
-}
-
-.band-workshop .column:first-child {
-  padding: 60px 24px 0;
-}
-
 .band-workshop h1 {
   margin-bottom: 16px;
   text-align: left;
@@ -493,6 +490,10 @@ img {
 .band-workshop p {
   margin: 0 0 16px;
   line-height: 28px;
+}
+
+.band-workshop p:where(:last-child) {
+  margin-bottom: 0;
 }
 
 .band-subscribe {
@@ -1015,11 +1016,13 @@ img {
     gap: 24px;
   }
 
-  .band-cast {
+  .band-cast,
+  .band-workshop {
     padding: 80px 48px;
   }
 
-  .band-cast .columns {
+  .band-cast .columns,
+  .band-workshop .columns {
     gap: 40px;
   }
 
@@ -1031,7 +1034,8 @@ img {
     padding-bottom: 20px;
   }
 
-  .band-board-title h1 {
+  .band-board-title h1,
+  .band-workshop h1 {
     font-size: 25px;
   }
 
@@ -1050,10 +1054,6 @@ img {
 
   .band-board:has(+ .band-partners) {
     padding-bottom: 52px;
-  }
-
-  .band-workshop .column:first-child {
-    padding: 0;
   }
 
   .band-contact .column:last-child,
