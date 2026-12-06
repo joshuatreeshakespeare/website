@@ -42,6 +42,10 @@ Every Action in the workflows is pinned by full commit SHA. Dependabot checks th
 
 The weekly `bump-pins` workflow compares `.hugo-version` and `.bun-version` with the latest Hugo and Bun releases. For each one that's behind, it pushes a `bump-<tool>-<version>` branch with the new version (and, for Hugo, the hashes from the release's checksums file), opens a pull request and starts `checks` on it, because a workflow's own token can't trigger CI. If it can't open the pull request, it opens an issue. `bun run bump:pins --dry-run` shows what it would change without touching git or GitHub.
 
+### Protecting main
+
+`main` accepts changes only by pull request with `checks` passing, and nobody can force-push, delete it or bypass that; `.github/CODEOWNERS` requests Ian's review on everything outside `content/` without requiring it. The ruleset lives in `.github/rulesets/main.json`: `gh api --method POST repos/joshuatreeshakespeare/website/rulesets --input .github/rulesets/main.json` creates it, and `--method PUT` to `rulesets/<id>` re-applies it.
+
 ## License
 
 The code is under the [MIT license](LICENSE).
