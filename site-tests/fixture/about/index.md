@@ -7,4 +7,10 @@ menu:
     weight: 2
 ---
 
+{{< band >}}
+
+# Fixture page
+
 A page of the fixture site.
+
+{{< /band >}}
