@@ -1,6 +1,7 @@
 import type { Git } from "./changed-paths.ts";
 import type { Gh } from "./gh.ts";
 import type { PinBumpChange } from "./pin-bump-change.ts";
+import { pinBumpFailureIssue } from "./pin-bump-failure-issue.ts";
 
 export type WriteFile = (path: string, contents: string) => Promise<void>;
 export type Outside = { git: Git; gh: Gh; writeFile: WriteFile };
@@ -38,7 +39,6 @@ async function pushPinBumpBranch(change: PinBumpChange, { git, writeFile }: Outs
 }
 
 async function openFailureIssue(change: PinBumpChange, error: Error, gh: Gh) {
-  const title = `Couldn't open the pull request to ${change.title.replace(/^Bump/, "bump")}`;
-  const body = `The weekly \`bump-pins\` workflow couldn't open the pull request on branch ${change.branch}:\n\n${error.message}`;
+  const { title, body } = pinBumpFailureIssue(change, error);
   await gh(["issue", "create", "--title", title, "--body", body]);
 }
