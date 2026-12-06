@@ -55,6 +55,12 @@ describe("contentChangePages", () => {
     expect(contentChangePages(changedPaths, listedPages)).toEqual(["/about/"]);
   });
 
+  test("names both addresses of a page the change moves", () => {
+    const mainAndChange = [...listedPages, { source: "content/about/index.md", page: "/about-us/" }];
+
+    expect(contentChangePages(["content/about/index.md"], mainAndChange)).toEqual(["/about/", "/about-us/"]);
+  });
+
   test("names a page by the address its settings give it, not its folder", () => {
     const changedPaths = ["content/romeo-juliet-auditions/index.md"];
 
