@@ -53,3 +53,11 @@ Each Vendor is a `###` heading under Vendors, with these lines:
 - Alternatives considered: Chromium from the OS package manager, Chromium from Nix
 - Vetted in: [#46](https://github.com/joshuatreeshakespeare/website/issues/46)
 - Reaches: `cdn.playwright.dev`, `playwright.download.prss.microsoft.com`
+
+### GitHub (Container Registry)
+
+- Purpose: hosts the runner image, pinned by digest in `.actrc`, that `bun run act` pulls to run a workflow locally in Docker
+- Cost: free; public images pull without an account
+- Alternatives considered: Docker Hub, building the image locally from its Dockerfile, act's `-self-hosted` mode
+- Vetted in: [#47](https://github.com/joshuatreeshakespeare/website/issues/47)
+- Reaches: `ghcr.io`

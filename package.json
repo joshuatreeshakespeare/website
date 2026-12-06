@@ -5,6 +5,7 @@
   "scripts": {
     "setup": "bun scripts/install-hugo.ts",
     "hugo": "bun scripts/hugo.ts",
+    "act": "bun scripts/act.ts",
     "build": "bun scripts/hugo.ts build --panicOnWarning",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
