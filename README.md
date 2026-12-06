@@ -18,9 +18,14 @@ bun run setup    # installs the Hugo pinned in .hugo-version into .tools/
 bun run build    # builds the site into public/, failing on any Hugo warning
 bun run hugo server
 bun test
+bun run test:site
 ```
 
 The pre-commit hook in `hooks/` runs the fast checks: the Bun and Hugo version checks (installing the pinned Hugo when it's missing), `format:check`, `lint`, `lint:css`, `typecheck`, `bun test` and `check:front-matter`. Each is a script in `package.json` you can run on its own, and the `checks` workflow runs the same ones. On a Content change, where every changed path is under `content/`, `checks` skips them and only checks the front matter, builds the site and checks its links; `bun run classify:change` shows which kind your branch is against `origin/main`.
+
+`bun run test:site` tests what a visitor or a crawler sees. Playwright starts a server for each test site in `site-tests/sites.ts`: it builds `site-tests/fixture`, a small content folder of its own, with the repo's Hugo and the site's settings, then serves the result with Bun. The tests in `site-tests/` run at desktop and mobile widths in Chromium; run `bunx playwright install chromium` once to get it. They aren't in the pre-commit hook, which never downloads a browser; `checks` runs them on Developer changes.
+
+Until the switchover the site stays out of search engines. While `searchable` in `hugo.toml` is `false`, every page says `noindex` and `robots.txt` disallows every crawler; setting it to `true` removes both.
 
 Outside links aren't part of `checks`, so a site that goes down never blocks a change. The weekly `check-outside-links` workflow builds the site and asks each outside link with HEAD, falling back to GET, pausing between requests to the same host. When any are broken it opens a "Broken outside links" issue naming each one and its pages, or comments on that issue while it's still open. `bun run check:outside-links --dry-run` checks a local build's outside links without touching GitHub.
 
