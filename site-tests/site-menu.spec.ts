@@ -6,7 +6,7 @@ test("the site menu links to every page with a menu entry, in order", async ({ p
 
   await page.locator("summary", { hasText: "Menu" }).click();
 
-  await expect(page.getByRole("navigation", { name: "Site" }).getByRole("link")).toHaveText([
+  await expect(page.getByRole("navigation", { name: "Site" }).getByRole("list").getByRole("link")).toHaveText([
     "Home",
     "About",
     "Workshop",

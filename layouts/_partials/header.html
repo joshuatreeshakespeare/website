@@ -22,6 +22,11 @@
         <li><a href="{{ .URL }}"{{ if $.IsMenuCurrent "main" . }} aria-current="page"{{ end }}>{{ .Name }}</a></li>
         {{- end }}
       </ul>
+      <div class="site-menu-phone">
+        <a href="{{ site.Params.donate }}">Donate</a>
+        <p>Account</p>
+        <a href="{{ "m/" | relURL }}">Sign in</a>
+      </div>
     </nav>
   </details>
 </header>

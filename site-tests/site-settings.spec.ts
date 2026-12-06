@@ -21,14 +21,15 @@ test("every contact link on the home page mails the contact setting", async ({ p
   expect(hrefs).toEqual(["mailto:fixture-contact@example.org", "mailto:fixture-contact@example.org"]);
 });
 
-test("the header and footer Donate links go to the donate setting", async ({ page }) => {
+test("every Donate link goes to the donate setting", async ({ page }) => {
   await page.goto(siteUrl(unsearchableSite));
 
   const hrefs = await page
-    .getByRole("link", { name: "Donate" })
+    .getByRole("link", { name: "Donate", includeHidden: true })
     .evaluateAll((links) => links.map((link) => link.getAttribute("href")));
 
   expect(hrefs).toEqual([
+    "https://www.zeffy.com/en-US/donation-form/fixture-donation",
     "https://www.zeffy.com/en-US/donation-form/fixture-donation",
     "https://www.zeffy.com/en-US/donation-form/fixture-donation",
   ]);

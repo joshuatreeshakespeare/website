@@ -149,7 +149,8 @@ img {
 }
 
 .site-sign-in .site-sign-in-icon,
-.site-menu .site-menu-open {
+.site-menu .site-menu-open,
+.site-menu .site-menu-close {
   width: 28px;
   height: 28px;
 }
@@ -212,6 +213,18 @@ img {
   letter-spacing: 1px;
   text-transform: uppercase;
   color: rgb(125 111 90);
+}
+
+.site-menu .site-menu-phone {
+  display: none;
+}
+
+.site-menu-phone p {
+  margin: 32px 24px 0;
+  padding: 0 48px 8px;
+  border-bottom: 1px solid rgb(226 226 226);
+  line-height: 28px;
+  color: rgb(21 21 21);
 }
 
 .site-menu a[aria-current="page"] {
@@ -910,6 +923,24 @@ img {
   .site-logo img {
     width: 110px;
     height: 110px;
+  }
+
+  .site-donate,
+  .site-sign-in {
+    display: none;
+  }
+
+  .site-menu .site-menu-phone {
+    display: block;
+  }
+
+  .site-menu[open] summary {
+    top: 15px;
+    left: 20px;
+  }
+
+  .site-menu nav {
+    padding-top: 104px;
   }
 
   .band {
