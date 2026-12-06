@@ -8,6 +8,20 @@ Each page is a folder under `content/` holding its words and its images. Propose
 
 Each page starts with its settings, its front matter, between two `---` lines. `title` and `description` are required text. `image` (the name of an image in the page's folder) and `menu` (the page's place in the site menu) are optional. Any other setting is refused, so a typo can't be silently ignored. `bun run check:front-matter` names each page and setting that's wrong, and `checks` runs it on every change.
 
+A page's `image` is the wide banner across its top. Images in its words are written `![what the image shows](file.jpg)`, naming a file in the page's folder; the words in brackets are what a screen reader says. The home page's folder also holds `logo.png`, the logo in every page's header.
+
+A page is built from sections, each a full-width band:
+
+- `{{< band title="..." >}}` ... `{{< /band >}}` holds words and images. `title` is optional.
+- `{{< gallery title="..." >}}` ... `{{< /gallery >}}` lays out its images in columns.
+- `{{< columns title="..." >}}` ... `{{< /columns >}}` sets its parts side by side, separated by a line of three dashes (`---`); on a phone they stack.
+- `{{< coming-soon title="..." >}}` says mailing-list sign-up is coming soon, with the Facebook link.
+- `{{< facebook title="..." >}}` shows the Facebook icon, linked.
+
+Each also takes a `look`: `story`, `cast`, `about`, `contact` or `peach`. A section can't hold another section.
+
+The Facebook, donate and Zeffy links, and the address in the footer, are set once in `hugo.toml` under `[params]`.
+
 ## Developing
 
 You need [Bun](https://bun.sh) at the version in `.bun-version`.
@@ -25,6 +39,8 @@ bun run report:visual-changes
 The pre-commit hook in `hooks/` runs the fast checks: the Bun and Hugo version checks (installing the pinned Hugo when it's missing), `format:check`, `lint`, `lint:css`, `typecheck`, `bun test` and `check:front-matter`. Each is a script in `package.json` you can run on its own, and the `checks` workflow runs the same ones. On a Content change, where every changed path is under `content/`, `checks` skips them and only checks the front matter, builds the site and checks its links; `bun run classify:change` shows which kind your branch is against `origin/main`.
 
 `bun run test:site` tests what a visitor or a crawler sees. Playwright starts a server for each test site in `site-tests/sites.ts`: it builds `site-tests/fixture`, a small content folder of its own, with the repo's Hugo and the site's settings, then serves the result with Bun. The tests in `site-tests/` run at desktop and mobile widths in Chromium; run `bunx playwright install chromium` once to get it. They aren't in the pre-commit hook, which never downloads a browser; `checks` runs them on Developer changes.
+
+The theme is plain HTML templates in `layouts/` and one stylesheet, `static/css/site.css`, checked by Stylelint. Its fonts are self-hosted in `static/fonts/`, each folder holding a font's files and its SIL Open Font License; the site tests check that every font loads, that the menu lists every page with a menu entry, and that Facebook links come from the settings.
 
 Visitors' privacy and access are tested on every page: a page fails if it requests anything from another domain (the test names each request), if axe finds an accessibility violation, or if its HTML doesn't pass html-validate's recommended rules.
 
