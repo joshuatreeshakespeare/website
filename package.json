@@ -12,6 +12,7 @@
     "comment:change-preview": "bun scripts/comment-change-preview.ts",
     "remove:idle-change-previews": "bun scripts/remove-idle-change-previews.ts",
     "find:pull-request-head": "bun scripts/find-pull-request-head.ts",
+    "short:commit": "bun scripts/short-commit.ts",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "format": "prettier --write .",

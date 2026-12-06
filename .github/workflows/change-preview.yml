@@ -20,8 +20,6 @@ jobs:
     permissions:
       contents: read
       pull-requests: write
-    env:
-      PULL_REQUEST_NUMBER: ${{ github.event.pull_request.number }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -29,27 +27,14 @@ jobs:
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version-file: .bun-version
-      - run: bun install --frozen-lockfile
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - name: Build the Change preview, push it and comment its address
+        uses: ./.github/actions/build-change-preview
         with:
-          path: .tools
-          key: hugo-${{ runner.os }}-${{ hashFiles('.hugo-version') }}
-      - run: bun run setup
-      - run: bun run build:change-preview "$PULL_REQUEST_NUMBER"
-      - name: Push the Change preview to the previews repo
-        uses: ./.github/actions/update-previews
-        with:
+          pull-request-number: ${{ github.event.pull_request.number }}
+          commit: ${{ github.event.pull_request.head.sha }}
+          verb: Build
           deploy-key: ${{ secrets.PREVIEWS_DEPLOY_KEY }}
           repository: ${{ env.PREVIEWS_REPOSITORY }}
-          pull-request-number: ${{ github.event.pull_request.number }}
-          preview: public
-          message: "Build the Change preview of #${{ github.event.pull_request.number }} from ${{ github.event.pull_request.head.sha }}"
-      - name: Comment the Change preview's address
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          HEAD_COMMIT: ${{ github.event.pull_request.head.sha }}
-        run: bun run comment:change-preview "$PULL_REQUEST_NUMBER" "$HEAD_COMMIT"
 
   remove-change-preview:
     if: github.event.pull_request.head.repo.full_name == github.repository && github.event.action == 'closed'

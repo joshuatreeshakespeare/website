@@ -44,24 +44,11 @@ jobs:
           git fetch --quiet --depth 1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "$head"
           git checkout --quiet --detach FETCH_HEAD
           echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-      - run: bun install --frozen-lockfile
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - name: Build the Change preview, push it and comment its address
+        uses: ./.github/actions/build-change-preview
         with:
-          path: .tools
-          key: hugo-${{ runner.os }}-${{ hashFiles('.hugo-version') }}
-      - run: bun run setup
-      - run: bun run build:change-preview "$PULL_REQUEST_NUMBER"
-      - name: Push the Change preview to the previews repo
-        uses: ./.github/actions/update-previews
-        with:
+          pull-request-number: ${{ inputs.pull-request-number }}
+          commit: ${{ steps.head.outputs.commit }}
+          verb: Rebuild
           deploy-key: ${{ secrets.PREVIEWS_DEPLOY_KEY }}
           repository: ${{ env.PREVIEWS_REPOSITORY }}
-          pull-request-number: ${{ inputs.pull-request-number }}
-          preview: public
-          message: "Rebuild the Change preview of #${{ inputs.pull-request-number }} from ${{ steps.head.outputs.commit }}"
-      - name: Comment the Change preview's address
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          HEAD_COMMIT: ${{ steps.head.outputs.commit }}
-        run: bun run comment:change-preview "$PULL_REQUEST_NUMBER" "$HEAD_COMMIT"

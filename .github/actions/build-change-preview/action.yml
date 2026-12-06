@@ -1,0 +1,57 @@
+name: Build a Change preview
+description: Builds a PR's Change preview from the checked-out commit, pushes it to the previews repo and comments its address on the PR. Needs Bun.
+
+inputs:
+  pull-request-number:
+    description: The PR whose Change preview this is.
+    required: true
+  commit:
+    description: The full SHA of the checked-out commit the Change preview is built from.
+    required: true
+  verb:
+    description: Build or Rebuild, the first word of the previews repo's commit message.
+    required: true
+  deploy-key:
+    description: The previews repo's deploy key.
+    required: true
+  repository:
+    description: The previews repo's address.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - run: bun install --frozen-lockfile
+      shell: bash
+    - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: .tools
+        key: hugo-${{ runner.os }}-${{ hashFiles('.hugo-version') }}
+    - run: bun run setup
+      shell: bash
+    - run: bun run build:change-preview "$PULL_REQUEST_NUMBER"
+      shell: bash
+      env:
+        PULL_REQUEST_NUMBER: ${{ inputs.pull-request-number }}
+    - name: Shorten the commit's SHA
+      id: short
+      shell: bash
+      env:
+        COMMIT: ${{ inputs.commit }}
+      run: echo "commit=$(bun run --silent short:commit "$COMMIT")" >> "$GITHUB_OUTPUT"
+    - name: Push the Change preview to the previews repo
+      uses: ./.github/actions/update-previews
+      with:
+        deploy-key: ${{ inputs.deploy-key }}
+        repository: ${{ inputs.repository }}
+        pull-request-number: ${{ inputs.pull-request-number }}
+        preview: public
+        message: "${{ inputs.verb }} the Change preview of #${{ inputs.pull-request-number }} from ${{ steps.short.outputs.commit }}"
+    - name: Comment the Change preview's address
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        GH_REPO: ${{ github.repository }}
+        PULL_REQUEST_NUMBER: ${{ inputs.pull-request-number }}
+        COMMIT: ${{ inputs.commit }}
+      run: bun run comment:change-preview "$PULL_REQUEST_NUMBER" "$COMMIT"
