@@ -1,2 +1,2 @@
 {{- $body := partial "facebook-icon.html" . }}
-{{- partial "band.html" (dict "title" (.Get "title") "look" (.Get "look") "body" $body) }}
+{{- partial "shortcode-band.html" (dict "shortcode" . "body" $body) }}

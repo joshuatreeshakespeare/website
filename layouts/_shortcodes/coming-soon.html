@@ -1,3 +1,3 @@
 {{- $words := .Inner | .Page.RenderString (dict "display" "block") }}
 {{- $body := printf "%s<p class=\"coming-soon\">Mailing-list sign-up is coming soon. <a href=\"%s\">Follow us on Facebook</a></p>" $words site.Params.facebook | safeHTML }}
-{{- partial "band.html" (dict "title" (.Get "title") "look" (.Get "look") "body" $body) }}
+{{- partial "shortcode-band.html" (dict "shortcode" . "body" $body) }}
