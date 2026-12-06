@@ -685,6 +685,7 @@ img {
   flex-wrap: wrap;
   gap: 10px;
   margin: 12px 0 0;
+  padding-bottom: 4px;
   list-style: none;
 }
 
@@ -744,13 +745,14 @@ img {
 
 .band:has(.carousel) {
   padding-right: 0;
+  padding-bottom: 0;
   padding-left: 0;
 }
 
 .band:has(.carousel) .band-title,
 .carousel-controls,
 .carousel-thumbnails {
-  padding: 0 max(var(--gutter), calc((100% - var(--band-width)) / 2));
+  padding-inline: max(var(--gutter), calc((100% - var(--band-width)) / 2));
 }
 
 .mail-form {
@@ -1019,6 +1021,14 @@ img {
   .gallery-3-columns,
   .carousel-thumbnails {
     display: none;
+  }
+
+  .carousel-slides {
+    padding: 0 calc(50% - 140px);
+  }
+
+  .carousel-slide {
+    flex-basis: 280px;
   }
 
   .gallery-2-columns {
