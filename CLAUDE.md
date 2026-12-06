@@ -12,6 +12,10 @@ The default five: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-hu
 
 Single context: one root `GLOSSARY.md` and `docs/adr/`. See `docs/agents/domain.md`.
 
+### Checking a branch or pull request
+
+`bun run check` runs every check a Developer change gets in CI. See `README.md`, Developing.
+
 ### Coding standards
 
 `CODING_STANDARDS.md`, which `/code-review` reads.
