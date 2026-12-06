@@ -1,25 +1,26 @@
+import type { PageKind } from "./page-pairs.ts";
 import type { ScreenWidth } from "./screens.ts";
 
-type ComparedPage = {
+type PageOnBothSites = {
   page: string;
   width: ScreenWidth;
-  kind: "compared";
+  kind: Extract<PageKind, "on both sites">;
   changedPixels: number;
   totalPixels: number;
 };
 
-type UnpairedPage = { page: string; width: ScreenWidth; kind: "new page" | "removed page" };
+type PageOnOneSite = { page: string; width: ScreenWidth; kind: Exclude<PageKind, "on both sites"> };
 
-export type PageComparison = ComparedPage | UnpairedPage;
+export type PageComparison = PageOnBothSites | PageOnOneSite;
 
 export type VisualComparison = { mainSite: "built" | "nothing to build"; pages: PageComparison[] };
 
 function isVisualChange(page: PageComparison): boolean {
-  return page.kind !== "compared" || page.changedPixels > 0;
+  return page.kind !== "on both sites" || page.changedPixels > 0;
 }
 
 function sizeOfChange(page: PageComparison): string {
-  if (page.kind !== "compared") {
+  if (page.kind !== "on both sites") {
     return page.kind;
   }
   const percent = Math.round((page.changedPixels / page.totalPixels) * 1000) / 10;

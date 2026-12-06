@@ -3,14 +3,16 @@ import { formatVisualChangeReport, type PageComparison } from "./visual-change-r
 
 describe("formatVisualChangeReport", () => {
   test("says there are no Visual changes when every page matches", () => {
-    const pages = [{ page: "/", width: "desktop", kind: "compared", changedPixels: 0, totalPixels: 1000 }] as const;
+    const pages: PageComparison[] = [
+      { page: "/", width: "desktop", kind: "on both sites", changedPixels: 0, totalPixels: 1000 },
+    ];
 
-    expect(formatVisualChangeReport({ mainSite: "built", pages: [...pages] })).toContain("No Visual changes.");
+    expect(formatVisualChangeReport({ mainSite: "built", pages })).toContain("No Visual changes.");
   });
 
   test("lists a changed page with its size of change", () => {
     const pages: PageComparison[] = [
-      { page: "/about/", width: "desktop", kind: "compared", changedPixels: 25, totalPixels: 1000 },
+      { page: "/about/", width: "desktop", kind: "on both sites", changedPixels: 25, totalPixels: 1000 },
     ];
 
     expect(formatVisualChangeReport({ mainSite: "built", pages })).toContain(
@@ -46,7 +48,7 @@ describe("formatVisualChangeReport", () => {
 
   test("shows a change under a tenth of a percent as under 0.1%", () => {
     const pages: PageComparison[] = [
-      { page: "/", width: "desktop", kind: "compared", changedPixels: 3, totalPixels: 1_000_000 },
+      { page: "/", width: "desktop", kind: "on both sites", changedPixels: 3, totalPixels: 1_000_000 },
     ];
 
     expect(formatVisualChangeReport({ mainSite: "built", pages })).toContain("| under 0.1% of the page (3 pixels) |");

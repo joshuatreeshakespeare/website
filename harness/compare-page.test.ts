@@ -44,7 +44,7 @@ describe("comparePage", () => {
     expect(comparison).toEqual({
       page: "/about/",
       width: "desktop",
-      kind: "compared",
+      kind: "on both sites",
       changedPixels: 25,
       totalPixels: 1000,
     });

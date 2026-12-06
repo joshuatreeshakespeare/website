@@ -1,6 +1,8 @@
-export type PagePair = { page: string; kind: "on both sites" | "new page" | "removed page" };
+export type PageKind = "on both sites" | "new page" | "removed page";
 
-function kindOf(page: string, mainPages: Set<string>, changePages: Set<string>): PagePair["kind"] {
+export type PagePair = { page: string; kind: PageKind };
+
+function kindOf(page: string, mainPages: Set<string>, changePages: Set<string>): PageKind {
   if (!mainPages.has(page)) {
     return "new page";
   }
