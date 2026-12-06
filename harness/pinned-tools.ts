@@ -1,3 +1,4 @@
+import { act } from "./act-release.ts";
 import { hugo } from "./hugo-release.ts";
 import { pinnedVersion, releaseDownloadUrl, versionFileFrom } from "./tool-release.ts";
 import type { Download } from "./download.ts";
@@ -27,6 +28,16 @@ export const pinnedTools = {
     versionFile: ".bun-version",
     pinnedVersion: (versionFile) => versionFile.trim(),
     versionFileFor: async (version) => `${version}\n`,
+  },
+  act: {
+    repository: "nektos/act",
+    releaseTagPrefix: "v",
+    versionFile: ".act-version",
+    pinnedVersion,
+    versionFileFor: async (version, download) => {
+      const checksumsFile = await download(releaseDownloadUrl(act, version, "checksums.txt"));
+      return versionFileFrom(act, version, new TextDecoder().decode(checksumsFile));
+    },
   },
 } satisfies Record<string, PinnedTool>;
 
