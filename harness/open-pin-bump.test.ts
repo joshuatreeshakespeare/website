@@ -8,7 +8,7 @@ const change = {
   files: { ".bun-version": "1.4.6\n" },
 };
 
-function standInOutside({ remoteBranches = "", failing = "" } = {}) {
+function standInRepository({ remoteBranches = "", failing = "" } = {}) {
   const commands: string[] = [];
   const written: Record<string, string> = {};
   const outputs: Record<string, string> = {
@@ -25,14 +25,14 @@ function standInOutside({ remoteBranches = "", failing = "" } = {}) {
   const writeFile = async (path: string, contents: string) => {
     written[path] = contents;
   };
-  return { outside: { git: run("git"), gh: run("gh"), writeFile }, commands, written };
+  return { repository: { git: run("git"), gh: run("gh"), writeFile }, commands, written };
 }
 
 describe("openPinBump", () => {
   test("pushes a commit of the pinned files on the bump's branch", async () => {
-    const { outside, commands } = standInOutside();
+    const { repository, commands } = standInRepository();
 
-    await openPinBump(change, outside);
+    await openPinBump(change, repository);
 
     expect(commands.filter((command) => command.startsWith("git"))).toEqual([
       "git ls-remote --heads origin bump-bun-1.4.6",
@@ -45,17 +45,17 @@ describe("openPinBump", () => {
   });
 
   test("writes the pinned files", async () => {
-    const { outside, written } = standInOutside();
+    const { repository, written } = standInRepository();
 
-    await openPinBump(change, outside);
+    await openPinBump(change, repository);
 
     expect(written).toEqual({ ".bun-version": "1.4.6\n" });
   });
 
   test("opens a pull request from the bump's branch into main", async () => {
-    const { outside, commands } = standInOutside();
+    const { repository, commands } = standInRepository();
 
-    await openPinBump(change, outside);
+    await openPinBump(change, repository);
 
     expect(commands).toContain(
       "gh pr create --base main --head bump-bun-1.4.6 --title Bump Bun from 1.4.5 to 1.4.6 --body Bumps the pinned Bun from 1.4.5 to 1.4.6.",
@@ -63,27 +63,27 @@ describe("openPinBump", () => {
   });
 
   test("starts checks on the bump's branch after opening the pull request", async () => {
-    const { outside, commands } = standInOutside();
+    const { repository, commands } = standInRepository();
 
-    await openPinBump(change, outside);
+    await openPinBump(change, repository);
 
     expect(commands.slice(-1)).toEqual(["gh workflow run checks.yml --ref bump-bun-1.4.6"]);
   });
 
   test("leaves a bump alone when its branch is already on origin", async () => {
-    const { outside, commands } = standInOutside({
+    const { repository, commands } = standInRepository({
       remoteBranches: "4f2c1a9e8b7d6c5f4e3d2c1b0a9f8e7d6c5b4a39\trefs/heads/bump-bun-1.4.6\n",
     });
 
-    await openPinBump(change, outside);
+    await openPinBump(change, repository);
 
     expect(commands).toEqual(["git ls-remote --heads origin bump-bun-1.4.6"]);
   });
 
   test("opens an issue naming the failure when it can't open the pull request", async () => {
-    const { outside, commands } = standInOutside({ failing: "gh pr create" });
+    const { repository, commands } = standInRepository({ failing: "gh pr create" });
 
-    await expect(openPinBump(change, outside)).rejects.toThrow("gh pr create failed: HTTP 403");
+    await expect(openPinBump(change, repository)).rejects.toThrow("gh pr create failed: HTTP 403");
 
     expect(commands).toContain(
       "gh issue create --title Couldn't open the pull request to bump Bun from 1.4.5 to 1.4.6 --body The weekly `bump-pins` workflow couldn't open the pull request on branch bump-bun-1.4.6:\n\ngh pr create failed: HTTP 403",
@@ -91,9 +91,9 @@ describe("openPinBump", () => {
   });
 
   test("fails after opening the issue", async () => {
-    const { outside } = standInOutside({ failing: "git push" });
+    const { repository } = standInRepository({ failing: "git push" });
 
-    const opening = openPinBump(change, outside);
+    const opening = openPinBump(change, repository);
 
     await expect(opening).rejects.toThrow("git push failed: HTTP 403");
   });

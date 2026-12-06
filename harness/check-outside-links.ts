@@ -3,13 +3,13 @@ import type { OutsideLink } from "./outside-links.ts";
 
 export type Fetch = (url: string, init: RequestInit) => Promise<Response>;
 export type Sleep = (milliseconds: number) => Promise<void>;
-export type Outside = { fetch: Fetch; sleep: Sleep };
+export type WebAccess = { fetch: Fetch; sleep: Sleep };
 
 const userAgent = "Mozilla/5.0 (compatible; jtsc-website-link-check)";
 const timeoutMilliseconds = 15_000;
 const pauseBetweenRequestsToOneHost = 2000;
 
-function politeRequester({ fetch, sleep }: Outside) {
+function politeRequester({ fetch, sleep }: WebAccess) {
   const hostsAsked = new Set<string>();
   return async (method: string, url: string) => {
     const host = new URL(url).host;
@@ -33,8 +33,8 @@ async function problemWith(url: string, request: ReturnType<typeof politeRequest
   }
 }
 
-export async function checkOutsideLinks(links: OutsideLink[], outside: Outside): Promise<BrokenLink[]> {
-  const request = politeRequester(outside);
+export async function checkOutsideLinks(links: OutsideLink[], web: WebAccess): Promise<BrokenLink[]> {
+  const request = politeRequester(web);
   const brokenLinks: BrokenLink[] = [];
   for (const link of links) {
     const problem = await problemWith(link.url, request);

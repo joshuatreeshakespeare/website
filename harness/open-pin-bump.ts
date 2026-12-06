@@ -4,13 +4,13 @@ import type { PinBumpChange } from "./pin-bump-change.ts";
 import { pinBumpFailureIssue } from "./pin-bump-failure-issue.ts";
 
 export type WriteFile = (path: string, contents: string) => Promise<void>;
-export type Outside = { git: Git; gh: Gh; writeFile: WriteFile };
+export type RepositoryAccess = { git: Git; gh: Gh; writeFile: WriteFile };
 
-export async function openPinBump(change: PinBumpChange, outside: Outside): Promise<void> {
-  if ((await outside.git(["ls-remote", "--heads", "origin", change.branch])).trim() !== "") return;
+export async function openPinBump(change: PinBumpChange, repository: RepositoryAccess): Promise<void> {
+  if ((await repository.git(["ls-remote", "--heads", "origin", change.branch])).trim() !== "") return;
   try {
-    await pushPinBumpBranch(change, outside);
-    await outside.gh([
+    await pushPinBumpBranch(change, repository);
+    await repository.gh([
       "pr",
       "create",
       "--base",
@@ -23,13 +23,13 @@ export async function openPinBump(change: PinBumpChange, outside: Outside): Prom
       change.body,
     ]);
   } catch (error) {
-    await openFailureIssue(change, error as Error, outside.gh);
+    await openFailureIssue(change, error as Error, repository.gh);
     throw error;
   }
-  await outside.gh(["workflow", "run", "checks.yml", "--ref", change.branch]);
+  await repository.gh(["workflow", "run", "checks.yml", "--ref", change.branch]);
 }
 
-async function pushPinBumpBranch(change: PinBumpChange, { git, writeFile }: Outside) {
+async function pushPinBumpBranch(change: PinBumpChange, { git, writeFile }: RepositoryAccess) {
   await git(["switch", "--create", change.branch]);
   for (const [path, contents] of Object.entries(change.files)) await writeFile(path, contents);
   await git(["add", ...Object.keys(change.files)]);
