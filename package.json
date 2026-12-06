@@ -12,7 +12,7 @@
     "format:check": "prettier --check .",
     "lint:css": "stylelint --allow-empty-input \"**/*.css\"",
     "check:bun": "bun scripts/check-bun-version.ts",
-    "check:hugo": "bun scripts/check-hugo-version.ts",
+    "install:missing-hugo": "bun scripts/install-missing-hugo.ts",
     "test:site": "playwright test",
     "report:visual-changes": "bun scripts/report-visual-changes.ts",
     "check:links": "bun scripts/check-internal-links.ts",

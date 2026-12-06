@@ -2,7 +2,7 @@
 set -e
 
 bun run check:bun
-bun run check:hugo
+bun run install:missing-hugo
 bun run format:check
 bun run lint
 bun run lint:css
