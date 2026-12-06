@@ -563,13 +563,13 @@ img {
   text-align: center;
 }
 
-.band-call .band-title,
 .band-director .band-title {
-  color: rgb(22 22 22);
+  color: rgb(0 0 0);
 }
 
 .band-call .band-title {
   margin-bottom: 31px;
+  color: rgb(22 22 22);
 }
 
 .band-call p {
