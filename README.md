@@ -25,6 +25,8 @@ The pre-commit hook in `hooks/` runs the fast checks: the Bun and Hugo version c
 
 `bun run test:site` tests what a visitor or a crawler sees. Playwright starts a server for each test site in `site-tests/sites.ts`: it builds `site-tests/fixture`, a small content folder of its own, with the repo's Hugo and the site's settings, then serves the result with Bun. The tests in `site-tests/` run at desktop and mobile widths in Chromium; run `bunx playwright install chromium` once to get it. They aren't in the pre-commit hook, which never downloads a browser; `checks` runs them on Developer changes.
 
+Visitors' privacy and access are tested on every page: a page fails if it requests anything from another domain (the test names each request), if axe finds an accessibility violation, or if its HTML doesn't pass html-validate's recommended rules.
+
 Until the switchover the site stays out of search engines. While `searchable` in `hugo.toml` is `false`, every page says `noindex` and `robots.txt` disallows every crawler; setting it to `true` removes both.
 
 Outside links aren't part of `checks`, so a site that goes down never blocks a change. The weekly `check-outside-links` workflow builds the site and asks each outside link with HEAD, falling back to GET, pausing between requests to the same host. When any are broken it opens a "Broken outside links" issue naming each one and its pages, or comments on that issue while it's still open. `bun run check:outside-links --dry-run` checks a local build's outside links without touching GitHub.
