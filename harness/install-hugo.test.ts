@@ -1,0 +1,43 @@
+import { describe, expect, test } from "bun:test";
+import { installHugo, type Unpack } from "./install-hugo.ts";
+
+const versionFile = `0.171.1
+a30d29889401b19712f1994e7083d32588d28a23040b7c9e85025ea820258fd8  hugo_0.171.1_linux-amd64.tar.gz
+`;
+const linux = { os: "linux", arch: "x64" };
+const releaseUrl = "https://github.com/gohugoio/hugo/releases/download/v0.171.1/hugo_0.171.1_linux-amd64.tar.gz";
+
+function standInRelease(contents: string) {
+  return async (url: string) => {
+    if (url !== releaseUrl) throw new Error(`404 Not Found: ${url}`);
+    return new TextEncoder().encode(contents);
+  };
+}
+
+function recordingUnpack() {
+  const unpacked: { fileName: string; destination: string }[] = [];
+  const unpack: Unpack = async (fileName, _file, destination) => {
+    unpacked.push({ fileName, destination });
+  };
+  return { unpack, unpacked };
+}
+
+describe("installHugo", () => {
+  test("unpacks the pinned release file into the versioned tools folder", async () => {
+    const { unpack, unpacked } = recordingUnpack();
+
+    await installHugo(versionFile, linux, { download: standInRelease("a stand-in release file"), unpack });
+
+    expect(unpacked).toEqual([{ fileName: "hugo_0.171.1_linux-amd64.tar.gz", destination: ".tools/hugo/0.171.1" }]);
+  });
+
+  test("unpacks nothing when the download's hash doesn't match", async () => {
+    const { unpack, unpacked } = recordingUnpack();
+
+    await installHugo(versionFile, linux, { download: standInRelease("a tampered release file"), unpack }).catch(
+      () => {},
+    );
+
+    expect(unpacked).toEqual([]);
+  });
+});

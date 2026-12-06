@@ -1,0 +1,56 @@
+# Coding standards
+
+The rules `/code-review` checks a Developer change against. Content changes touch only pages, so these rules don't apply to them.
+
+## Architecture
+
+- Functional core, imperative shell. The core is pure functions holding all the logic: given the same input, the same output, with no I/O.
+- The shell does the side effects and nothing else: running `git diff`, reading files, downloading, unpacking, running Hugo, Playwright and pixelmatch. Keep business logic out of it.
+- Pass side effects in (dependency injection), so the core is tested without them and the shell is tested with test doubles.
+- Adapters keep vendor and outside-world details (Hugo, GitHub, git, the file system) out of the core.
+- Adapters and orchestrators are deliberate boundaries, not middle men. An adapter marks the edge with something outside. An orchestrator is thin: it composes its components and has no logic of its own. Code that only delegates without doing either shouldn't exist.
+
+## Design
+
+- Single Responsibility: each abstraction has one reason to change, and a change touches only one shared abstraction.
+- The four rules of simple design: passes the tests, reveals intent, no duplication, fewest elements.
+- Make the change easy, then make the easy change. Refactor toward a feature before adding it.
+- Boy scout rule: small cleanups you run into belong in the same change. Bigger ones become an issue.
+- Every script uses the repo's own Hugo, never one on PATH (ADR 0001).
+
+## Testing
+
+- Test first: red, then green, then refactor as a separate step.
+- Test pyramid: many fast unit tests of the core, a few Playwright tests of the built site, nothing slower than it needs to be.
+- Test behavior someone outside the code would notice, through the seam, never the internals.
+- Shape is arrange, act, assert. The ideal test is three lines. When it needs more, a blank line separates arrange from act and act from assert. No `// arrange` comments.
+- The description names the one behavior under test. If it needs "and" or "or", split the test.
+- One behavior per test. Several assertions are fine only when they check that one behavior.
+- Several arrange steps mean the code knows too much; split it. Several act steps mean its interface isn't clear to callers.
+- Shell tests use stand-ins that follow the documented formats of what the outside world sends (GitHub release files, checksum files, `git diff --name-only` output).
+- Visual changes are reported, not tested (ADR 0002).
+
+## Naming
+
+- Follow Clean Code: simple, direct, no abbreviations.
+- A name describes what the abstraction does; derive it from the test description.
+- Use `GLOSSARY.md`'s terms, not the synonyms it lists under _Avoid_.
+
+## Comments
+
+As few as possible, preferably none. When one is needed, say briefly what the code does and why. Never narrate history; git holds it.
+
+## Error handling
+
+- Make errors loud and visible. Never swallow one.
+- Don't code defensively or anticipate errors. Add handling when a real failure shows it's needed, following Clean Code.
+
+## Checks
+
+- Fast checks run in the pre-commit hook; never bypass it with `--no-verify`. If a hook blocks you, run the check directly and fix the cause.
+- Tooling is open source: strict TypeScript, ESLint with a complexity rule, Prettier, Stylelint and html-validate.
+
+## Commits
+
+- One line, starting with a capital letter and a present-tense verb, for example "Add the change classifier". Small and granular.
+- Made with Ian's GitHub noreply address. The repo is public: no personal email address, EIN, IRS letters or subscriber list anywhere in it or its history.

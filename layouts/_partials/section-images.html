@@ -1,0 +1,8 @@
+{{- /* Returns each image written in a section's words, in order, with its markdown, its words and its file. */ -}}
+{{- $images := slice }}
+{{- range findRESubmatch `!\[([^\]]*)\]\(([^)\s]+)\)` .inner }}
+  {{- $file := $.page.Resources.Get (index . 2) }}
+  {{- if not $file }}{{ errorf "%s: the image %s isn't in the page's folder" $.page.File.Path (index . 2) }}{{ end }}
+  {{- $images = $images | append (dict "markdown" (index . 0) "words" (index . 1) "file" $file) }}
+{{- end }}
+{{- return $images }}

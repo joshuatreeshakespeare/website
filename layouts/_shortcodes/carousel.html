@@ -1,0 +1,13 @@
+{{- $id := printf "carousel-%d" .Ordinal }}
+{{- $images := partial "section-images.html" (dict "page" .Page "inner" .Inner) }}
+{{- $slides := slice }}
+{{- $thumbnails := slice }}
+{{- range $index, $image := $images }}
+  {{- $slideId := printf "%s-photo-%d" $id (add $index 1) }}
+  {{- $slides = $slides | append (printf "<li class=\"carousel-slide\" id=\"%s\">%s</li>" $slideId ($.Page.RenderString $image.markdown)) }}
+  {{- $thumbnail := $image.file.Fill "140x140" }}
+  {{- $thumbnails = $thumbnails | append (printf "<li><a href=\"#%s\"><img src=\"%s\" width=\"70\" height=\"70\" alt=\"%s\" loading=\"lazy\"></a></li>" $slideId $thumbnail.RelPermalink ($image.words | htmlEscape)) }}
+{{- end }}
+{{- $controls := `<p class="carousel-controls" hidden><button type="button" data-carousel-previous>Previous photo</button> <button type="button" data-carousel-pause>Pause slideshow</button> <button type="button" data-carousel-next>Next photo</button></p>` }}
+{{- $body := printf "<div class=\"carousel\" data-carousel><ul class=\"carousel-slides\" tabindex=\"0\" aria-label=\"Photos\">%s</ul>%s<ol class=\"carousel-thumbnails\">%s</ol></div>" (delimit $slides "") $controls (delimit $thumbnails "") | safeHTML }}
+{{- partial "shortcode-band.html" (dict "shortcode" . "body" $body) }}

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="{{ site.Language.Locale }}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ .Title }}</title>
+    <link rel="stylesheet" href="{{ "css/site.css" | relURL }}">
+    {{- with resources.Get "js/site.ts" | js.Build (dict "minify" true) | fingerprint }}
+    <script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" defer></script>
+    {{- end }}
+    <meta name="description" content="{{ .Description }}">
+    {{- if not site.Params.searchable }}
+    <meta name="robots" content="noindex">
+    {{- end }}
+  </head>
+  <body>
+    {{ partial "header.html" . }}
+    <main>
+      {{- partial "banner.html" . }}
+      {{ block "main" . }}{{ end }}
+    </main>
+    {{ partial "footer.html" . }}
+  </body>
+</html>

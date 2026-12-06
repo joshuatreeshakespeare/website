@@ -1,0 +1,7 @@
+{{- with .Params.image }}
+{{- with $.Resources.Get . }}
+      <img class="banner" src="{{ .RelPermalink }}" width="{{ .Width }}" height="{{ .Height }}" alt="{{ $.Params.imageAlt }}">
+{{- else }}
+{{- errorf "%s: its image %s isn't in the page's folder" $.File.Path . }}
+{{- end }}
+{{- end }}

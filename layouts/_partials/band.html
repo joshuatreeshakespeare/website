@@ -1,0 +1,8 @@
+{{- $titleId := "" -}}
+{{- with .title }}{{ $titleId = printf "band-%d-%s" $.ordinal (anchorize .) }}{{ end -}}
+<section class="band{{ range split (.look | default "") " " }} band-{{ . }}{{ end }}"{{ with $titleId }} aria-labelledby="{{ . }}"{{ end }}>
+  {{- with .title }}
+  <h2 class="band-title" id="{{ $titleId }}">{{ . }}</h2>
+  {{- end }}
+  {{ .body }}
+</section>

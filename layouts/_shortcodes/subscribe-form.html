@@ -1,0 +1,3 @@
+{{- $form := partial "mail-form.html" (dict "id" (printf "subscribe-form-%d" .Ordinal) "shape" "subscribe" "subject" (.Get "subject" | default (.Get "title")) "fields" (slice "subscriber") "button" (.Get "button" | default "Sign up")) }}
+{{- $words := .Inner | .Page.RenderString (dict "display" "block") }}
+{{- partial "shortcode-band.html" (dict "shortcode" . "body" (printf "%s%s" $words $form | safeHTML)) }}

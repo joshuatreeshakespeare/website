@@ -1,0 +1,76 @@
+# Joshua Tree Shakespeare Company website
+
+The public website of Joshua Tree Shakespeare Company, built with [Hugo](https://gohugo.io) and served by GitHub Pages at <https://joshuatreeshakespeare.github.io/website/>.
+
+## Changing the site
+
+Each page is a folder under `content/` holding its words and its images. Propose a change with a pull request; every merge to `main` deploys.
+
+Each page starts with its settings, its front matter, between two `---` lines. `title` and `description` are required text. `image` (the name of an image in the page's folder) and `menu` (the page's place in the site menu) are optional; a page with an `image` also needs `imageAlt`, the words a screen reader says for it. Any other setting is refused, so a typo can't be silently ignored. `bun run check:front-matter` names each page and setting that's wrong, and `checks` runs it on every change.
+
+A page's `image` is the wide banner across its top. Images in its words are written `![what the image shows](file.jpg)`, naming a file in the page's folder; the words in brackets are what a screen reader says. The home page's folder also holds `logo.png`, the logo in every page's header.
+
+A page is built from sections, each a full-width band:
+
+- `{{< band title="..." >}}` ... `{{< /band >}}` holds words and images. `title` is optional.
+- `{{< gallery title="..." >}}` ... `{{< /gallery >}}` lays out its images row by row in three columns, two on a phone, each image in the shortest column so far.
+- `{{< columns title="..." >}}` ... `{{< /columns >}}` sets its parts side by side, separated by a line of three dashes (`---`); on a phone they stack.
+- `{{< message-form title="..." heading="..." >}}` ... `{{< /message-form >}}` shows a form for a name, an email and a message, with the words beside it; written `{{< message-form title="..." />}}` it shows the form alone.
+- `{{< subscribe-form title="..." button="..." >}}` ... `{{< /subscribe-form >}}` shows its words, then a form for an email. `button` names its button, Sign up unless given.
+- `{{< facebook title="..." >}}` shows the Facebook icon, linked.
+- `{{< carousel title="..." >}}` ... `{{< /carousel >}}` shows its images one at a time, with thumbnails below. With JavaScript it moves on every five seconds, unless the visitor prefers reduced motion, with Previous photo, Pause slideshow and Next photo buttons; without it, the photos scroll sideways and the thumbnails link to them.
+- `{{< scrolling title="..." >}}` ... `{{< /scrolling >}}` scrolls its words and images across the band in one line, with a Pause scrolling switch. For a visitor who prefers reduced motion it stays still.
+
+A form's button opens an email to the contact address, its subject the form's `subject` or else its `title`, and its body each field's label and value. Without JavaScript it still opens the email, with the subject and the message or the subscriber's email in its body.
+
+Inside a section, `{{< contact >}}` writes the contact address, linked to send it an email (`text="..."` names the link instead, and `subject="..."` fills in the email's subject), `{{< address >}}` writes the street address, and `{{< zeffy >}}` writes the Zeffy link.
+
+Each also takes a `look`: `story`, `cast`, `about`, `contact`, `peach`, `board-title`, `board`, `partners`, `workshop`, `subscribe`, `announcement`, `call`, `director` or `privacy`. Looks combine when separated by a space: `look="board square-photo"` shows a board member's photo square instead of round. A section can't hold another section.
+
+The Facebook, donate and Zeffy links, the contact address, and the street address in the footer, are set once in `hugo.toml` under `[params]`.
+
+## Developing
+
+You need [Bun](https://bun.sh) at the version in `.bun-version`, on macOS (Apple Silicon or Intel) or Linux (x64 or arm64), the platforms with a pinned Hugo. On Windows, use WSL.
+
+```sh
+bun install      # also points git at the hooks in hooks/
+bun run setup    # installs the Hugo pinned in .hugo-version into .tools/
+bun run build    # builds the site into public/, failing on any Hugo warning
+bun run hugo server
+bun test
+bun run test:site
+bun run report:visual-changes
+```
+
+The pre-commit hook in `hooks/` runs the fast checks: the Bun version check, `install:missing-hugo` (which installs the pinned Hugo when it's missing), `format:check`, `lint`, `lint:css`, `typecheck`, `bun test` and `check:front-matter`. Each is a script in `package.json` you can run on its own, and the `checks` workflow runs the same ones. On a Content change, where every changed path is under `content/`, `checks` skips them and only checks the front matter, builds the site and checks its links, accepting only addresses under `/m/` (the member sign-in and account links, which the 404 page answers, as on the Old site) as links to no page; `bun run classify:change` shows which kind your branch is against `origin/main`.
+
+`bun run test:site` tests what a visitor or a crawler sees. Playwright starts a server for each test site in `site-tests/sites.ts`: it builds `site-tests/fixture`, a small content folder of its own, with the repo's Hugo and the site's settings, then serves the result with Bun under `/website/`, answering a missing address with the site's `404.html` as GitHub Pages does. The tests in `site-tests/` run at desktop and mobile widths in Chromium; run `bunx playwright install chromium` once to get it. They aren't in the pre-commit hook, which never downloads a browser; `checks` runs them on Developer changes.
+
+The theme is plain HTML templates in `layouts/` and one stylesheet, `static/css/site.css`, checked by Stylelint. Its small first-party script, `assets/js/site.ts`, is TypeScript that Hugo bundles into each page; every page still works without it. Its fonts are self-hosted in `static/fonts/`, each folder holding a font's files and its SIL Open Font License; the site tests check that every font loads, that the menu lists every page with a menu entry, and that Facebook links come from the settings.
+
+Visitors' privacy and access are tested on every page: a page fails if it requests anything from another domain (the test names each request), if axe finds an accessibility violation, or if its HTML doesn't pass html-validate's recommended rules.
+
+On Developer changes, `checks` also reports Visual changes ([ADR 0002](docs/adr/0002-visual-changes-compared-against-main.md)). It builds `main` and the change from their real `content/` folders, each with its own pinned Hugo, screenshots every page of both at desktop and mobile widths, and diffs each pair with pixelmatch. The report lists each changed page with its share of changed pixels, and new and removed pages; when `main` has no `.hugo-version` it has nothing to build, so every page is new. It goes to the job summary, and with the before, after and difference images of each changed page to the `visual-changes` artifact: `gh run download <run-id> --name visual-changes` fetches both. The report never fails `checks`, so read it and flag any Visual change the pull request doesn't explain. `bun run report:visual-changes` writes the same report and images into `visual-changes/` locally, comparing your working tree with `origin/main` or a ref you name.
+
+Until the switchover the site stays out of search engines. While `searchable` in `hugo.toml` is `false`, every page says `noindex` and `robots.txt` disallows every crawler; setting it to `true` removes both.
+
+Outside links aren't part of `checks`, so a site that goes down never blocks a change. The weekly `check-outside-links` workflow builds the site and asks each outside link with HEAD, falling back to GET, pausing between requests to the same host. When any are broken it opens a "Broken outside links" issue naming each one and its pages, or comments on that issue while it's still open. `bun run check:outside-links --dry-run` checks a local build's outside links without touching GitHub.
+
+The repo installs its own Hugo and never uses one found on your machine ([ADR 0001](docs/adr/0001-repo-installs-its-own-hugo.md)). `.hugo-version` holds the version on its first line, followed by lines copied from that release's `checksums.txt` for each platform's release file. To upgrade, change all of them together.
+
+### Keeping the pins current
+
+Every Action in the workflows is pinned by full commit SHA. Dependabot checks the Bun packages and the Actions weekly, grouping minor and patch updates into one pull request and opening a separate one for each major update; nothing merges automatically.
+
+The weekly `bump-pins` workflow compares `.hugo-version` and `.bun-version` with the latest Hugo and Bun releases. For each one that's behind, it pushes a `bump-<tool>-<version>` branch with the new version (and, for Hugo, the hashes from the release's checksums file), opens a pull request and starts `checks` on it, because a workflow's own token can't trigger CI. A bump with an open pull request is left alone; one whose branch was pushed without a pull request gets its pull request on the next run. If it can't open the pull request, it opens an issue. `bun run bump:pins --dry-run` shows what it would change without touching git or GitHub.
+
+### Protecting main
+
+`main` accepts changes only by pull request with `checks` passing, and nobody can force-push, delete it or bypass that; `.github/CODEOWNERS` requests Ian's review on everything outside `content/` without requiring it. The ruleset lives in `.github/rulesets/main.json`: `gh api --method POST repos/joshuatreeshakespeare/website/rulesets --input .github/rulesets/main.json` creates it, and `--method PUT` to `rulesets/<id>` re-applies it.
+
+## License
+
+The code is under the [MIT license](LICENSE).
+
+The site's content, everything under `content/`, is © Joshua Tree Shakespeare Company, all rights reserved. See [`content/NOTICE.txt`](content/NOTICE.txt).

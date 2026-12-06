@@ -1,0 +1,7 @@
+{{- with .Page.Resources.Get .Destination }}
+{{- $image := . }}
+{{- if gt .Width 1200 }}{{ $image = .Resize "1200x" }}{{ end }}
+<img src="{{ $image.RelPermalink }}" width="{{ $image.Width }}" height="{{ $image.Height }}" alt="{{ $.PlainText }}" loading="lazy">
+{{- else }}
+{{- errorf "%s: the image %s isn't in the page's folder" $.Page.File.Path .Destination }}
+{{- end }}
