@@ -1,5 +1,5 @@
 name: Update the previews repo
-description: Replaces or removes a PR's Change preview in the previews repo and pushes it with the deploy key.
+description: Replaces or removes a PR's Change preview in the previews repo, or removes the idle ones, and pushes it with the deploy key.
 
 inputs:
   deploy-key:
@@ -10,10 +10,13 @@ inputs:
     required: true
   pull-request-number:
     description: The PR whose Change preview this is.
-    required: true
+    default: ""
   preview:
     description: The folder of the built Change preview. Left empty, the Change preview is removed.
     default: ""
+  remove-idle-previews:
+    description: When "true", removes the Change previews idle for 7 days instead of one PR's. Needs Bun.
+    default: "false"
   message:
     description: The commit message.
     required: true
@@ -21,13 +24,14 @@ inputs:
 runs:
   using: composite
   steps:
-    - name: Replace or remove the Change preview and push it
+    - name: Update the Change previews and push them
       shell: bash
       env:
         PREVIEWS_DEPLOY_KEY: ${{ inputs.deploy-key }}
         PREVIEWS_REPOSITORY: ${{ inputs.repository }}
         PULL_REQUEST_NUMBER: ${{ inputs.pull-request-number }}
         PREVIEW: ${{ inputs.preview }}
+        REMOVE_IDLE_PREVIEWS: ${{ inputs.remove-idle-previews }}
         MESSAGE: ${{ inputs.message }}
       run: |
         if [ -z "$PREVIEWS_DEPLOY_KEY" ]; then
@@ -39,10 +43,14 @@ runs:
         ssh-add - <<< "$PREVIEWS_DEPLOY_KEY"
         mkdir -p ~/.ssh
         echo "github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl" >> ~/.ssh/known_hosts
-        git clone --depth 1 "$PREVIEWS_REPOSITORY" "$RUNNER_TEMP/previews"
-        rm -rf "$RUNNER_TEMP/previews/pr-$PULL_REQUEST_NUMBER"
-        if [ -n "$PREVIEW" ]; then
-          cp -R "$PREVIEW" "$RUNNER_TEMP/previews/pr-$PULL_REQUEST_NUMBER"
+        git clone --filter=blob:none "$PREVIEWS_REPOSITORY" "$RUNNER_TEMP/previews"
+        if [ "$REMOVE_IDLE_PREVIEWS" = true ]; then
+          bun "$GITHUB_WORKSPACE/scripts/remove-idle-change-previews.ts" "$RUNNER_TEMP/previews"
+        else
+          rm -rf "$RUNNER_TEMP/previews/pr-$PULL_REQUEST_NUMBER"
+          if [ -n "$PREVIEW" ]; then
+            cp -R "$PREVIEW" "$RUNNER_TEMP/previews/pr-$PULL_REQUEST_NUMBER"
+          fi
         fi
         printf 'User-agent: *\nDisallow: /\n' > "$RUNNER_TEMP/previews/robots.txt"
         touch "$RUNNER_TEMP/previews/.nojekyll"
