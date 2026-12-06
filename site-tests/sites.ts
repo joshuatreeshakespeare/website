@@ -33,6 +33,10 @@ export function siteUrl(site: TestSite): string {
   return `http://localhost:${site.port}/website/`;
 }
 
+export function siteTag(site: TestSite): string {
+  return `@${site.name}-site`;
+}
+
 export function builtFolder(site: TestSite): string {
   return `site-tests/built/${site.name}`;
 }
