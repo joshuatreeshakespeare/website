@@ -16,6 +16,7 @@
     "check:links": "bun scripts/check-internal-links.ts",
     "check:front-matter": "bun scripts/check-front-matter.ts",
     "classify:change": "bun scripts/classify-change.ts",
+    "bump:pins": "bun scripts/bump-pins.ts",
     "prepare": "git config core.hooksPath hooks"
   },
   "devDependencies": {
