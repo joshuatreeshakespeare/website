@@ -19,3 +19,7 @@ export function forkComment(): string {
     "Its Intended changes are still checked.\n"
   );
 }
+
+export function isChangePreviewComment(body: string): boolean {
+  return body.startsWith(marker);
+}
