@@ -7,17 +7,14 @@ import { pagePathsIn, serveFolder } from "../harness/built-folder.ts";
 import { comparePage, type Shoot } from "../harness/compare-page.ts";
 import { compareScreenshots } from "../harness/compare-screenshots.ts";
 import { git } from "../harness/git.ts";
+import { matchIntendedChanges, parseIntendedChanges } from "../harness/intended-changes.ts";
 import { pageUrl } from "../harness/page-paths.ts";
 import { pairPages, type PagePair } from "../harness/page-pairs.ts";
 import { hugo as hugoRelease } from "../harness/hugo-release.ts";
 import { pinnedBinary, pinnedVersionFile } from "../harness/pinned-binary.ts";
 import { screens, screenWidths, type ScreenWidth } from "../harness/screens.ts";
 import { screenshotPage } from "../harness/screenshot-page.ts";
-import {
-  formatVisualChangeReport,
-  type PageComparison,
-  type VisualComparison,
-} from "../harness/visual-change-report.ts";
+import { formatVisualChangeReport, type MainSite, type PageComparison } from "../harness/visual-change-report.ts";
 
 const [base = "origin/main"] = process.argv.slice(2);
 const reportFolder = "visual-changes";
@@ -26,7 +23,7 @@ const changePort = 4812;
 const mainUrl = `http://localhost:${mainPort}/`;
 const changeUrl = `http://localhost:${changePort}/`;
 
-async function buildMain(scratch: string): Promise<VisualComparison["mainSite"]> {
+async function buildMain(scratch: string): Promise<MainSite> {
   const source = join(scratch, "main-source");
   await git(["worktree", "add", "--detach", source, base]);
   try {
@@ -89,4 +86,5 @@ const mainPages = mainSite === "built" ? pagePathsIn(join(scratch, "main")) : []
 const servers = [serveFolder(join(scratch, "main"), mainPort), serveFolder(join(scratch, "change"), changePort)];
 const pages = await comparePages(pairPages(mainPages, pagePathsIn(join(scratch, "change"))));
 servers.forEach((server) => server.stop());
-await publishReport(formatVisualChangeReport({ mainSite, pages }));
+const match = matchIntendedChanges(pages, parseIntendedChanges(process.env.PULL_REQUEST_DESCRIPTION ?? ""));
+await publishReport(formatVisualChangeReport({ mainSite, ...match }));

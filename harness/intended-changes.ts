@@ -1,4 +1,4 @@
-import { isVisualChange, type PageComparison } from "./visual-change-report.ts";
+import type { PageComparison } from "./visual-change-report.ts";
 
 const heading = "## Intended changes";
 const listedPage = /^- `(\/[^`]*)`/;
@@ -17,6 +17,10 @@ export function parseIntendedChanges(description: string): string[] {
   return sectionLines(description)
     .map((line) => listedPage.exec(line)?.[1])
     .filter((page) => page !== undefined);
+}
+
+function isVisualChange(page: PageComparison): boolean {
+  return page.kind !== "on both sites" || page.changedPixels > 0;
 }
 
 export type MarkedVisualChange = PageComparison & { intended: boolean };
