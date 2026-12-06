@@ -37,6 +37,15 @@ describe("findUnresolvedReferences", () => {
     expect(findUnresolvedReferences(site, baseUrl)).toEqual([]);
   });
 
+  test("resolves an image whose address escapes its ampersand", () => {
+    const site = {
+      "romeo-&-juliet-auditions/index.html": '<img src="/website/romeo-&amp;-juliet-auditions/liz.jpg" alt="Liz">',
+      "romeo-&-juliet-auditions/liz.jpg": "",
+    };
+
+    expect(findUnresolvedReferences(site, baseUrl)).toEqual([]);
+  });
+
   test("resolves a link to a page without its trailing slash", () => {
     const site = { "index.html": '<a href="/website/about">About</a>', "about/index.html": "" };
 

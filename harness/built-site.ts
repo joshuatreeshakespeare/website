@@ -2,10 +2,15 @@ export type BuiltSite = Record<string, string>;
 
 export type PageReference = { page: string; reference: string };
 
+function unescapeAmpersands(attributeValue: string): string {
+  return attributeValue.replaceAll("&amp;", "&");
+}
+
 function referencesOn(html: string): string[] {
   const references: string[] = [];
   const collect = (attribute: string) => ({
-    element: (element: HTMLRewriterTypes.Element) => void references.push(element.getAttribute(attribute) ?? ""),
+    element: (element: HTMLRewriterTypes.Element) =>
+      void references.push(unescapeAmpersands(element.getAttribute(attribute) ?? "")),
   });
   new HTMLRewriter().on("a[href]", collect("href")).on("img[src]", collect("src")).transform(html);
   return references;
