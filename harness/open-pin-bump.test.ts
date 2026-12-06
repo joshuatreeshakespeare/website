@@ -83,7 +83,7 @@ describe("openPinBump", () => {
   test("opens an issue naming the failure when it can't open the pull request", async () => {
     const { outside, commands } = standInOutside({ failing: "gh pr create" });
 
-    await openPinBump(change, outside).catch(() => {});
+    await expect(openPinBump(change, outside)).rejects.toThrow("gh pr create failed: HTTP 403");
 
     expect(commands).toContain(
       "gh issue create --title Couldn't open the pull request to bump Bun from 1.4.5 to 1.4.6 --body The weekly `bump-pins` workflow couldn't open the pull request on branch bump-bun-1.4.6:\n\ngh pr create failed: HTTP 403",
