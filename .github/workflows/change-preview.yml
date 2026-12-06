@@ -2,9 +2,12 @@ name: change-preview
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened]
+    types: [opened, synchronize, reopened, closed]
 
 permissions: {}
+
+env:
+  PREVIEWS_REPOSITORY: ${{ vars.PREVIEWS_REPOSITORY || 'git@github.com:joshuatreeshakespeare/website-previews.git' }}
 
 concurrency:
   group: change-preview-${{ github.event.pull_request.number }}
@@ -12,7 +15,7 @@ concurrency:
 
 jobs:
   change-preview:
-    if: github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.action != 'closed'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -37,7 +40,7 @@ jobs:
         uses: ./.github/actions/update-previews
         with:
           deploy-key: ${{ secrets.PREVIEWS_DEPLOY_KEY }}
-          repository: ${{ vars.PREVIEWS_REPOSITORY || 'git@github.com:joshuatreeshakespeare/website-previews.git' }}
+          repository: ${{ env.PREVIEWS_REPOSITORY }}
           pull-request-number: ${{ github.event.pull_request.number }}
           preview: public
           message: Build the Change preview of #${{ github.event.pull_request.number }} from ${{ github.event.pull_request.head.sha }}
@@ -47,3 +50,20 @@ jobs:
           GH_REPO: ${{ github.repository }}
           HEAD_COMMIT: ${{ github.event.pull_request.head.sha }}
         run: bun run comment:change-preview "$PULL_REQUEST_NUMBER" "$HEAD_COMMIT"
+
+  remove-change-preview:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.action == 'closed'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Remove the Change preview from the previews repo
+        uses: ./.github/actions/update-previews
+        with:
+          deploy-key: ${{ secrets.PREVIEWS_DEPLOY_KEY }}
+          repository: ${{ env.PREVIEWS_REPOSITORY }}
+          pull-request-number: ${{ github.event.pull_request.number }}
+          message: Remove the Change preview of #${{ github.event.pull_request.number }}
