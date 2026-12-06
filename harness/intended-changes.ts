@@ -1,3 +1,5 @@
+import { classifyChange } from "./classify-change.ts";
+import { contentChangePages, type ListedPage } from "./content-change-pages.ts";
 import type { PageComparison } from "./visual-change-report.ts";
 
 const heading = "## Intended changes";
@@ -17,6 +19,14 @@ export function parseIntendedChanges(description: string): string[] {
   return sectionLines(description)
     .map((line) => listedPage.exec(line)?.[1])
     .filter((page) => page !== undefined);
+}
+
+export type ProposedChange = { changedPaths: string[]; description: string; listedPages: ListedPage[] };
+
+export function declareIntendedChanges({ changedPaths, description, listedPages }: ProposedChange): string[] {
+  return classifyChange(changedPaths) === "Content change"
+    ? contentChangePages(changedPaths, listedPages)
+    : parseIntendedChanges(description);
 }
 
 function isVisualChange(page: PageComparison): boolean {

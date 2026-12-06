@@ -1,5 +1,11 @@
 import { describe, expect, test } from "bun:test";
-import { hasUnintendedVisualChange, matchIntendedChanges, parseIntendedChanges } from "./intended-changes.ts";
+import type { ListedPage } from "./content-change-pages.ts";
+import {
+  declareIntendedChanges,
+  hasUnintendedVisualChange,
+  matchIntendedChanges,
+  parseIntendedChanges,
+} from "./intended-changes.ts";
 import type { PageComparison } from "./visual-change-report.ts";
 
 describe("parseIntendedChanges", () => {
@@ -86,5 +92,28 @@ describe("hasUnintendedVisualChange", () => {
 
   test("is false when a declared page has no Visual change", () => {
     expect(hasUnintendedVisualChange(matchIntendedChanges([], ["/about/"]))).toBe(false);
+  });
+});
+
+describe("declareIntendedChanges", () => {
+  const listedPages: ListedPage[] = [
+    { source: "content/_index.md", page: "/" },
+    { source: "content/about/index.md", page: "/about/" },
+  ];
+
+  test("declares a Content change's pages from the files it touches", () => {
+    const change = { changedPaths: ["content/about/elks-lodge.jpg"], description: "", listedPages };
+
+    expect(declareIntendedChanges(change)).toEqual(["/about/"]);
+  });
+
+  test("declares a Developer change's pages from its description", () => {
+    const change = {
+      changedPaths: ["layouts/baseof.html"],
+      description: "## Intended changes\n\n- `/`\n",
+      listedPages,
+    };
+
+    expect(declareIntendedChanges(change)).toEqual(["/"]);
   });
 });
