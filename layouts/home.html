@@ -1,16 +1,4 @@
-<!doctype html>
-<html lang="{{ site.Language.Locale }}">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ .Title }}</title>
-    <meta name="description" content="{{ .Description }}">
-  </head>
-  <body>
-    <main>
-      <h1>{{ .Title }}</h1>
-      {{ .Content }}
-    </main>
-    <footer>© Joshua Tree Shakespeare Company, all rights reserved</footer>
-  </body>
-</html>
+{{ define "main" }}
+  <h1>{{ .Title }}</h1>
+  {{ .Content }}
+{{ end }}
