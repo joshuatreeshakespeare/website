@@ -54,3 +54,12 @@ test("the Workshop page's Zeffy link goes to the zeffy setting", async ({ page }
     "https://www.zeffy.com/en-US/ticketing/fixture-tickets",
   );
 });
+
+test("the auditions page's Sign Up Now link mails the contact setting about auditions", async ({ page }) => {
+  await page.goto(new URL("romeo-%26-juliet-auditions", siteUrl(unsearchableSite)).href);
+
+  await expect(page.getByRole("link", { name: "Sign Up Now" })).toHaveAttribute(
+    "href",
+    "mailto:fixture-contact@example.org?subject=Romeo%20and%20Juliet%20Auditions",
+  );
+});

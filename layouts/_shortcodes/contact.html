@@ -1,1 +1,4 @@
-[{{ site.Params.contact }}](mailto:{{ site.Params.contact }})
+{{- $address := site.Params.contact }}
+{{- $mailto := printf "mailto:%s" $address }}
+{{- with .Get "subject" }}{{ $mailto = printf "%s?subject=%s" $mailto (replace (. | urlquery) "+" "%20") }}{{ end -}}
+[{{ .Get "text" | default $address }}]({{ $mailto }})

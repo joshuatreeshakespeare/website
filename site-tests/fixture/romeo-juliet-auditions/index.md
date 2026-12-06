@@ -9,4 +9,6 @@ description: The fixture site's page at the Old site's auditions address.
 
 A page of the fixture site.
 
+{{< contact text="Sign Up Now" subject="Romeo and Juliet Auditions" >}}
+
 {{< /band >}}
