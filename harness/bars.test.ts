@@ -13,7 +13,9 @@ const accessibilityBar = `## Accessibility
 
 describe("parseBars", () => {
   test("reads a Bar under its area", () => {
-    expect(parseBars(accessibilityBar)).toEqual([
+    const bars = parseBars(accessibilityBar);
+
+    expect(bars).toEqual([
       {
         area: "Accessibility",
         name: "No accessibility violations",
@@ -85,7 +87,11 @@ describe("findMissingChecks", () => {
   const bars = parseBars(accessibilityBar.replace("`site-tests/accessibility.spec.ts`", "`lint`, `lint:spelling`"));
 
   test("finds nothing when every check exists", () => {
-    expect(findMissingChecks(bars, () => true)).toEqual([]);
+    const checkExists = () => true;
+
+    const missingChecks = findMissingChecks(bars, checkExists);
+
+    expect(missingChecks).toEqual([]);
   });
 
   test("names the Bar and the check that doesn't exist", () => {

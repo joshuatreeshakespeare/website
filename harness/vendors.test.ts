@@ -12,7 +12,9 @@ const zeffyVendor = `### Zeffy
 
 describe("parseVendors", () => {
   test("reads a Vendor with the addresses it reaches", () => {
-    expect(parseVendors(zeffyVendor)).toEqual([
+    const vendors = parseVendors(zeffyVendor);
+
+    expect(vendors).toEqual([
       {
         name: "Zeffy",
         purpose: "takes donations and sells tickets",
