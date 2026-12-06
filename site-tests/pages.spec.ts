@@ -8,3 +8,15 @@ for (const path of ["about/", "workshop/", "subscribe/"]) {
     expect(response.status()).toBe(200);
   });
 }
+
+test("the Subscribe page has no form", async ({ page }) => {
+  await page.goto(new URL("subscribe/", siteUrl(unsearchableSite)).href);
+
+  await expect(page.locator("form, input, textarea")).toHaveCount(0);
+});
+
+test("the Subscribe page says mailing-list sign-up is coming soon", async ({ page }) => {
+  await page.goto(new URL("subscribe/", siteUrl(unsearchableSite)).href);
+
+  await expect(page.getByRole("main")).toContainText("Mailing-list sign-up is coming soon. Follow us on Facebook");
+});

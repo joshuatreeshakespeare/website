@@ -36,3 +36,12 @@ test("the header and footer Donate links go to the donate setting", async ({ pag
     "https://www.zeffy.com/en-US/donation-form/fixture-donation",
   ]);
 });
+
+test("the Subscribe page's Facebook link goes to the Facebook setting", async ({ page }) => {
+  await page.goto(new URL("subscribe/", siteUrl(unsearchableSite)).href);
+
+  await expect(page.getByRole("link", { name: "Follow us on Facebook" })).toHaveAttribute(
+    "href",
+    "https://www.facebook.com/fixture-facebook-page",
+  );
+});
