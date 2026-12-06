@@ -1,10 +1,13 @@
 import { describe, expect, test } from "bun:test";
-import { installHugo, type Unpack } from "./install-hugo.ts";
+import { hugo } from "./hugo-release.ts";
+import { installRelease } from "./install-release.ts";
+import type { Platform } from "./platform.ts";
+import type { Unpack } from "./tool-release.ts";
 
 const versionFile = `0.171.1
 a30d29889401b19712f1994e7083d32588d28a23040b7c9e85025ea820258fd8  hugo_0.171.1_linux-amd64.tar.gz
 `;
-const linux = { os: "linux", arch: "x64" };
+const linux: Platform = { os: "linux", arch: "x64" };
 const releaseUrl = "https://github.com/gohugoio/hugo/releases/download/v0.171.1/hugo_0.171.1_linux-amd64.tar.gz";
 
 function standInRelease(contents: string) {
@@ -22,11 +25,11 @@ function recordingUnpack() {
   return { unpack, unpacked };
 }
 
-describe("installHugo", () => {
+describe("installRelease of Hugo", () => {
   test("unpacks the pinned release file into the versioned tools folder", async () => {
     const { unpack, unpacked } = recordingUnpack();
 
-    await installHugo(versionFile, linux, { download: standInRelease("a stand-in release file"), unpack });
+    await installRelease({ ...hugo, unpack }, versionFile, linux, standInRelease("a stand-in release file"));
 
     expect(unpacked).toEqual([{ fileName: "hugo_0.171.1_linux-amd64.tar.gz", destination: ".tools/hugo/0.171.1" }]);
   });
@@ -34,9 +37,9 @@ describe("installHugo", () => {
   test("unpacks nothing when the download's hash doesn't match", async () => {
     const { unpack, unpacked } = recordingUnpack();
 
-    await installHugo(versionFile, linux, { download: standInRelease("a tampered release file"), unpack }).catch(
-      () => {},
-    );
+    await expect(
+      installRelease({ ...hugo, unpack }, versionFile, linux, standInRelease("a tampered release file")),
+    ).rejects.toThrow("Refusing hugo_0.171.1_linux-amd64.tar.gz: expected SHA-256");
 
     expect(unpacked).toEqual([]);
   });

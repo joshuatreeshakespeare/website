@@ -1,0 +1,142 @@
+# Bars
+
+Every Bar the New site meets: the measurable minimum in one area that a change must not fall below. Read this first to know what a change must meet. `bun run check:bars` fails when a Bar here names a check that doesn't exist, so the register can't drift from what runs.
+
+## How a Bar is written
+
+Each area is a `##` heading, and each Bar under it a `###` heading with these lines:
+
+- Measure: what is counted or judged.
+- Threshold: the level a change must meet.
+- Checks: the checks that enforce it, each in backticks. A check is a script in `package.json`, run with `bun run <name>`, or a file in the repo, such as a site test under `site-tests/` that `test:site` runs.
+- Runs: when the checks run. One of Every change, Developer change only, or Weekly against the Production site.
+
+A Bar that may only rise writes `- Ratchet: <the level it has reached>` in place of its Threshold. The level is written down now; the checks don't compare it yet.
+
+## Accessibility
+
+### No accessibility violations
+
+- Measure: violations axe finds on each page of the Content site, at desktop and mobile widths
+- Threshold: 0
+- Checks: `site-tests/accessibility.spec.ts`
+- Runs: Every change
+
+### No accessibility violations in the theme
+
+- Measure: violations axe finds on each page of the Fixture site, at desktop and mobile widths
+- Threshold: 0
+- Checks: `site-tests/accessibility.spec.ts`
+- Runs: Developer change only
+
+## Valid HTML
+
+### HTML passes html-validate
+
+- Measure: messages from html-validate's recommended rules on each page of the Content site
+- Threshold: 0
+- Checks: `site-tests/valid-html.spec.ts`
+- Runs: Every change
+
+### The theme's HTML passes html-validate
+
+- Measure: messages from html-validate's recommended rules on each page of the Fixture site
+- Threshold: 0
+- Checks: `site-tests/valid-html.spec.ts`
+- Runs: Developer change only
+
+## Privacy
+
+### No requests to other domains
+
+- Measure: requests each page of the Content site makes to another domain
+- Threshold: 0
+- Checks: `site-tests/other-domains.spec.ts`
+- Runs: Every change
+
+### No requests to other domains from the theme
+
+- Measure: requests each page of the Fixture site makes to another domain
+- Threshold: 0
+- Checks: `site-tests/other-domains.spec.ts`
+- Runs: Developer change only
+
+## Vendors
+
+### Every Vendor is registered
+
+- Measure: addresses and Action publishers in the workflows, scripts, harness, site tests, templates, site scripts and `hugo.toml`, and runner image registries in `.actrc`, that no Vendor in VENDORS.md lists
+- Threshold: 0
+- Checks: `check:vendors`
+- Runs: Every change
+
+## Search engines
+
+### Out of search engines until the switchover
+
+- Measure: pages of the Content site without `noindex`, and a `robots.txt` that doesn't disallow every crawler, while `searchable` in `hugo.toml` is `false`
+- Threshold: 0
+- Checks: `site-tests/search-engines.spec.ts`
+- Runs: Every change
+
+### The theme follows the searchable setting
+
+- Measure: pages of the unsearchable Fixture site without `noindex` and a `robots.txt` of it that doesn't disallow every crawler, and pages of the searchable Fixture site with `noindex` and a `robots.txt` of it that disallows any
+- Threshold: 0
+- Checks: `site-tests/search-engines.spec.ts`
+- Runs: Developer change only
+
+## Links
+
+### Internal links and images resolve
+
+- Measure: links and images in the built site that point to no page or file
+- Threshold: 0
+- Checks: `check:links`
+- Runs: Every change
+
+## Content
+
+### Front matter is valid
+
+- Measure: missing, mistyped or unknown settings in each page's front matter
+- Threshold: 0
+- Checks: `check:front-matter`
+- Runs: Every change
+
+## Code
+
+### Formatted
+
+- Measure: files Prettier would change
+- Threshold: 0
+- Checks: `format:check`
+- Runs: Developer change only
+
+### Lint
+
+- Measure: ESLint errors, including functions over the complexity limit
+- Threshold: 0
+- Checks: `lint`
+- Runs: Developer change only
+
+### CSS lint
+
+- Measure: Stylelint errors in the stylesheet
+- Threshold: 0
+- Checks: `lint:css`
+- Runs: Developer change only
+
+### Typecheck
+
+- Measure: errors from strict TypeScript
+- Threshold: 0
+- Checks: `typecheck`
+- Runs: Developer change only
+
+### Unit tests
+
+- Measure: failing unit tests
+- Threshold: 0
+- Checks: `test:unit`
+- Runs: Developer change only

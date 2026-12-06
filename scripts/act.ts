@@ -1,0 +1,48 @@
+import { statfs } from "node:fs/promises";
+import { homedir } from "node:os";
+import { dockerMissingMessage } from "../harness/docker-missing.ts";
+import { dockerDataFolder, freeSpaceRefusal } from "../harness/free-space.ts";
+import { act } from "../harness/act-release.ts";
+import { removeActLeftovers } from "../harness/act-docker.ts";
+import { currentPlatform } from "../harness/platform.ts";
+import { pinnedBinary, pinnedVersionFile } from "../harness/pinned-binary.ts";
+
+const bytesNeeded = 15_000_000_000;
+
+const docker = await Bun.$`docker info`.quiet().nothrow();
+if (docker.exitCode !== 0) {
+  console.error(dockerMissingMessage(currentPlatform().os));
+  process.exit(1);
+}
+
+const dataFolder = await statfs(dockerDataFolder(currentPlatform().os, homedir()));
+const refusal = freeSpaceRefusal({ bytesFree: dataFolder.bavail * dataFolder.bsize, bytesNeeded });
+if (refusal !== undefined) {
+  console.error(refusal);
+  process.exit(1);
+}
+
+const actBinary = await pinnedBinary(act, await pinnedVersionFile(act).text());
+// An empty GITHUB_TOKEN stops act from borrowing the one `gh auth token` would give it, and an unmounted
+// Docker socket keeps the job's container off the host's Docker. With its cache server off, act can't restore
+// a cache from an earlier run, such as a Bun cache with no `bun` in it. A project .actrc can't set any of these.
+const run = Bun.spawn(
+  [
+    actBinary,
+    "--secret",
+    "GITHUB_TOKEN=",
+    "--container-daemon-socket",
+    "-",
+    "--no-cache-server",
+    ...process.argv.slice(2),
+  ],
+  {
+    stdio: ["inherit", "inherit", "inherit"],
+  },
+);
+// Ctrl-C and SIGTERM reach act too, so the script outlives act and still cleans up after it.
+process.on("SIGINT", () => {});
+process.on("SIGTERM", () => {});
+const actExitCode = await run.exited;
+await removeActLeftovers();
+process.exit(actExitCode);

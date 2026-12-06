@@ -7,7 +7,7 @@ function nextEmail(page: Page): Promise<string> {
   return page.waitForRequest((request) => request.url().startsWith("mailto:")).then((request) => request.url());
 }
 
-test("the Contact Us form emails the contact setting its name, email and message", async ({ page }) => {
+test("the Contact Us form emails the contact setting every field", async ({ page }) => {
   await page.goto(homePage);
   const contactUs = page.getByRole("region", { name: "Contact Us" });
   await contactUs.getByLabel("Name").fill("Ann Example");
@@ -65,7 +65,7 @@ test("a form with no email asks for one instead of sending", async ({ page }) =>
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
 
-  test("the Contact Us form still emails its subject and message", async ({ page }) => {
+  test("the Contact Us form still emails the contact setting", async ({ page }) => {
     await page.goto(homePage);
     const contactUs = page.getByRole("region", { name: "Contact Us" });
     await contactUs.getByLabel("Email*").fill("ann@example.org");

@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { describeFrontMatterProblem, validateFrontMatter } from "./front-matter.ts";
 
 describe("validateFrontMatter", () => {
-  test("accepts a title and a description", () => {
+  test("accepts front matter with every required setting", () => {
     const frontMatter = { title: "About", description: "Who we are." };
 
     expect(validateFrontMatter(frontMatter)).toEqual([]);
@@ -70,7 +70,7 @@ describe("validateFrontMatter", () => {
 });
 
 describe("describeFrontMatterProblem", () => {
-  test("names the page and the problem", () => {
+  test("describes a problem with the page it's on", () => {
     const description = describeFrontMatterProblem("content/about/index.md", "title is missing");
 
     expect(description).toBe("content/about/index.md: title is missing");

@@ -1,7 +1,8 @@
-import { installedHugoPath } from "../harness/hugo-release.ts";
-import { installPinnedHugo, readHugoVersionFile } from "../harness/pinned-hugo.ts";
+import { hugo } from "../harness/hugo-release.ts";
+import { installPinnedBinary, pinnedVersionFile } from "../harness/pinned-binary.ts";
+import { installedPath } from "../harness/tool-release.ts";
 
-const versionFile = await readHugoVersionFile();
+const versionFile = await pinnedVersionFile(hugo).text();
 
-await installPinnedHugo(versionFile);
-console.log(`Installed ${installedHugoPath(versionFile)}`);
+await installPinnedBinary(hugo, versionFile);
+console.log(`Installed ${installedPath(hugo, versionFile)}`);

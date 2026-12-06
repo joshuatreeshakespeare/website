@@ -6,6 +6,7 @@ import { openPinBump } from "../harness/open-pin-bump.ts";
 import { pinBumpChange } from "../harness/pin-bump-change.ts";
 import { decidePinBumps, type LatestReleaseTags, type Pins } from "../harness/pin-bumps.ts";
 import { pinnedToolNames, pinnedTools } from "../harness/pinned-tools.ts";
+import { listed } from "../harness/listed.ts";
 
 const dryRun = process.argv.includes("--dry-run");
 const pins = {} as Pins;
@@ -22,4 +23,4 @@ for (const bump of decidePinBumps(pins, latest)) {
   if (dryRun) console.log(change.files);
   else await openPinBump(change, { git, gh, writeFile });
 }
-console.log(`${pinnedToolNames.map((name) => `${name} ${latest[name]}`).join(" and ")} are the latest releases.`);
+console.log(`${listed(pinnedToolNames.map((name) => `${name} ${latest[name]}`))} are the latest releases.`);

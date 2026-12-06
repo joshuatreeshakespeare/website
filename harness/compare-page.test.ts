@@ -50,7 +50,7 @@ describe("comparePage", () => {
     });
   });
 
-  test("keeps the before, after and difference images of a changed page", async () => {
+  test("keeps the comparison images of a changed page", async () => {
     const { images } = await comparePage({ page: "/about/", kind: "on both sites" }, "desktop", {
       shoot,
       compareScreenshots: compareWith(25),

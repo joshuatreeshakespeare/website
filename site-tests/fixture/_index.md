@@ -1,6 +1,6 @@
 ---
 title: Fixture home
-description: The home page of the fixture site the Playwright tests build.
+description: The home page of the Fixture site the Playwright tests build.
 image: banner.jpg
 imageAlt: A fixture banner of a painted desert
 menu:
@@ -13,7 +13,7 @@ menu:
 
 # Fixture home
 
-The fixture site's home page.
+The Fixture site's home page.
 
 {{< /band >}}
 

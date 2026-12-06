@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { brokenLinksIssueBody } from "./broken-links-issue.ts";
 
 describe("brokenLinksIssueBody", () => {
-  test("lists each broken link with its problem and the page it's on", () => {
+  test("lists each broken link in the issue's body", () => {
     const brokenLinks = [
       { url: "https://www.zeffy.com/gone", pages: ["/"], problem: "HTTP 404" },
       { url: "https://example.org/moved", pages: ["/about/"], problem: "timed out" },

@@ -9,7 +9,8 @@ import { compareScreenshots } from "../harness/compare-screenshots.ts";
 import { git } from "../harness/git.ts";
 import { pageUrl } from "../harness/page-paths.ts";
 import { pairPages, type PagePair } from "../harness/page-pairs.ts";
-import { hugoVersionFileIn, pinnedHugo, readHugoVersionFile } from "../harness/pinned-hugo.ts";
+import { hugo as hugoRelease } from "../harness/hugo-release.ts";
+import { pinnedBinary, pinnedVersionFile } from "../harness/pinned-binary.ts";
 import { screens, screenWidths, type ScreenWidth } from "../harness/screens.ts";
 import { screenshotPage } from "../harness/screenshot-page.ts";
 import {
@@ -29,11 +30,11 @@ async function buildMain(scratch: string): Promise<VisualComparison["mainSite"]>
   const source = join(scratch, "main-source");
   await git(["worktree", "add", "--detach", source, base]);
   try {
-    const versionFile = hugoVersionFileIn(source);
+    const versionFile = pinnedVersionFile(hugoRelease, source);
     if (!(await versionFile.exists())) {
       return "nothing to build";
     }
-    const hugo = await pinnedHugo(await versionFile.text());
+    const hugo = await pinnedBinary(hugoRelease, await versionFile.text());
     await buildSite(hugo, ["--source", source, "--destination", join(scratch, "main"), "--baseURL", mainUrl]);
     return "built";
   } finally {
@@ -42,7 +43,7 @@ async function buildMain(scratch: string): Promise<VisualComparison["mainSite"]>
 }
 
 async function buildChange(scratch: string): Promise<void> {
-  const hugo = await pinnedHugo(await readHugoVersionFile());
+  const hugo = await pinnedBinary(hugoRelease, await pinnedVersionFile(hugoRelease).text());
   await buildSite(hugo, ["--destination", join(scratch, "change"), "--baseURL", changeUrl]);
 }
 

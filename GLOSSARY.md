@@ -34,6 +34,9 @@ _Avoid_: Expected diff, allowed change
 The measurable minimum the New site must meet in one area, such as accessibility or performance. Checks fail any change that falls below it.
 _Avoid_: Harness, standard, gate, guardrail
 
+**Bars register**:
+BARS.md, the list of every Bar that the checks read.
+
 ## Sites
 
 **Old site**:
@@ -64,6 +67,16 @@ _Avoid_: Deploy to prod, ship, publish, promote
 The short commit id every built page carries, naming the commit it was built from.
 _Avoid_: Build number, version, SHA tag
 
+**Test site**:
+A build of the New site served locally for the site tests to run against.
+
+**Fixture site**:
+The Test site built from stand-in content, which tests the theme.
+
+**Content site**:
+The Test site built from the real `content/` folder.
+_Avoid_: Real site, real built site
+
 ## Growth
 
 **Feature class**:
@@ -73,6 +86,9 @@ _Avoid_: Capability, dynamic feature
 **Vendor**:
 An outside company whose hosted service or closed tool the New site or its checks depend on, free or not. Open-source code the company runs itself isn't a Vendor.
 _Avoid_: Provider, third party, dependency
+
+**Vendor register**:
+VENDORS.md, the list of every Vendor that the checks read.
 
 ## Audience
 

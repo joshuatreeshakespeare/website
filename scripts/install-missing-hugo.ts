@@ -1,3 +1,4 @@
-import { pinnedHugo, readHugoVersionFile } from "../harness/pinned-hugo.ts";
+import { hugo as hugoRelease } from "../harness/hugo-release.ts";
+import { pinnedBinary, pinnedVersionFile } from "../harness/pinned-binary.ts";
 
-await pinnedHugo(await readHugoVersionFile());
+await pinnedBinary(hugoRelease, await pinnedVersionFile(hugoRelease).text());

@@ -1,6 +1,6 @@
 ---
 title: Fixture workshop
-description: The workshop page of the fixture site the Playwright tests build.
+description: The workshop page of the Fixture site the Playwright tests build.
 menu:
   main:
     name: Workshop
@@ -11,7 +11,7 @@ menu:
 
 # Fixture workshop
 
-The fixture site's workshop page.
+The Fixture site's workshop page.
 
 {{< zeffy >}}
 

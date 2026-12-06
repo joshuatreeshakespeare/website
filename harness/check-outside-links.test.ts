@@ -36,7 +36,7 @@ describe("checkOutsideLinks", () => {
     expect(requests.map(({ method }) => method)).toEqual(["HEAD"]);
   });
 
-  test("reports a link whose HEAD and GET both fail with their status", async () => {
+  test("reports a link whose every request fails, with its status", async () => {
     const { web } = standInWeb(() => 404);
 
     expect(await checkOutsideLinks([zeffy], web)).toEqual([{ ...zeffy, problem: "HTTP 404" }]);

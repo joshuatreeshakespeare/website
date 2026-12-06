@@ -1,6 +1,6 @@
 ---
 title: Fixture subscribe
-description: The subscribe page of the fixture site the Playwright tests build.
+description: The subscribe page of the Fixture site the Playwright tests build.
 menu:
   main:
     name: Subscribe

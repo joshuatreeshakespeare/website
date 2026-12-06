@@ -1,25 +1,19 @@
-import { hugoReleaseDownloadUrl, hugoVersionFileFrom, pinnedHugoVersion } from "./hugo-release.ts";
+import { act } from "./act-release.ts";
+import { hugo } from "./hugo-release.ts";
+import { pinnedVersion, versionFileFor, type ReleasedTool } from "./tool-release.ts";
 import type { Download } from "./download.ts";
 
-export type PinnedTool = {
-  repository: string;
-  releaseTagPrefix: string;
-  versionFile: string;
+export type PinnedTool = Pick<ReleasedTool, "repository" | "releaseTagPrefix" | "versionFile"> & {
   pinnedVersion: (versionFile: string) => string;
   versionFileFor: (version: string, download: Download) => Promise<string>;
 };
 
+function pinnedRelease(tool: ReleasedTool): PinnedTool {
+  return { ...tool, pinnedVersion, versionFileFor: (version, download) => versionFileFor(tool, version, download) };
+}
+
 export const pinnedTools = {
-  Hugo: {
-    repository: "gohugoio/hugo",
-    releaseTagPrefix: "v",
-    versionFile: ".hugo-version",
-    pinnedVersion: pinnedHugoVersion,
-    versionFileFor: async (version, download) => {
-      const checksumsFile = await download(hugoReleaseDownloadUrl(version, `hugo_${version}_checksums.txt`));
-      return hugoVersionFileFrom(version, new TextDecoder().decode(checksumsFile));
-    },
-  },
+  Hugo: pinnedRelease(hugo),
   Bun: {
     repository: "oven-sh/bun",
     releaseTagPrefix: "bun-v",
@@ -27,6 +21,7 @@ export const pinnedTools = {
     pinnedVersion: (versionFile) => versionFile.trim(),
     versionFileFor: async (version) => `${version}\n`,
   },
+  act: pinnedRelease(act),
 } satisfies Record<string, PinnedTool>;
 
 export type PinnedToolName = keyof typeof pinnedTools;

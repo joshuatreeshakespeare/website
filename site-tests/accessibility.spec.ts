@@ -1,16 +1,18 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { pageUrl } from "../harness/page-paths.ts";
-import { builtPagePaths, siteUrl, unsearchableSite } from "./sites.ts";
+import { builtPagePaths, pageJudgedTestSites, siteTag, siteUrl } from "./sites.ts";
 
-for (const path of builtPagePaths(unsearchableSite)) {
-  test(`${path} passes axe`, async ({ page }) => {
-    await page.goto(pageUrl(path, siteUrl(unsearchableSite)));
+for (const site of pageJudgedTestSites) {
+  for (const path of builtPagePaths(site)) {
+    test(`${site.name} site's ${path} passes axe`, { tag: siteTag(site) }, async ({ page }) => {
+      await page.goto(pageUrl(path, siteUrl(site)));
 
-    const { violations } = await new AxeBuilder({ page }).analyze();
+      const { violations } = await new AxeBuilder({ page }).analyze();
 
-    expect(
-      violations.map(({ id, help, nodes }) => `${id}: ${help} at ${nodes.map(({ target }) => target).join(", ")}`),
-    ).toEqual([]);
-  });
+      expect(
+        violations.map(({ id, help, nodes }) => `${id}: ${help} at ${nodes.map(({ target }) => target).join(", ")}`),
+      ).toEqual([]);
+    });
+  }
 }

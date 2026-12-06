@@ -8,7 +8,7 @@ describe("compareBunVersion", () => {
     expect(comparison).toEqual({ matches: true });
   });
 
-  test("reports a mismatch naming the pinned and the running versions", () => {
+  test("reports a mismatch naming both versions", () => {
     const comparison = compareBunVersion("1.4.5\n", "1.3.9");
 
     expect(comparison).toEqual({

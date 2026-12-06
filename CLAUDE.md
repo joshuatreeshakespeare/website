@@ -16,6 +16,10 @@ Single context: one root `GLOSSARY.md` and `docs/adr/`. See `docs/agents/domain.
 
 `bun run check` runs every check a Developer change gets in CI. See `README.md`, Developing.
 
+### Running workflows locally
+
+`bun run act` runs a workflow in Docker with the repo's pinned act, to see which steps a change runs before pushing it. See `docs/agents/running-workflows-locally.md`.
+
 ### Coding standards
 
 `CODING_STANDARDS.md`, which `/code-review` reads.

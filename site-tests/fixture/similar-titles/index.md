@@ -1,6 +1,6 @@
 ---
 title: Fixture similar titles
-description: A page of the fixture site with two bands whose titles differ only in punctuation.
+description: A page of the Fixture site with two bands whose titles differ only in punctuation.
 ---
 
 {{< band >}}
