@@ -30,14 +30,19 @@ The repo can't install the container runtime. `bun run act` checks that Docker a
 
 ## Running `checks`
 
-`checks` runs on a pull request and compares the change with `origin/<base branch>`, so give act a pull request event naming the base branch:
+Run act only on a change that touches a workflow, and say in your report that you did. A run of `checks` takes minutes and fills Docker's disk; any other change is checked by `bun run check` and by `checks` on GitHub.
+
+`checks` runs on a pull request and compares the change with `origin/<base branch>`, so give act a pull request event naming the base branch. Whether the pull request is a draft picks the tier: a draft runs only the Fast tier, and one that isn't runs the Slow tier too (CODING_STANDARDS.md, Checks).
 
 ```sh
-echo '{"pull_request":{"base":{"ref":"main"}},"repository":{"default_branch":"main"}}' > /tmp/pull-request.json
-bun run act pull_request -e /tmp/pull-request.json -W .github/workflows/checks.yml -j checks
+echo '{"action":"synchronize","pull_request":{"draft":true,"base":{"ref":"main"}},"repository":{"default_branch":"main"}}' > /tmp/draft.json
+bun run act pull_request -e /tmp/draft.json -W .github/workflows/checks.yml
+
+echo '{"action":"ready_for_review","pull_request":{"draft":false,"base":{"ref":"main"}},"repository":{"default_branch":"main"}}' > /tmp/ready.json
+bun run act pull_request -e /tmp/ready.json -W .github/workflows/checks.yml
 ```
 
-act copies your working tree, `.git` included, into the container, so `checks` classifies your current branch against your `origin/main`. Its log prints `checks found a Content change` or `a Developer change`, then a `Success` or `Failure` line for each step that ran. A step its `if:` skips prints nothing.
+act copies your working tree, `.git` included, into the container, so `checks` classifies your current branch against your `origin/main`. Its log prefixes each line with its job, `[checks/fast]`, `[checks/site-tests-1]` and so on, and prints `checks found a Content change` or `a Developer change`, then a `Success` or `Failure` line for each step that ran. A step or job its `if:` skips prints nothing. The `checks` job prints the results of the jobs before it.
 
 To see what a workflow change does for each kind of change without touching your own branch, run it in a throwaway clone in a temporary folder: point `origin/main` at the workflow under test (`git update-ref refs/remotes/origin/main HEAD`), then commit a Content change on one branch and a Developer change on another, and run act on each. Never push the clone.
 
