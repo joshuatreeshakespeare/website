@@ -37,6 +37,14 @@ _Avoid_: Harness, standard, gate, guardrail
 **Bars register**:
 BARS.md, the list of every Bar that the checks read.
 
+**Fast tier**:
+The checks that run on every push to a pull request, draft or not: quick, with no browser.
+_Avoid_: Quick checks, PR checks
+
+**Slow tier**:
+The checks that run once a pull request is ready for review, and again on each push while it isn't a draft: the site tests and the Visual change report, in parallel.
+_Avoid_: Merge checks, full checks, nightly
+
 ## Sites
 
 **Old site**:
