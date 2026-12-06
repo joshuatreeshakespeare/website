@@ -21,6 +21,7 @@ export async function installPinnedHugo(versionFile: string): Promise<void> {
 export async function pinnedHugo(versionFile: string): Promise<string> {
   const hugo = installedHugoPath(versionFile);
   if (!(await Bun.file(hugo).exists())) {
+    console.error(`${hugo} is missing, so installing the pinned Hugo`);
     await installPinnedHugo(versionFile);
   }
   return hugo;
