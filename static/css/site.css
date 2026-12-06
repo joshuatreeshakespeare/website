@@ -286,6 +286,7 @@ img {
 }
 
 .band-story p a {
+  line-height: 1.5;
   color: var(--link);
 }
 
