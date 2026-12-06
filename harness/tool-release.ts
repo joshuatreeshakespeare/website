@@ -53,3 +53,13 @@ export function pinnedVersion(versionFile: string): string {
   const [version = ""] = versionFile.trim().split("\n");
   return version.trim();
 }
+
+export function versionFileFrom(tool: ReleasedTool, version: string, checksumsFile: string): string {
+  const checksumLines = checksumsFile.split("\n");
+  const pinnedLines = [...new Set(Object.values(tool.releaseFileNames(version)))].map((fileName) => {
+    const line = checksumLineFor(checksumLines, fileName);
+    if (line === undefined) throw new Error(`${tool.name} ${version}'s checksums file has no line for ${fileName}`);
+    return line;
+  });
+  return [version, ...pinnedLines, ""].join("\n");
+}

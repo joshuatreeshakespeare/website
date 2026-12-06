@@ -1,4 +1,4 @@
-import { checksumLineFor, type ReleasedTool } from "./tool-release.ts";
+import type { ReleasedTool } from "./tool-release.ts";
 
 export const hugo: ReleasedTool = {
   name: "Hugo",
@@ -11,13 +11,3 @@ export const hugo: ReleasedTool = {
     "linux arm64": `hugo_${version}_linux-arm64.tar.gz`,
   }),
 };
-
-export function hugoVersionFileFrom(version: string, checksumsFile: string): string {
-  const checksumLines = checksumsFile.split("\n");
-  const pinnedLines = [...new Set(Object.values(hugo.releaseFileNames(version)))].map((fileName) => {
-    const line = checksumLineFor(checksumLines, fileName);
-    if (line === undefined) throw new Error(`Hugo ${version}'s checksums file has no line for ${fileName}`);
-    return line;
-  });
-  return [version, ...pinnedLines, ""].join("\n");
-}

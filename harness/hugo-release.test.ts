@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { hugo, hugoVersionFileFrom } from "./hugo-release.ts";
-import { installedPath, selectRelease } from "./tool-release.ts";
+import { hugo } from "./hugo-release.ts";
+import { installedPath, selectRelease, versionFileFrom } from "./tool-release.ts";
 
 const versionFile = `0.171.1
 b73248d5343272af5ba9b7b31910afcb5cee34352ef05a6e3b0a89217abdb6b6  hugo_0.171.1_darwin-universal.pkg
@@ -76,9 +76,9 @@ e58920948be09f51b51eaa0483a5d6f5f118a8c8ed0173c53cfbd3428a381f4d  hugo_withdeplo
 1111111111111111111111111111111111111111111111111111111111111111  hugo_extended_0.172.0_linux-amd64.tar.gz
 `;
 
-describe("hugoVersionFileFrom", () => {
+describe("versionFileFrom", () => {
   test("pins the version with the standard release files' lines from its checksums file", () => {
-    const versionFile = hugoVersionFileFrom("0.172.0", checksumsFile);
+    const versionFile = versionFileFrom(hugo, "0.172.0", checksumsFile);
 
     expect(versionFile).toBe(`0.172.0
 2222222222222222222222222222222222222222222222222222222222222222  hugo_0.172.0_darwin-universal.pkg
@@ -90,7 +90,7 @@ describe("hugoVersionFileFrom", () => {
   test("refuses a checksums file missing a pinned release file", () => {
     const withoutMacOS = checksumsFile.replace(/.*darwin-universal\.pkg\n/, "");
 
-    const build = () => hugoVersionFileFrom("0.172.0", withoutMacOS);
+    const build = () => versionFileFrom(hugo, "0.172.0", withoutMacOS);
 
     expect(build).toThrow("Hugo 0.172.0's checksums file has no line for hugo_0.172.0_darwin-universal.pkg");
   });

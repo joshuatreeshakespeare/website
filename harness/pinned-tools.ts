@@ -1,5 +1,5 @@
-import { hugo, hugoVersionFileFrom } from "./hugo-release.ts";
-import { pinnedVersion, releaseDownloadUrl } from "./tool-release.ts";
+import { hugo } from "./hugo-release.ts";
+import { pinnedVersion, releaseDownloadUrl, versionFileFrom } from "./tool-release.ts";
 import type { Download } from "./download.ts";
 
 export type PinnedTool = {
@@ -18,7 +18,7 @@ export const pinnedTools = {
     pinnedVersion,
     versionFileFor: async (version, download) => {
       const checksumsFile = await download(releaseDownloadUrl(hugo, version, `hugo_${version}_checksums.txt`));
-      return hugoVersionFileFrom(version, new TextDecoder().decode(checksumsFile));
+      return versionFileFrom(hugo, version, new TextDecoder().decode(checksumsFile));
     },
   },
   Bun: {
