@@ -20,16 +20,16 @@ export const searchableSite: TestSite = {
   contentFolder: fixtureContentFolder,
 };
 
-export const realSite: TestSite = {
-  name: "real",
+export const contentSite: TestSite = {
+  name: "content",
   port: 4803,
   configFiles: ["hugo.toml"],
   contentFolder: "content",
 };
 
-export const testSites = [unsearchableSite, searchableSite, realSite];
+export const testSites = [unsearchableSite, searchableSite, contentSite];
 
-export const pageJudgedSites = [unsearchableSite, realSite];
+export const pageJudgedTestSites = [unsearchableSite, contentSite];
 
 export function siteUrl(site: TestSite): string {
   return `http://localhost:${site.port}/website/`;

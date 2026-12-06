@@ -45,7 +45,7 @@ jobs:
       - id: browser
         run: bunx playwright install --with-deps chromium
       - if: steps.change.outputs.kind == 'Content change'
-        run: bun run test:real-site
+        run: bun run test:content-site
       - if: steps.change.outputs.kind == 'Developer change'
         run: bun run test:site
       - name: Report Visual changes

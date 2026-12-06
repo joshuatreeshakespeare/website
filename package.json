@@ -16,7 +16,7 @@
     "install:missing-hugo": "bun scripts/install-missing-hugo.ts",
     "test:unit": "bun test",
     "test:site": "playwright test",
-    "test:real-site": "playwright test --grep @real-site",
+    "test:content-site": "playwright test --grep @content-site",
     "report:visual-changes": "bun scripts/report-visual-changes.ts",
     "check:links": "bun scripts/check-internal-links.ts",
     "check:outside-links": "bun scripts/check-outside-links.ts",
