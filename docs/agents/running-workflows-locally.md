@@ -7,7 +7,7 @@ act is open source and runs on your machine, so it isn't a Vendor. The runner im
 ## What the repo pins
 
 - **act**: `.act-version` holds the version on its first line, followed by lines copied from that release's `checksums.txt` for each platform's release file. `bun run act` installs it into `.tools/` on first use, checked against those hashes, and never uses an `act` found on your machine, as with Hugo ([ADR 0001](../adr/0001-repo-installs-its-own-hugo.md)). The weekly `bump-pins` workflow opens a pull request when a newer act is released, with the new version and its hashes (README, Keeping the pins current).
-- **The runner image**: `.actrc` maps `ubuntu-latest` to `ghcr.io/catthehacker/ubuntu:act-24.04`, pinned by digest, and runs it as `linux/amd64` to match GitHub's runner. To upgrade, change the digest.
+- **The runner image**: `.actrc` maps `ubuntu-latest` to `ghcr.io/catthehacker/ubuntu:act-24.04`, pinned by the digest of its multi-platform index, so act runs the image built for your machine's architecture: `linux/arm64` on Apple Silicon, `linux/amd64` on Intel. GitHub's runner stays `linux/amd64`. Running natively is much faster than emulating amd64, and every tool the workflows download (Bun, Hugo, Playwright's Chromium) has a Linux arm64 build. To upgrade, change the digest to another multi-platform index's.
 - **No token**: `bun run act` passes act an empty `GITHUB_TOKEN`, so act doesn't borrow the one `gh auth token` would give it. The workflows a change runs need none locally.
 - **No cache server**: `bun run act` runs act with `--no-cache-server`, so a run never restores a cache an earlier run saved. With it on, a second run restored a Bun cache with no `bun` in it and `setup-bun` failed. act refuses this flag, like the token, in a project `.actrc`, so the script passes it.
 
@@ -25,7 +25,7 @@ A run fills Docker's disk quickly: the runner image alone is several GB, and eac
 
 The repo can't install the container runtime. `bun run act` checks that Docker answers first and, if it doesn't, says what to install.
 
-- macOS: `brew bundle` installs Colima and Docker from the `Brewfile`. Run `colima start --disk 20` before each `bun run act`, since each run deletes the VM. `--disk 20` caps the VM's disk at 20 GiB instead of Colima's 100: a run peaks at about 8–9 GB. On Apple Silicon, `colima start --disk 20 --vm-type vz --vz-rosetta` runs the `linux/amd64` image through Rosetta, which is much faster than emulating it.
+- macOS: `brew bundle` installs Colima and Docker from the `Brewfile`. Run `colima start --disk 20` before each `bun run act`, since each run deletes the VM. `--disk 20` caps the VM's disk at 20 GiB instead of Colima's 100: a run peaks at about 8–9 GB.
 - Linux: install Docker Engine (<https://docs.docker.com/engine/install/>) and start it.
 
 ## Running `checks`

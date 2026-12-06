@@ -25,9 +25,7 @@ describe("namesActGave", () => {
 
 describe("pinnedRunnerImages", () => {
   test("reads the runner image each platform flag in .actrc maps to", () => {
-    const images = pinnedRunnerImages(
-      "-P ubuntu-latest=ghcr.io/catthehacker/ubuntu:act-24.04@sha256:ec71379920ae\n--container-architecture linux/amd64\n",
-    );
+    const images = pinnedRunnerImages("-P ubuntu-latest=ghcr.io/catthehacker/ubuntu:act-24.04@sha256:ec71379920ae\n");
 
     expect(images).toEqual(["ghcr.io/catthehacker/ubuntu:act-24.04@sha256:ec71379920ae"]);
   });
