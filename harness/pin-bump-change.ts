@@ -1,6 +1,6 @@
-import { hugoReleaseDownloadUrl } from "./hugo-release.ts";
+import { hugoReleaseDownloadUrl, hugoVersionFileFrom } from "./hugo-release.ts";
 import type { Download } from "./install-hugo.ts";
-import { hugoVersionFileFrom, releaseTagPrefixes, type PinBump } from "./pin-bumps.ts";
+import { releaseTagPrefixes, type PinBump } from "./pin-bumps.ts";
 
 export type PinBumpChange = { branch: string; title: string; body: string; files: Record<string, string> };
 

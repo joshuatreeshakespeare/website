@@ -48,3 +48,13 @@ export function pinnedHugoVersion(versionFile: string): string {
   const [version = ""] = versionFile.trim().split("\n");
   return version.trim();
 }
+
+export function hugoVersionFileFrom(version: string, checksumsFile: string): string {
+  const checksumLines = checksumsFile.split("\n");
+  const pinnedLines = hugoReleaseFileNames(version).map((fileName) => {
+    const line = checksumLineFor(checksumLines, fileName);
+    if (line === undefined) throw new Error(`Hugo ${version}'s checksums file has no line for ${fileName}`);
+    return line;
+  });
+  return [version, ...pinnedLines, ""].join("\n");
+}

@@ -1,4 +1,4 @@
-import { checksumLineFor, hugoReleaseFileNames, pinnedHugoVersion } from "./hugo-release.ts";
+import { pinnedHugoVersion } from "./hugo-release.ts";
 
 export type Pins = { hugoVersionFile: string; bunVersionFile: string };
 export type LatestReleaseTags = { hugoTag: string; bunTag: string };
@@ -23,14 +23,4 @@ function isNewer(candidate: string, pinned: string): boolean {
   const pinnedParts = pinned.split(".").map(Number);
   const firstDifference = candidateParts.findIndex((part, index) => part !== pinnedParts[index]);
   return firstDifference !== -1 && (candidateParts[firstDifference] ?? 0) > (pinnedParts[firstDifference] ?? 0);
-}
-
-export function hugoVersionFileFrom(version: string, checksumsFile: string): string {
-  const checksumLines = checksumsFile.split("\n");
-  const pinnedLines = hugoReleaseFileNames(version).map((fileName) => {
-    const line = checksumLineFor(checksumLines, fileName);
-    if (line === undefined) throw new Error(`Hugo ${version}'s checksums file has no line for ${fileName}`);
-    return line;
-  });
-  return [version, ...pinnedLines, ""].join("\n");
 }
