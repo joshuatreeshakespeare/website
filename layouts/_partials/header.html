@@ -1,0 +1,23 @@
+<header class="site-header">
+  <a class="site-logo" href="{{ site.Home.RelPermalink }}">
+    {{- with site.Home.Resources.Get "logo.png" }}
+    {{- $logo := .Resize "248x" }}
+    <img src="{{ $logo.RelPermalink }}" width="124" height="124" alt="{{ site.Title }} home">
+    {{- else }}
+    {{- errorf "The home page's folder has no logo.png for the site header" }}
+    {{- end }}
+  </a>
+  <details class="site-menu">
+    <summary>
+      <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2"/></svg>
+      <span class="visually-hidden">Menu</span>
+    </summary>
+    <nav aria-label="Site">
+      <ul>
+        {{- range site.Menus.main }}
+        <li><a href="{{ .URL }}"{{ if $.IsMenuCurrent "main" . }} aria-current="page"{{ end }}>{{ .Name }}</a></li>
+        {{- end }}
+      </ul>
+    </nav>
+  </details>
+</header>
