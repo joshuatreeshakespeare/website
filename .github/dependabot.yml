@@ -8,6 +8,7 @@ updates:
       # typescript-eslint caps the TypeScript it supports, so the two move together.
       typescript:
         patterns: [typescript, typescript-eslint]
+        update-types: [minor, patch]
       minor-and-patch:
         update-types: [minor, patch]
   - package-ecosystem: github-actions
