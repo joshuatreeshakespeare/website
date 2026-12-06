@@ -10,7 +10,7 @@ if (!Number.isInteger(pullRequestNumber)) {
 const subject = process.argv[3];
 if (subject === undefined) {
   throw new Error(
-    "Commenting on a Change preview needs the commit it was built from, --from-fork, --removed-on-close or --removed-idle",
+    "Commenting on a Change preview needs the commit it was built from, --from-fork, --removed-on-close, --removed-idle or --removed-by-hand",
   );
 }
 
@@ -18,6 +18,7 @@ const comments: Record<string, () => string> = {
   "--from-fork": forkComment,
   "--removed-on-close": () => removedComment("closed"),
   "--removed-idle": () => removedComment("idle"),
+  "--removed-by-hand": () => removedComment("by hand"),
 };
 
 const body = comments[subject]?.() ?? changePreviewComment(pullRequestNumber, subject);

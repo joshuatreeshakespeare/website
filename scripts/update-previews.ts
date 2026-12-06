@@ -8,7 +8,7 @@ import { previewsUpdate, type PreviewsChange } from "../harness/previews-update.
 const usage = [
   "Updating the previews repo needs a clone of it and one of:",
   "  publish <PR number> <commit> <Build|Rebuild> <built Change preview folder>",
-  "  remove <PR number>",
+  "  remove <PR number> [file to list the removed PR in]",
   "  remove-idle <file to list the removed PRs in>",
 ].join("\n");
 
@@ -50,7 +50,9 @@ function publishing([number, commit, verb, builtFolder]: string[]): RequestedCha
 
 async function requestedChange(): Promise<RequestedChange> {
   if (kind === "publish") return publishing(rest);
-  if (kind === "remove") return { change: { kind, pullRequestNumber: pullRequestNumber(rest[0]) } };
+  if (kind === "remove") {
+    return { change: { kind, pullRequestNumber: pullRequestNumber(rest[0]) }, removedFile: rest[1] };
+  }
   if (kind === "remove-idle" && rest[0] !== undefined) {
     return { change: { kind, previews: await changePreviews(), now: new Date() }, removedFile: rest[0] };
   }
@@ -66,8 +68,10 @@ if (update.publishedFolder !== undefined && builtFolder !== undefined) {
   await cp(builtFolder, join(clone, update.publishedFolder), { recursive: true });
 }
 for (const [path, contents] of Object.entries(update.writtenFiles)) await writeFile(join(clone, path), contents);
-if (removedFile !== undefined) await writeFile(removedFile, update.removedPullRequests.join(" "));
 
 await git(["-C", clone, "add", "--all"]);
 const staged = await Bun.$`git -C ${clone} diff --cached --quiet`.nothrow();
 if (staged.exitCode !== 0) await git(["-C", clone, "commit", "--quiet", "--message", update.message]);
+if (removedFile !== undefined) {
+  await writeFile(removedFile, staged.exitCode !== 0 ? update.removedPullRequests.join(" ") : "");
+}
