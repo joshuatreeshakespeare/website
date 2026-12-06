@@ -1,1 +1,2 @@
-<p class="coming-soon">Mailing-list sign-up is coming soon. <a href="{{ site.Params.facebook }}">Follow us on Facebook</a></p>
+{{- $body := printf "<p class=\"coming-soon\">Mailing-list sign-up is coming soon. <a href=\"%s\">Follow us on Facebook</a></p>" site.Params.facebook | safeHTML }}
+{{- partial "band.html" (dict "title" (.Get "title") "look" (.Get "look") "body" $body) }}

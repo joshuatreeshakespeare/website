@@ -8,12 +8,34 @@ menu:
     weight: 1
 ---
 
+{{< band look="story" >}}
+
 # Fixture home
 
 The fixture site's home page.
 
+{{< /band >}}
+
+{{< gallery title="A gallery" >}}
+
 ![A fixture photo](photo.jpg)
 
-{{< coming-soon >}}
+![Another fixture photo](photo.jpg)
 
-{{< facebook >}}
+{{< /gallery >}}
+
+{{< columns title="Two columns" >}}
+
+![A fixture photo in a column](photo.jpg)
+
+---
+
+### A column heading
+
+A column's words.
+
+{{< /columns >}}
+
+{{< coming-soon title="Subscribe" >}}
+
+{{< facebook title="Social" >}}

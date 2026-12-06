@@ -1,0 +1,2 @@
+{{- $body := .Inner | .Page.RenderString (dict "display" "block") }}
+{{- partial "band.html" (dict "title" (.Get "title") "look" (.Get "look") "body" $body) }}

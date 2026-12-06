@@ -1,0 +1,6 @@
+{{- $columns := slice }}
+{{- range split .Inner "\n---\n" }}
+{{- $columns = $columns | append (printf "<div class=\"column\">%s</div>" ($.Page.RenderString (dict "display" "block") .)) }}
+{{- end }}
+{{- $body := printf "<div class=\"columns\">%s</div>" (delimit $columns "") | safeHTML }}
+{{- partial "band.html" (dict "title" (.Get "title") "look" (.Get "look") "body" $body) }}

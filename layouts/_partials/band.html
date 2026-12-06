@@ -1,0 +1,6 @@
+<section class="band{{ with .look }} band-{{ . }}{{ end }}">
+  {{- with .title }}
+  <h2 class="band-title">{{ . }}</h2>
+  {{- end }}
+  {{ .body }}
+</section>
