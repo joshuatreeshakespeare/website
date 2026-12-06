@@ -999,6 +999,18 @@ img {
     gap: 24px;
   }
 
+  .band-cast {
+    padding: 80px 48px;
+  }
+
+  .band-cast .columns {
+    gap: 172px;
+  }
+
+  .band-cast h2 {
+    padding: 0;
+  }
+
   .band-board .column:has(img) {
     order: -1;
   }
