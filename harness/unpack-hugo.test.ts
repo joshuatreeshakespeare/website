@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { randomBytes } from "node:crypto";
 import { mkdtemp, readdir, writeFile, mkdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -17,6 +18,14 @@ async function standInLinuxArchive() {
   return Bun.file(join(folder, "release.tar.gz")).bytes();
 }
 
+async function standInCutShortLinuxArchive() {
+  const folder = await mkdtemp(join(tmpdir(), "stand-in-release-"));
+  await writeFile(join(folder, "hugo"), randomBytes(4_000_000));
+  await Bun.$`tar -czf ${folder}/release.tar.gz -C ${folder} hugo`;
+  const archive = await Bun.file(join(folder, "release.tar.gz")).bytes();
+  return archive.slice(0, archive.length / 2);
+}
+
 async function standInMacPackage() {
   const folder = await standInReleaseFolder();
   await Bun.$`pkgbuild --quiet --root ${folder}/root --identifier io.gohugo.hugo --version 0.171.1 --install-location /usr/local/bin ${folder}/release.pkg`;
@@ -31,6 +40,15 @@ describe("unpackTarGz", () => {
     await unpackTarGz("hugo_0.171.1_linux-amd64.tar.gz", archive, destination);
 
     expect(await readdir(destination)).toEqual(["hugo"]);
+  });
+
+  test("installs no hugo binary from a release archive cut short", async () => {
+    const archive = await standInCutShortLinuxArchive();
+    const destination = join(await mkdtemp(join(tmpdir(), "tools-")), "hugo/0.171.1");
+
+    await unpackTarGz("hugo_0.171.1_linux-amd64.tar.gz", archive, destination).catch((error: unknown) => error);
+
+    expect(await Bun.file(join(destination, "hugo")).exists()).toBe(false);
   });
 });
 

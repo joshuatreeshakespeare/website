@@ -11,9 +11,12 @@ async function writeToScratchFolder(fileName: string, file: Uint8Array) {
 }
 
 export const unpackTarGz: Unpack = async (fileName, file, destination) => {
-  const { path } = await writeToScratchFolder(fileName, file);
+  const { scratchFolder, path } = await writeToScratchFolder(fileName, file);
+  const expanded = join(scratchFolder, "expanded");
+  await mkdir(expanded);
+  await Bun.$`tar -xzf ${path} -C ${expanded} hugo`;
   await mkdir(destination, { recursive: true });
-  await Bun.$`tar -xzf ${path} -C ${destination} hugo`;
+  await rename(join(expanded, "hugo"), join(destination, "hugo"));
 };
 
 export const unpackPkg: Unpack = async (fileName, file, destination) => {
