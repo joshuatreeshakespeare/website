@@ -1,4 +1,4 @@
-<header class="site-header">
+<header class="site-header{{ if .IsHome }} site-header-home{{ end }}">
   <a class="site-logo" href="{{ site.Home.RelPermalink }}">
     {{- with site.Home.Resources.Get "logo.png" }}
     {{- $logo := .Resize "248x" }}

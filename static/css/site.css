@@ -921,6 +921,11 @@ img {
   }
 
   .site-logo img {
+    width: 80px;
+    height: 80px;
+  }
+
+  .site-header-home .site-logo img {
     width: 110px;
     height: 110px;
   }
