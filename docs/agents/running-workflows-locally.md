@@ -6,7 +6,7 @@ act is open source and runs on your machine, so it isn't a Vendor. The runner im
 
 ## What the repo pins
 
-- **act**: `.act-version` holds the version on its first line, followed by lines copied from that release's `checksums.txt` for each platform's release file. `bun run act` installs it into `.tools/` on first use, checked against those hashes, and never uses an `act` found on your machine, as with Hugo ([ADR 0001](../adr/0001-repo-installs-its-own-hugo.md)). To upgrade, change all of them together.
+- **act**: `.act-version` holds the version on its first line, followed by lines copied from that release's `checksums.txt` for each platform's release file. `bun run act` installs it into `.tools/` on first use, checked against those hashes, and never uses an `act` found on your machine, as with Hugo ([ADR 0001](../adr/0001-repo-installs-its-own-hugo.md)). The weekly `bump-pins` workflow opens a pull request when a newer act is released, with the new version and its hashes (README, Keeping the pins current).
 - **The runner image**: `.actrc` maps `ubuntu-latest` to `ghcr.io/catthehacker/ubuntu:act-24.04`, pinned by digest, and runs it as `linux/amd64` to match GitHub's runner. To upgrade, change the digest.
 - **No token**: `bun run act` passes act an empty `GITHUB_TOKEN`, so act doesn't borrow the one `gh auth token` would give it. The workflows a change runs need none locally.
 
