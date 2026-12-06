@@ -46,13 +46,13 @@ Each Vendor is a `###` heading under Vendors, with these lines:
 - Vetted in: [#45](https://github.com/joshuatreeshakespeare/website/issues/45)
 - Reaches: `www.facebook.com`
 
-### Microsoft (Playwright's browser downloads)
+### Playwright's browser downloads
 
-- Purpose: hosts the Chromium build that `bunx playwright install chromium` downloads for the site tests
+- Purpose: serves the Chromium build that `bunx playwright install chromium` downloads for the site tests; Playwright's CDN can hand the download to Microsoft's download host or to Google Cloud Storage
 - Cost: free
 - Alternatives considered: Chromium from the OS package manager, Chromium from Nix
 - Vetted in: [#46](https://github.com/joshuatreeshakespeare/website/issues/46)
-- Reaches: `cdn.playwright.dev`, `playwright.download.prss.microsoft.com`
+- Reaches: `cdn.playwright.dev`, `playwright.download.prss.microsoft.com`, `storage.googleapis.com`
 
 ### GitHub (Container Registry)
 
