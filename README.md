@@ -31,7 +31,7 @@ The Facebook, donate and Zeffy links, the contact address, and the street addres
 
 ## Developing
 
-You need [Bun](https://bun.sh) at the version in `.bun-version`.
+You need [Bun](https://bun.sh) at the version in `.bun-version`, on macOS (Apple Silicon or Intel) or Linux (x64 or arm64), the platforms with a pinned Hugo. On Windows, use WSL.
 
 ```sh
 bun install      # also points git at the hooks in hooks/

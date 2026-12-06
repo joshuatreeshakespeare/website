@@ -9,11 +9,15 @@ export type HugoRelease = {
 
 const releaseFileSuffixes: Record<string, string> = {
   "darwin arm64": "darwin-universal.pkg",
+  "darwin x64": "darwin-universal.pkg",
   "linux x64": "linux-amd64.tar.gz",
+  "linux arm64": "linux-arm64.tar.gz",
 };
 
+const supportedPlatforms = Object.keys(releaseFileSuffixes);
+
 export function hugoReleaseFileNames(version: string): string[] {
-  return Object.values(releaseFileSuffixes).map((suffix) => `hugo_${version}_${suffix}`);
+  return [...new Set(Object.values(releaseFileSuffixes))].map((suffix) => `hugo_${version}_${suffix}`);
 }
 
 export function selectHugoRelease(versionFile: string, platform: Platform): HugoRelease {
@@ -22,10 +26,16 @@ export function selectHugoRelease(versionFile: string, platform: Platform): Hugo
   const fileName = `hugo_${version}_${releaseFileSuffixes[`${platform.os} ${platform.arch}`]}`;
   const checksumLine = checksumLineFor(checksumLines, fileName);
   if (checksumLine === undefined) {
-    throw new Error(`No pinned Hugo release file for ${platform.os} ${platform.arch}`);
+    throw new Error(
+      `No pinned Hugo release file for ${platform.os} ${platform.arch}. Hugo is set up only on ${listed(supportedPlatforms)}; on Windows, use WSL.`,
+    );
   }
   const [expectedHash = ""] = checksumLine.split("  ");
   return { version, fileName, expectedHash, downloadUrl: hugoReleaseDownloadUrl(version, fileName) };
+}
+
+function listed(items: string[]): string {
+  return `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
 }
 
 export function checksumLineFor(checksumLines: string[], fileName: string): string | undefined {
