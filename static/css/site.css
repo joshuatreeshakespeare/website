@@ -456,6 +456,111 @@ img {
   line-height: 28px;
 }
 
+.band-announcement {
+  padding-top: 24px;
+  padding-bottom: 24px;
+}
+
+.band-announcement h1 {
+  margin: 0;
+  font-family: "Archivo Black", Arial, sans-serif;
+  font-size: 19px;
+  font-weight: 400;
+  line-height: 1.45;
+  text-align: center;
+  text-transform: uppercase;
+  color: rgb(14 14 13);
+}
+
+.band-call,
+.band-director,
+.band-privacy {
+  background: var(--peach);
+}
+
+.band-call {
+  --band-width: 725px;
+
+  padding-bottom: 68px;
+  text-align: center;
+}
+
+.band-call .band-title,
+.band-director .band-title {
+  color: rgb(22 22 22);
+}
+
+.band-call .band-title {
+  margin-bottom: 31px;
+}
+
+.band-call p {
+  margin: 0 0 32px;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.33;
+  color: rgb(89 78 62);
+}
+
+.band-call p a {
+  display: inline-block;
+  padding: 8px 0;
+  border-bottom: 1px solid currentcolor;
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: rgb(22 22 22);
+}
+
+.band-director .columns {
+  align-items: center;
+}
+
+.band-director img {
+  width: 100%;
+  aspect-ratio: 2 / 1;
+  object-fit: cover;
+  object-position: 50% 6%;
+  object-view-box: inset(11.88% 24.28% 41.17% 5.3%);
+}
+
+.band-director p {
+  line-height: 28px;
+  font-weight: 700;
+  text-align: center;
+  color: rgb(14 14 13);
+}
+
+.band-privacy {
+  --band-width: 725px;
+
+  padding-top: 140px;
+  text-align: center;
+  color: rgb(14 14 13);
+}
+
+.band-privacy h3 {
+  margin: 0 0 24px;
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 1.45;
+  letter-spacing: 1px;
+}
+
+.band-privacy p {
+  margin: 0 0 24px;
+  line-height: 28px;
+}
+
+.band-privacy p + h3 {
+  margin-top: 72px;
+}
+
+.band-privacy p a {
+  color: rgb(22 22 22);
+}
+
 .coming-soon {
   margin-bottom: 0;
   line-height: 28px;
@@ -531,6 +636,23 @@ img {
   .band-title {
     margin-bottom: 44px;
     font-size: 25px;
+  }
+
+  .band-call {
+    padding-bottom: 32px;
+  }
+
+  .band-call .band-title {
+    margin-bottom: 23px;
+  }
+
+  .band-call p {
+    margin-bottom: 24px;
+  }
+
+  .band-privacy {
+    padding-top: 96px;
+    padding-bottom: 32px;
   }
 
   .band-story h1 {
