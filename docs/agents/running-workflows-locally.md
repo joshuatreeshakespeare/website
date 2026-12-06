@@ -52,8 +52,8 @@ To see what a workflow change does for each kind of change without touching your
 `change-preview` pushes into the previews repo, so run it against stand-ins kept in one folder under your home folder, which Colima shares with Docker, and mount that folder into the job's container:
 
 - **The previews repo**: a bare repo with one commit on `main`. Point the workflow at it with the `PREVIEWS_REPOSITORY` variable.
-- **This repo**: the `build-change-preview` job checks out the pull request's head, and the jobs that hold the deploy key check out the base branch's commit, each with `git fetch` from `https://github.com/joshuatreeshakespeare/website.git`. A commit you haven't pushed isn't there, so make a bare clone of your branch beside the previews stand-in, let it hand over any commit by its SHA (`uploadpack.allowAnySHA1InWant`), and redirect that address to it with git's `GIT_CONFIG_*` environment variables, passed with `--env`. Name your commit as both the head and the base in the event.
-- **The deploy key**: the push step loads `PREVIEWS_DEPLOY_KEY` though a local push doesn't use it, so export a throwaway key into that variable, made for the run and deleted as soon as it's read; never the real deploy key. act reads a secret named without a value from the environment.
+- **This repo**: the `build-change-preview` job checks out the pull request's head, and the jobs that hold the previews App's key check out the base branch's commit, each with `git fetch` from `https://github.com/joshuatreeshakespeare/website.git`. A commit you haven't pushed isn't there, so make a bare clone of your branch beside the previews stand-in, let it hand over any commit by its SHA (`uploadpack.allowAnySHA1InWant`), and redirect that address to it with git's `GIT_CONFIG_*` environment variables, passed with `--env`. Name your commit as both the head and the base in the event.
+- **The previews App**: a push mints a token from the App only when the previews repo's address is on `https://github.com/`, so a stand-in on a path needs no Client ID or key. Never give act the real ones.
 - **The artifact**: the build job hands the built site to the push job as the `change-preview` artifact. `--artifact-server-path` starts act's own artifact server, storing it in the folder you name. act 0.2.99's server refuses the request `actions/upload-artifact` v7 sends (`unknown field "mime_type"`), so with the pinned Actions the build job fails at its upload and the push job never runs. To run the push job, run act in a throwaway clone of your branch, under the same folder, with both artifact Actions changed to `@v4` in a commit that's never pushed. Keep the clone's `origin` naming `git@github.com:joshuatreeshakespeare/website.git`: act reads `github.repository` from it, and with any other `origin` both jobs are skipped as if the pull request came from a fork. Make the bare clone of this repo from the throwaway clone.
 
 ```sh
@@ -63,7 +63,7 @@ git clone --bare . ~/previews-stand-in/website.git
 git -C ~/previews-stand-in/website.git config uploadpack.allowAnySHA1InWant true
 echo '{"action":"synchronize","number":55,"pull_request":{"number":55,"head":{"sha":"'"$(git rev-parse HEAD)"'","repo":{"full_name":"joshuatreeshakespeare/website"}},"base":{"ref":"main","sha":"'"$(git rev-parse HEAD)"'"}},"repository":{"full_name":"joshuatreeshakespeare/website"}}' > /tmp/push.json
 bun run act pull_request -e /tmp/push.json -W .github/workflows/change-preview.yml \
-  -s PREVIEWS_DEPLOY_KEY --var PREVIEWS_REPOSITORY=/previews-stand-in/website-previews.git \
+  --var PREVIEWS_REPOSITORY=/previews-stand-in/website-previews.git \
   --container-options "-v $HOME/previews-stand-in:/previews-stand-in" \
   --artifact-server-path "$HOME/previews-stand-in/artifacts" \
   --env GIT_CONFIG_COUNT=1 \
@@ -78,7 +78,7 @@ To run removal on close, give act a `closed` event for the same pull request, wi
 ```sh
 echo '{"action":"closed","number":55,"pull_request":{"number":55,"merged":true,"head":{"sha":"'"$(git rev-parse HEAD)"'","repo":{"full_name":"joshuatreeshakespeare/website"}},"base":{"ref":"main","sha":"'"$(git rev-parse HEAD)"'"}},"repository":{"full_name":"joshuatreeshakespeare/website"}}' > /tmp/close.json
 bun run act pull_request -e /tmp/close.json -W .github/workflows/change-preview.yml \
-  -s PREVIEWS_DEPLOY_KEY --var PREVIEWS_REPOSITORY=/previews-stand-in/website-previews.git \
+  --var PREVIEWS_REPOSITORY=/previews-stand-in/website-previews.git \
   --container-options "-v $HOME/previews-stand-in:/previews-stand-in" \
   --env GIT_CONFIG_COUNT=1 \
   --env GIT_CONFIG_KEY_0=url./previews-stand-in/website.git.insteadOf \
@@ -89,7 +89,7 @@ To run the daily idle cleanup, give the stand-in a `pr-<number>/` committed more
 
 ```sh
 bun run act schedule -W .github/workflows/remove-idle-change-previews.yml \
-  -s PREVIEWS_DEPLOY_KEY --var PREVIEWS_REPOSITORY=/previews-stand-in/website-previews.git \
+  --var PREVIEWS_REPOSITORY=/previews-stand-in/website-previews.git \
   --container-options "-v $HOME/previews-stand-in:/previews-stand-in"
 ```
 
@@ -98,7 +98,7 @@ To run "Rebuild preview", give act a `workflow_dispatch` event naming a pull req
 ```sh
 echo '{"inputs":{"pull-request-number":"55"}}' > /tmp/rebuild.json
 bun run act workflow_dispatch -e /tmp/rebuild.json -W .github/workflows/rebuild-change-preview.yml \
-  -s PREVIEWS_DEPLOY_KEY --var PREVIEWS_REPOSITORY=/previews-stand-in/website-previews.git \
+  --var PREVIEWS_REPOSITORY=/previews-stand-in/website-previews.git \
   --container-options "-v $HOME/previews-stand-in:/previews-stand-in"
 ```
 
