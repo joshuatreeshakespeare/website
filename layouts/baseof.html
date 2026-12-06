@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ .Title }}</title>
+    <link rel="stylesheet" href="{{ "css/site.css" | relURL }}">
     <meta name="description" content="{{ .Description }}">
     {{- if not site.Params.searchable }}
     <meta name="robots" content="noindex">
