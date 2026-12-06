@@ -11,3 +11,8 @@ donate = "https://www.zeffy.com/en-US/donation-form/support-jtsc"
 contact = "ian@squirrelington.tv"
 zeffy = "https://www.zeffy.com/en-US/ticketing/off-the-cuff-workshop"
 address = "7435 Indio Ave, Yucca Valley, CA 92284"
+
+[[cascade]]
+url = "/romeo-&-juliet-auditions/"
+[cascade.target]
+path = "/romeo-juliet-auditions"

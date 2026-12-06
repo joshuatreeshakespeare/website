@@ -1,0 +1,12 @@
+---
+title: Fixture auditions page
+description: The fixture site's page at the Old site's auditions address.
+---
+
+{{< band >}}
+
+# Fixture auditions page
+
+A page of the fixture site.
+
+{{< /band >}}

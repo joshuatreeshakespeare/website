@@ -9,6 +9,12 @@ for (const path of ["about/", "workshop/", "subscribe/"]) {
   });
 }
 
+test("/romeo-%26-juliet-auditions responds", async ({ request }) => {
+  const response = await request.get(new URL("romeo-%26-juliet-auditions", siteUrl(unsearchableSite)).href);
+
+  expect(response.status()).toBe(200);
+});
+
 test("the Subscribe page has no form", async ({ page }) => {
   await page.goto(new URL("subscribe/", siteUrl(unsearchableSite)).href);
 
