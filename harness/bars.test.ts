@@ -94,7 +94,7 @@ describe("findMissingChecks", () => {
     expect(missingChecks).toEqual([]);
   });
 
-  test("names the Bar and the check that doesn't exist", () => {
+  test("reports a check that doesn't exist, naming its Bar", () => {
     const checkExists = (check: string) => check === "lint";
 
     expect(findMissingChecks(bars, checkExists)).toEqual([

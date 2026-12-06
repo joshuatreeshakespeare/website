@@ -63,13 +63,13 @@ describe("pinBumpChange", () => {
     });
   });
 
-  test("names the branch after the tool and its new version", async () => {
+  test("names the branch after the tool's new version", async () => {
     const change = await pinBumpChange(hugoBump, standInRelease);
 
     expect(change.branch).toBe("bump-hugo-0.172.0");
   });
 
-  test("titles the pull request with the old and new versions", async () => {
+  test("titles the pull request with the version change", async () => {
     const change = await pinBumpChange(bunBump, standInRelease);
 
     expect(change.title).toBe("Bump Bun from 1.4.5 to 1.4.6");

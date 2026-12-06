@@ -10,13 +10,13 @@ describe("findUnresolvedReferences", () => {
     expect(findUnresolvedReferences(site, baseUrl)).toEqual([]);
   });
 
-  test("reports a link to a missing page, naming the page and the link", () => {
+  test("reports a link to a missing page", () => {
     const site = { "about/index.html": '<a href="/website/workshop/">Workshop</a>' };
 
     expect(findUnresolvedReferences(site, baseUrl)).toEqual([{ page: "/about/", reference: "/website/workshop/" }]);
   });
 
-  test("reports a missing image, naming the page and the image", () => {
+  test("reports a missing image", () => {
     const site = { "about/index.html": '<img src="cast.jpg" alt="The cast">' };
 
     expect(findUnresolvedReferences(site, baseUrl)).toEqual([{ page: "/about/", reference: "cast.jpg" }]);
@@ -78,7 +78,7 @@ describe("findUnresolvedReferences", () => {
 });
 
 describe("describeUnresolvedReference", () => {
-  test("names the page and the reference that doesn't resolve", () => {
+  test("describes a reference that doesn't resolve with the page it's on", () => {
     const description = describeUnresolvedReference({ page: "/about/", reference: "/website/workshop/" });
 
     expect(description).toBe("/about/: /website/workshop/ doesn't resolve");

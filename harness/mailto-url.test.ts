@@ -8,7 +8,7 @@ describe("mailtoUrl", () => {
     expect(url).toBe("mailto:contact@example.org?subject=Contact%20Us&body=");
   });
 
-  test("writes each field in the body on its own line, as its label and value", () => {
+  test("writes each labelled field in the body on its own line", () => {
     const fields = [
       { label: "Name", value: "Ann Example" },
       { label: "Email", value: "ann@example.org" },

@@ -15,7 +15,7 @@ describe("pinBumpFailureIssue", () => {
     expect(title).toBe("Couldn't open the pull request to bump Bun from 1.4.5 to 1.4.6");
   });
 
-  test("names the branch and the failure in the issue's body", () => {
+  test("describes the failure on its branch in the issue's body", () => {
     const { body } = pinBumpFailureIssue(change, new Error("gh pr create failed: HTTP 403"));
 
     expect(body).toBe(
