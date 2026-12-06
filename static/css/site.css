@@ -140,8 +140,23 @@ img {
 
 .site-sign-in {
   display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
   margin-right: 32px;
   color: rgb(180 139 0);
+}
+
+.site-sign-in .site-sign-in-icon,
+.site-menu .site-menu-open {
+  width: 28px;
+  height: 28px;
+}
+
+.site-menu {
+  width: 40px;
+  height: 40px;
 }
 
 .site-menu summary {
@@ -159,16 +174,28 @@ img {
   display: none;
 }
 
+.site-menu[open] summary {
+  position: fixed;
+  top: 80px;
+  left: min(320px, calc(100% - 64px));
+  z-index: 3;
+  color: rgb(125 111 90);
+}
+
+.site-menu[open] .site-menu-open,
+.site-menu:not([open]) .site-menu-close {
+  display: none;
+}
+
 .site-menu nav {
-  position: absolute;
-  top: 100%;
-  right: 0;
-  z-index: 1;
-  width: 352px;
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 2;
+  width: 400px;
   max-width: 100%;
-  padding: 12px 0;
-  background: white;
-  box-shadow: 0 4px 12px rgb(0 0 0 / 15%);
+  padding: 70px 0;
+  overflow-y: auto;
+  background: rgb(246 246 246);
 }
 
 .site-menu ul {
@@ -179,7 +206,7 @@ img {
 
 .site-menu a {
   display: block;
-  padding: 12px 24px 12px 48px;
+  padding: 12px 88px 12px 72px;
   font-size: 14px;
   line-height: 20px;
   letter-spacing: 1px;
