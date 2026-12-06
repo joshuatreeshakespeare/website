@@ -1,4 +1,6 @@
+import { readFileSync } from "node:fs";
 import { pagePathsIn } from "../harness/built-folder.ts";
+import { isSearchable } from "../harness/searchable-setting.ts";
 
 export type TestSite = { name: string; port: number; configFiles: string[]; contentFolder: string };
 
@@ -43,4 +45,8 @@ export function builtFolder(site: TestSite): string {
 
 export function builtPagePaths(site: TestSite): string[] {
   return pagePathsIn(builtFolder(site));
+}
+
+export function isSearchableSite(site: TestSite): boolean {
+  return isSearchable(site.configFiles.map((configFile) => readFileSync(configFile, "utf8")));
 }
