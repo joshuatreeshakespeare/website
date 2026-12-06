@@ -38,14 +38,16 @@ bun install      # also points git at the hooks in hooks/
 bun run setup    # installs the Hugo pinned in .hugo-version into .tools/
 bun run build    # builds the site into public/, failing on any Hugo warning
 bun run hugo server
-bun test
-bun run test:site
+bun run check:fast
+bun run check
 bun run report:visual-changes
 ```
 
-The pre-commit hook in `hooks/` runs the fast checks: the Bun version check, `install:missing-hugo` (which installs the pinned Hugo when it's missing), `format:check`, `lint`, `lint:css`, `typecheck`, `bun test` and `check:front-matter`. Each is a script in `package.json` you can run on its own, and the `checks` workflow runs the same ones. On a Content change, where every changed path is under `content/`, `checks` skips them and only checks the front matter, builds the site and checks its links, accepting only addresses under `/m/` (the member sign-in and account links, which the 404 page answers, as on the Old site) as links to no page; `bun run classify:change` shows which kind your branch is against `origin/main`.
+`bun run hugo` and `bun run build` install the pinned Hugo first when it's missing.
 
-`bun run test:site` tests what a visitor or a crawler sees. Playwright starts a server for each test site in `site-tests/sites.ts`: it builds `site-tests/fixture`, a small content folder of its own, with the repo's Hugo and the site's settings, then serves the result with Bun under `/website/`, answering a missing address with the site's `404.html` as GitHub Pages does. The tests in `site-tests/` run at desktop and mobile widths in Chromium; run `bunx playwright install chromium` once to get it. They aren't in the pre-commit hook, which never downloads a browser; `checks` runs them on Developer changes.
+`bun run check:fast` runs the fast checks, which the pre-commit hook in `hooks/` runs too: the Bun version check, `install:missing-hugo`, `format:check`, `lint`, `lint:css`, `typecheck`, `bun test` and `check:front-matter`. `bun run check` runs every check a Developer change gets in `checks`: the fast checks, then the build, the link check and the site tests. Run it to check a branch or a pull request locally. Each is a script in `package.json` you can run on its own, and the `checks` workflow runs the same ones. On a Content change, where every changed path is under `content/`, `checks` skips them and only checks the front matter, builds the site and checks its links, accepting only addresses under `/m/` (the member sign-in and account links, which the 404 page answers, as on the Old site) as links to no page; `bun run classify:change` shows which kind your branch is against `origin/main`.
+
+`bun run test:site` tests what a visitor or a crawler sees. Playwright starts a server for each test site in `site-tests/sites.ts`: it builds `site-tests/fixture`, a small content folder of its own, with the repo's Hugo and the site's settings, then serves the result with Bun under `/website/`, answering a missing address with the site's `404.html` as GitHub Pages does. The tests in `site-tests/` run at desktop and mobile widths in Chromium; `bun run check` installs it, or run `bunx playwright install chromium` once. On Linux, also run `bunx playwright install-deps chromium` once for the system libraries it needs. They aren't in the pre-commit hook, which never downloads a browser; `checks` runs them on Developer changes.
 
 The theme is plain HTML templates in `layouts/` and one stylesheet, `static/css/site.css`, checked by Stylelint. Its small first-party script, `assets/js/site.ts`, is TypeScript that Hugo bundles into each page; every page still works without it. Its fonts are self-hosted in `static/fonts/`, each folder holding a font's files and its SIL Open Font License; the site tests check that every font loads, that the menu lists every page with a menu entry, and that Facebook links come from the settings.
 
@@ -61,7 +63,7 @@ The repo installs its own Hugo and never uses one found on your machine ([ADR 00
 
 ### Keeping the pins current
 
-Every Action in the workflows is pinned by full commit SHA. Dependabot checks the Bun packages and the Actions weekly, grouping minor and patch updates into one pull request and opening a separate one for each major update; nothing merges automatically.
+Every Action in the workflows is pinned by full commit SHA. Dependabot checks the Bun packages and the Actions weekly, grouping minor and patch updates into one pull request and opening a separate one for each major update; nothing merges automatically. TypeScript and typescript-eslint get a minor-and-patch pull request of their own, because typescript-eslint caps the TypeScript it supports.
 
 The weekly `bump-pins` workflow compares `.hugo-version` and `.bun-version` with the latest Hugo and Bun releases. For each one that's behind, it pushes a `bump-<tool>-<version>` branch with the new version (and, for Hugo, the hashes from the release's checksums file), opens a pull request and starts `checks` on it, because a workflow's own token can't trigger CI. A bump with an open pull request is left alone; one whose branch was pushed without a pull request gets its pull request on the next run. If it can't open the pull request, it opens an issue. `bun run bump:pins --dry-run` shows what it would change without touching git or GitHub.
 

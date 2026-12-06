@@ -1,11 +1,4 @@
 #!/bin/sh
 set -e
 
-bun run check:bun
-bun run install:missing-hugo
-bun run format:check
-bun run lint
-bun run lint:css
-bun run typecheck
-bun test
-bun run check:front-matter
+bun run check:fast
