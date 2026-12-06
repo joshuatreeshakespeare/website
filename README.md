@@ -22,6 +22,8 @@ bun test
 
 The pre-commit hook in `hooks/` runs the fast checks: the Bun and Hugo version checks (installing the pinned Hugo when it's missing), `format:check`, `lint`, `lint:css`, `typecheck`, `bun test` and `check:front-matter`. Each is a script in `package.json` you can run on its own, and the `checks` workflow runs the same ones. On a Content change, where every changed path is under `content/`, `checks` skips them and only checks the front matter, builds the site and checks its links; `bun run classify:change` shows which kind your branch is against `origin/main`.
 
+Outside links aren't part of `checks`, so a site that goes down never blocks a change. The weekly `check-outside-links` workflow builds the site and asks each outside link with HEAD, falling back to GET, pausing between requests to the same host. When any are broken it opens a "Broken outside links" issue naming each one and its pages, or comments on that issue while it's still open. `bun run check:outside-links --dry-run` checks a local build's outside links without touching GitHub.
+
 The repo installs its own Hugo and never uses one found on your machine ([ADR 0001](docs/adr/0001-repo-installs-its-own-hugo.md)). `.hugo-version` holds the version on its first line, followed by lines copied from that release's `checksums.txt` for each platform's release file. To upgrade, change all of them together.
 
 ### Keeping the pins current
