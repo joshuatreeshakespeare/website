@@ -20,7 +20,7 @@ A run fills Docker's disk quickly: the runner image alone is several GB, and eac
 - **After every run**, passed or failed, it leaves nothing behind, then exits with act's own exit code. Ctrl-C stops act and still cleans up.
   - On a Mac it deletes the Colima VM with its data disk (`colima delete --force --data`), act's Action cache (`~/.cache/act`) and Colima's image cache (`~/Library/Caches/colima`). The VM's disk never gives space back to macOS, so deleting it is the only way to free it. Start Colima again before the next run.
   - On Linux it removes the containers and volumes act created (their names start with `act-`; the tool cache is `act-toolcache`), the runner image `.actrc` pins, and `~/.cache/act`. Docker Engine keeps running.
-- **`bun run act:clean`** does the same cleanup without a run, for when a run didn't finish, such as when its terminal was closed.
+- **`bun run act:clean`** does the same cleanup without a run, for when a run didn't finish, such as when its terminal was closed. On Linux, where it needs Docker, it first checks that Docker answers and says what to install when it doesn't, as `bun run act` does.
 
 ## What you install
 

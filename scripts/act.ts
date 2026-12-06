@@ -3,14 +3,13 @@ import { homedir } from "node:os";
 import { dockerMissingMessage } from "../harness/docker-missing.ts";
 import { dockerDataFolder, freeSpaceRefusal } from "../harness/free-space.ts";
 import { act } from "../harness/act-release.ts";
-import { removeEverythingActLeft } from "../harness/act-docker.ts";
+import { dockerAnswers, removeEverythingActLeft } from "../harness/act-docker.ts";
 import { currentPlatform } from "../harness/platform.ts";
 import { pinnedBinary, pinnedVersionFile } from "../harness/pinned-binary.ts";
 
 const bytesNeeded = 15_000_000_000;
 
-const docker = await Bun.$`docker info`.quiet().nothrow();
-if (docker.exitCode !== 0) {
+if (!(await dockerAnswers())) {
   console.error(dockerMissingMessage(currentPlatform().os));
   process.exit(1);
 }

@@ -2,6 +2,10 @@ import { rm } from "node:fs/promises";
 import { actCleanup, namesActGave, pinnedRunnerImages } from "./act-leftovers.ts";
 import type { OperatingSystem } from "./platform.ts";
 
+export async function dockerAnswers(): Promise<boolean> {
+  return (await Bun.$`docker info`.quiet().nothrow()).exitCode === 0;
+}
+
 export async function removeEverythingActLeft(os: OperatingSystem, homeFolder: string): Promise<void> {
   const cleanup = actCleanup(os, homeFolder);
   if (cleanup.deleteColimaVm) {
