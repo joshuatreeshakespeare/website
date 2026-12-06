@@ -20,7 +20,7 @@ A Bar that may only rise writes `- Ratchet: <the level it has reached>` in place
 - Measure: violations axe finds on each page of the real built site and the fixture site, at desktop and mobile widths
 - Threshold: 0
 - Checks: `site-tests/accessibility.spec.ts`
-- Runs: Developer change only
+- Runs: Every change
 
 ## Valid HTML
 
@@ -29,7 +29,7 @@ A Bar that may only rise writes `- Ratchet: <the level it has reached>` in place
 - Measure: messages from html-validate's recommended rules on each page of the real built site and the fixture site
 - Threshold: 0
 - Checks: `site-tests/valid-html.spec.ts`
-- Runs: Developer change only
+- Runs: Every change
 
 ## Privacy
 
@@ -38,7 +38,7 @@ A Bar that may only rise writes `- Ratchet: <the level it has reached>` in place
 - Measure: requests each page of the real built site and the fixture site makes to another domain
 - Threshold: 0
 - Checks: `site-tests/other-domains.spec.ts`
-- Runs: Developer change only
+- Runs: Every change
 
 ## Vendors
 
@@ -56,7 +56,7 @@ A Bar that may only rise writes `- Ratchet: <the level it has reached>` in place
 - Measure: pages of the real built site and the fixture site without `noindex`, and a `robots.txt` that doesn't disallow every crawler, while `searchable` is `false`
 - Threshold: 0
 - Checks: `site-tests/search-engines.spec.ts`
-- Runs: Developer change only
+- Runs: Every change
 
 ## Links
 
