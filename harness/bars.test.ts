@@ -46,6 +46,12 @@ describe("parseBars", () => {
     expect(parseBars(register).map((bar) => bar.area)).toEqual(["Accessibility", "Code"]);
   });
 
+  test("ignores a field under a new area before its first Bar", () => {
+    const register = `${accessibilityBar}\n## Code\n\n- Measure: not a Bar's\n`;
+
+    expect(parseBars(register)[0]?.measure).toBe("axe violations on every built page");
+  });
+
   test("ignores the words above the first area", () => {
     const register = `# Bars\n\nWhat a change must meet.\n\n${accessibilityBar}`;
 
