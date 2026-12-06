@@ -50,7 +50,7 @@ Liz has lived in Chicago, New York City and Los Angeles, but she loves being a s
 
 {{< /columns >}}
 
-{{< columns look="board" >}}
+{{< columns look="board square-photo" >}}
 
 ![Ani Crochet, a smiling woman in a red jacket, beside a laughing young boy](ani-crochet.jpg)
 

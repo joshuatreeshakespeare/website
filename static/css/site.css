@@ -383,6 +383,10 @@ img {
   border-radius: 50%;
 }
 
+.band-square-photo img {
+  border-radius: 0;
+}
+
 .band-board h2 {
   margin: 0 0 31px;
   font-size: 22px;

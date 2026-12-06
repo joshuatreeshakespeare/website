@@ -1,4 +1,4 @@
-<section class="band{{ with .look }} band-{{ . }}{{ end }}">
+<section class="band{{ range split (.look | default "") " " }} band-{{ . }}{{ end }}">
   {{- with .title }}
   <h2 class="band-title">{{ . }}</h2>
   {{- end }}
