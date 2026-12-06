@@ -8,11 +8,12 @@ const change = {
   files: { ".bun-version": "1.4.6\n" },
 };
 
-function standInRepository({ remoteBranches = "", failing = "" } = {}) {
+function standInRepository({ remoteBranches = "", openPullRequests = "[]\n", failing = "" } = {}) {
   const commands: string[] = [];
   const written: Record<string, string> = {};
   const outputs: Record<string, string> = {
     "git ls-remote --heads": remoteBranches,
+    "gh pr list": openPullRequests,
     "gh pr create": "https://github.com/joshuatreeshakespeare/website/pull/30\n",
     "gh issue create": "https://github.com/joshuatreeshakespeare/website/issues/31\n",
   };
@@ -27,6 +28,8 @@ function standInRepository({ remoteBranches = "", failing = "" } = {}) {
   };
   return { repository: { git: run("git"), gh: run("gh"), writeFile }, commands, written };
 }
+
+const branchOnOrigin = "4f2c1a9e8b7d6c5f4e3d2c1b0a9f8e7d6c5b4a39\trefs/heads/bump-bun-1.4.6\n";
 
 describe("openPinBump", () => {
   test("pushes a commit of the pinned files on the bump's branch", async () => {
@@ -70,14 +73,33 @@ describe("openPinBump", () => {
     expect(commands.slice(-1)).toEqual(["gh workflow run checks.yml --ref bump-bun-1.4.6"]);
   });
 
-  test("leaves a bump alone when its branch is already on origin", async () => {
-    const { repository, commands } = standInRepository({
-      remoteBranches: "4f2c1a9e8b7d6c5f4e3d2c1b0a9f8e7d6c5b4a39\trefs/heads/bump-bun-1.4.6\n",
-    });
+  test("leaves a bump alone when a pull request from its branch is open", async () => {
+    const { repository, commands } = standInRepository({ openPullRequests: '[{"number":30}]\n' });
 
     await openPinBump(change, repository);
 
-    expect(commands).toEqual(["git ls-remote --heads origin bump-bun-1.4.6"]);
+    expect(commands).toEqual(["gh pr list --head bump-bun-1.4.6 --state open --json number"]);
+  });
+
+  test("doesn't push again a bump whose branch is already on origin", async () => {
+    const { repository, commands } = standInRepository({ remoteBranches: branchOnOrigin });
+
+    await openPinBump(change, repository);
+
+    expect(commands.filter((command) => command.startsWith("git"))).toEqual([
+      "git ls-remote --heads origin bump-bun-1.4.6",
+    ]);
+  });
+
+  test("opens the pull request for a bump whose branch is already on origin", async () => {
+    const { repository, commands } = standInRepository({ remoteBranches: branchOnOrigin });
+
+    await openPinBump(change, repository);
+
+    expect(commands.slice(-2)).toEqual([
+      "gh pr create --base main --head bump-bun-1.4.6 --title Bump Bun from 1.4.5 to 1.4.6 --body Bumps the pinned Bun from 1.4.5 to 1.4.6.",
+      "gh workflow run checks.yml --ref bump-bun-1.4.6",
+    ]);
   });
 
   test("opens an issue naming the failure when it can't open the pull request", async () => {

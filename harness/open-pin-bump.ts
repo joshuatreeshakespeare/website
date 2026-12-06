@@ -7,9 +7,9 @@ export type WriteFile = (path: string, contents: string) => Promise<void>;
 export type RepositoryAccess = { git: Git; gh: Gh; writeFile: WriteFile };
 
 export async function openPinBump(change: PinBumpChange, repository: RepositoryAccess): Promise<void> {
-  if ((await repository.git(["ls-remote", "--heads", "origin", change.branch])).trim() !== "") return;
+  if (await hasOpenPullRequest(change.branch, repository.gh)) return;
   try {
-    await pushPinBumpBranch(change, repository);
+    if (!(await isOnOrigin(change.branch, repository.git))) await pushPinBumpBranch(change, repository);
     await repository.gh([
       "pr",
       "create",
@@ -27,6 +27,15 @@ export async function openPinBump(change: PinBumpChange, repository: RepositoryA
     throw error;
   }
   await repository.gh(["workflow", "run", "checks.yml", "--ref", change.branch]);
+}
+
+async function hasOpenPullRequest(branch: string, gh: Gh): Promise<boolean> {
+  const openPullRequests = await gh(["pr", "list", "--head", branch, "--state", "open", "--json", "number"]);
+  return (JSON.parse(openPullRequests) as unknown[]).length > 0;
+}
+
+async function isOnOrigin(branch: string, git: Git): Promise<boolean> {
+  return (await git(["ls-remote", "--heads", "origin", branch])).trim() !== "";
 }
 
 async function pushPinBumpBranch(change: PinBumpChange, { git, writeFile }: RepositoryAccess) {
