@@ -1,20 +1,15 @@
-import { pinnedHugoVersion } from "./hugo-release.ts";
+import { pinnedToolNames, pinnedTools, type PinnedToolName } from "./pinned-tools.ts";
 
-export type Pins = { hugoVersionFile: string; bunVersionFile: string };
-export type LatestReleaseTags = { hugoTag: string; bunTag: string };
-export type PinBump = { tool: "Hugo" | "Bun"; from: string; to: string };
-
-export const releaseTagPrefixes = { Hugo: "v", Bun: "bun-v" };
+export type Pins = Record<PinnedToolName, string>;
+export type LatestReleaseTags = Record<PinnedToolName, string>;
+export type PinBump = { tool: PinnedToolName; from: string; to: string };
 
 export function decidePinBumps(pins: Pins, latest: LatestReleaseTags): PinBump[] {
-  const candidates: PinBump[] = [
-    {
-      tool: "Hugo",
-      from: pinnedHugoVersion(pins.hugoVersionFile),
-      to: latest.hugoTag.replace(releaseTagPrefixes.Hugo, ""),
-    },
-    { tool: "Bun", from: pins.bunVersionFile.trim(), to: latest.bunTag.replace(releaseTagPrefixes.Bun, "") },
-  ];
+  const candidates = pinnedToolNames.map((tool) => ({
+    tool,
+    from: pinnedTools[tool].pinnedVersion(pins[tool]),
+    to: latest[tool].replace(pinnedTools[tool].releaseTagPrefix, ""),
+  }));
   return candidates.filter((bump) => isNewer(bump.to, bump.from));
 }
 
