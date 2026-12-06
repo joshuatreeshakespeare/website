@@ -1,3 +1,5 @@
+import { isVisualChange, type PageComparison } from "./visual-change-report.ts";
+
 const heading = "## Intended changes";
 const listedPage = /^- `(\/[^`]*)`/;
 
@@ -15,4 +17,20 @@ export function parseIntendedChanges(description: string): string[] {
   return sectionLines(description)
     .map((line) => listedPage.exec(line)?.[1])
     .filter((page) => page !== undefined);
+}
+
+export type MarkedVisualChange = PageComparison & { intended: boolean };
+
+export type IntendedChangesMatch = { visualChanges: MarkedVisualChange[]; unchangedIntendedPages: string[] };
+
+export function matchIntendedChanges(pages: PageComparison[], intendedPages: string[]): IntendedChangesMatch {
+  const visualChanges = pages
+    .filter(isVisualChange)
+    .map((page) => ({ ...page, intended: intendedPages.includes(page.page) }));
+  const changedPages = new Set(visualChanges.map((change) => change.page));
+  return { visualChanges, unchangedIntendedPages: intendedPages.filter((page) => !changedPages.has(page)) };
+}
+
+export function hasUnintendedVisualChange({ visualChanges }: IntendedChangesMatch): boolean {
+  return visualChanges.some((change) => !change.intended);
 }

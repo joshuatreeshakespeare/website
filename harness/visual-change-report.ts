@@ -15,7 +15,7 @@ export type PageComparison = PageOnBothSites | PageOnOneSite;
 
 export type VisualComparison = { mainSite: "built" | "nothing to build"; pages: PageComparison[] };
 
-function isVisualChange(page: PageComparison): boolean {
+export function isVisualChange(page: PageComparison): boolean {
   return page.kind !== "on both sites" || page.changedPixels > 0;
 }
 
