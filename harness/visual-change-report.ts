@@ -1,3 +1,4 @@
+import type { IntendedChangesMatch, MarkedVisualChange } from "./intended-changes.ts";
 import type { PageKind } from "./page-pairs.ts";
 import type { ScreenWidth } from "./screens.ts";
 
@@ -13,11 +14,12 @@ type PageOnOneSite = { page: string; width: ScreenWidth; kind: Exclude<PageKind,
 
 export type PageComparison = PageOnBothSites | PageOnOneSite;
 
-export type VisualComparison = { mainSite: "built" | "nothing to build"; pages: PageComparison[] };
+export type MainSite = "built" | "nothing to build";
 
-function isVisualChange(page: PageComparison): boolean {
-  return page.kind !== "on both sites" || page.changedPixels > 0;
-}
+export type VisualComparison = IntendedChangesMatch & { mainSite: MainSite };
+
+const howToFix =
+  "A Visual change on a page the pull request doesn't list under Intended changes fails the checks. If it's meant, add the page there; if not, fix the change.";
 
 function sizeOfChange(page: PageComparison): string {
   if (page.kind !== "on both sites") {
@@ -28,17 +30,43 @@ function sizeOfChange(page: PageComparison): string {
   return `${share} of the page (${page.changedPixels} pixels)`;
 }
 
-function listOfChanges(pages: PageComparison[]): string[] {
-  const changed = pages.filter(isVisualChange);
-  if (changed.length === 0) {
-    return ["No Visual changes."];
-  }
-  const rows = changed.map((page) => `| \`${page.page}\` | ${page.width} | ${sizeOfChange(page)} |`);
-  return ["| Page | Width | Change |", "| --- | --- | --- |", ...rows];
+function rowOf(change: MarkedVisualChange): string {
+  const intended = change.intended ? "yes" : "**no**";
+  return `| \`${change.page}\` | ${change.width} | ${sizeOfChange(change)} | ${intended} |`;
 }
 
-export function formatVisualChangeReport({ mainSite, pages }: VisualComparison): string {
+function listOfChanges(visualChanges: MarkedVisualChange[]): string[] {
+  if (visualChanges.length === 0) {
+    return ["No Visual changes."];
+  }
+  const fix = visualChanges.every((change) => change.intended) ? [] : ["", howToFix];
+  return ["| Page | Width | Change | Intended |", "| --- | --- | --- | --- |", ...visualChanges.map(rowOf), ...fix];
+}
+
+function listOfUnchangedIntendedPages(pages: string[]): string[] {
+  if (pages.length === 0) {
+    return [];
+  }
+  return [
+    "",
+    "Declared in Intended changes but not changed, which doesn't fail the checks:",
+    "",
+    ...pages.map((page) => `- \`${page}\``),
+  ];
+}
+
+export function formatVisualChangeReport({
+  mainSite,
+  visualChanges,
+  unchangedIntendedPages,
+}: VisualComparison): string {
   const mainNote =
     mainSite === "nothing to build" ? ["`main` has no site to build, so every page is a new page.", ""] : [];
-  return ["## Visual-change report", "", ...mainNote, ...listOfChanges(pages)].join("\n");
+  return [
+    "## Visual-change report",
+    "",
+    ...mainNote,
+    ...listOfChanges(visualChanges),
+    ...listOfUnchangedIntendedPages(unchangedIntendedPages),
+  ].join("\n");
 }

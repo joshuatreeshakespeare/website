@@ -1,56 +1,89 @@
 import { describe, expect, test } from "bun:test";
-import { formatVisualChangeReport, type PageComparison } from "./visual-change-report.ts";
+import type { MarkedVisualChange } from "./intended-changes.ts";
+import { formatVisualChangeReport } from "./visual-change-report.ts";
+
+function report(visualChanges: MarkedVisualChange[], unchangedIntendedPages: string[] = []): string {
+  return formatVisualChangeReport({ mainSite: "built", visualChanges, unchangedIntendedPages });
+}
 
 describe("formatVisualChangeReport", () => {
   test("says there are no Visual changes when every page matches", () => {
-    const pages: PageComparison[] = [
-      { page: "/", width: "desktop", kind: "on both sites", changedPixels: 0, totalPixels: 1000 },
-    ];
-
-    expect(formatVisualChangeReport({ mainSite: "built", pages })).toContain("No Visual changes.");
+    expect(report([])).toContain("No Visual changes.");
   });
 
   test("lists a changed page with its size of change", () => {
-    const pages: PageComparison[] = [
-      { page: "/about/", width: "desktop", kind: "on both sites", changedPixels: 25, totalPixels: 1000 },
-    ];
+    const about: MarkedVisualChange = {
+      page: "/about/",
+      width: "desktop",
+      kind: "on both sites",
+      changedPixels: 25,
+      totalPixels: 1000,
+      intended: true,
+    };
 
-    expect(formatVisualChangeReport({ mainSite: "built", pages })).toContain(
-      "| `/about/` | desktop | 2.5% of the page (25 pixels) |",
-    );
+    expect(report([about])).toContain("| `/about/` | desktop | 2.5% of the page (25 pixels) |");
   });
 
   test("lists a page only the change has as a new page", () => {
-    const pages: PageComparison[] = [{ page: "/workshop/", width: "mobile", kind: "new page" }];
+    const workshop: MarkedVisualChange = { page: "/workshop/", width: "mobile", kind: "new page", intended: true };
 
-    expect(formatVisualChangeReport({ mainSite: "built", pages })).toContain("| `/workshop/` | mobile | new page |");
+    expect(report([workshop])).toContain("| `/workshop/` | mobile | new page |");
   });
 
   test("lists a page only main has as a removed page", () => {
-    const pages: PageComparison[] = [{ page: "/workshop/", width: "mobile", kind: "removed page" }];
+    const workshop: MarkedVisualChange = { page: "/workshop/", width: "mobile", kind: "removed page", intended: true };
 
-    expect(formatVisualChangeReport({ mainSite: "built", pages })).toContain(
-      "| `/workshop/` | mobile | removed page |",
-    );
+    expect(report([workshop])).toContain("| `/workshop/` | mobile | removed page |");
   });
 
   test("says so when main has no site to build", () => {
-    const pages: PageComparison[] = [{ page: "/", width: "desktop", kind: "new page" }];
+    const home: MarkedVisualChange = { page: "/", width: "desktop", kind: "new page", intended: true };
 
-    expect(formatVisualChangeReport({ mainSite: "nothing to build", pages })).toContain(
-      "`main` has no site to build, so every page is a new page.",
-    );
+    expect(
+      formatVisualChangeReport({ mainSite: "nothing to build", visualChanges: [home], unchangedIntendedPages: [] }),
+    ).toContain("`main` has no site to build, so every page is a new page.");
   });
 
   test("opens with the report's heading", () => {
-    expect(formatVisualChangeReport({ mainSite: "built", pages: [] })).toStartWith("## Visual-change report\n");
+    expect(report([])).toStartWith("## Visual-change report\n");
   });
 
   test("shows a change under a tenth of a percent as under 0.1%", () => {
-    const pages: PageComparison[] = [
-      { page: "/", width: "desktop", kind: "on both sites", changedPixels: 3, totalPixels: 1_000_000 },
-    ];
+    const home: MarkedVisualChange = {
+      page: "/",
+      width: "desktop",
+      kind: "on both sites",
+      changedPixels: 3,
+      totalPixels: 1_000_000,
+      intended: true,
+    };
 
-    expect(formatVisualChangeReport({ mainSite: "built", pages })).toContain("| under 0.1% of the page (3 pixels) |");
+    expect(report([home])).toContain("| under 0.1% of the page (3 pixels) |");
+  });
+
+  test("marks a declared Visual change as intended", () => {
+    const workshop: MarkedVisualChange = { page: "/workshop/", width: "mobile", kind: "new page", intended: true };
+
+    expect(report([workshop])).toContain("| `/workshop/` | mobile | new page | yes |");
+  });
+
+  test("marks an undeclared Visual change as not intended", () => {
+    const workshop: MarkedVisualChange = { page: "/workshop/", width: "mobile", kind: "new page", intended: false };
+
+    expect(report([workshop])).toContain("| `/workshop/` | mobile | new page | **no** |");
+  });
+
+  test("lists a declared page with no Visual change", () => {
+    expect(report([], ["/about/"])).toContain(
+      "Declared in Intended changes but not changed, which doesn't fail the checks:\n\n- `/about/`",
+    );
+  });
+
+  test("says how to fix a Visual change that wasn't intended", () => {
+    const workshop: MarkedVisualChange = { page: "/workshop/", width: "mobile", kind: "new page", intended: false };
+
+    expect(report([workshop])).toContain(
+      "A Visual change on a page the pull request doesn't list under Intended changes fails the checks. If it's meant, add the page there; if not, fix the change.",
+    );
   });
 });

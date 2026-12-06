@@ -2,7 +2,7 @@ import { buildSite } from "../harness/build-site.ts";
 import { serveFolder } from "../harness/built-folder.ts";
 import { hugo as hugoRelease } from "../harness/hugo-release.ts";
 import { pinnedBinary, pinnedVersionFile } from "../harness/pinned-binary.ts";
-import { builtFolder, siteUrl, testSites } from "../site-tests/sites.ts";
+import { builtFolder, testSites } from "../site-tests/sites.ts";
 
 const site = testSites.find(({ name }) => name === process.argv[2]);
 if (site === undefined) {
@@ -18,6 +18,7 @@ await buildSite(hugo, [
   "--destination",
   builtFolder(site),
   "--baseURL",
-  siteUrl(site),
+  site.url,
 ]);
-serveFolder(builtFolder(site), site.port, new URL(siteUrl(site)).pathname);
+const { port, pathname } = new URL(site.url);
+serveFolder(builtFolder(site), Number(port), pathname);

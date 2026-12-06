@@ -1,0 +1,32 @@
+name: Build a Change preview
+description: Builds a PR's Change preview from the checked-out commit, checks its links and uploads it as the change-preview artifact. Runs the PR's code, so it's never given a secret. Needs Bun.
+
+inputs:
+  pull-request-number:
+    description: The PR whose Change preview this is.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - run: bun install --frozen-lockfile
+      shell: bash
+    - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: .tools
+        key: hugo-${{ runner.os }}-${{ hashFiles('.hugo-version') }}
+    - run: bun run setup
+      shell: bash
+    - run: bun run build:change-preview "$PULL_REQUEST_NUMBER"
+      shell: bash
+      env:
+        PULL_REQUEST_NUMBER: ${{ inputs.pull-request-number }}
+    - run: bun run check:links "$PULL_REQUEST_NUMBER"
+      shell: bash
+      env:
+        PULL_REQUEST_NUMBER: ${{ inputs.pull-request-number }}
+    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: change-preview
+        path: public/
+        if-no-files-found: error

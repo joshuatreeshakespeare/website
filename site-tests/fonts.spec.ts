@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
-import { siteUrl, unsearchableSite } from "./sites.ts";
+import { unsearchableSite } from "./sites.ts";
 
 test("every font the site declares loads", async ({ page }) => {
-  await page.goto(siteUrl(unsearchableSite));
+  await page.goto(unsearchableSite.url);
 
   const loadedFonts = await page.evaluate(async () => {
     const fonts = [...document.fonts];

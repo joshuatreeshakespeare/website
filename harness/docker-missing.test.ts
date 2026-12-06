@@ -6,7 +6,7 @@ describe("dockerMissingMessage", () => {
     const message = dockerMissingMessage("darwin");
 
     expect(message).toBe(
-      "act runs the workflow in Docker, and Docker doesn't answer. Run `brew bundle` to install Colima and Docker, then `colima start`. See docs/agents/running-workflows-locally.md.",
+      "act runs the workflow in Docker, and Docker doesn't answer. Run `brew bundle` to install Colima and Docker, then `colima start --disk 20`. See docs/agents/running-workflows-locally.md.",
     );
   });
 

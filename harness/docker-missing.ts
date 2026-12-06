@@ -1,7 +1,7 @@
 import type { OperatingSystem } from "./platform.ts";
 
 const installDocker: Partial<Record<OperatingSystem, string>> = {
-  darwin: "Run `brew bundle` to install Colima and Docker, then `colima start`.",
+  darwin: "Run `brew bundle` to install Colima and Docker, then `colima start --disk 20`.",
   linux: "Install Docker Engine and start it.",
 };
 

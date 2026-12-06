@@ -37,6 +37,14 @@ _Avoid_: Harness, standard, gate, guardrail
 **Bars register**:
 BARS.md, the list of every Bar that the checks read.
 
+**Fast tier**:
+The checks that run on every push to a pull request, draft or not: quick, with no browser.
+_Avoid_: Quick checks, PR checks
+
+**Slow tier**:
+The checks that run once a pull request is ready for review, and again on each push while it isn't a draft: the site tests and the Visual change report, in parallel.
+_Avoid_: Merge checks, full checks, nightly
+
 ## Sites
 
 **Old site**:
@@ -52,7 +60,7 @@ A copy of the New site as it stands in main, that people can look at before it r
 _Avoid_: Staging, github.io site, test site
 
 **Change preview**:
-A copy of the New site with one proposed change applied, at its own address, removed when the change is merged or closed. Search engines are asked not to list it.
+A copy of the New site with one proposed change applied, at its own address, removed when the change is merged or closed or after 7 days without an update. Rebuild preview brings a removed one back. Search engines are asked not to list it.
 _Avoid_: PR preview, preview link, draft site
 
 **Production site**:

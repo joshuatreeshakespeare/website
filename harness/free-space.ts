@@ -16,7 +16,7 @@ export function freeSpaceRefusal({ bytesFree, bytesNeeded }: FreeSpace): string 
   if (bytesFree >= bytesNeeded) return undefined;
   return [
     `act needs ${gigabytes(bytesNeeded)} free to run a workflow, and Docker's folder has ${gigabytes(bytesFree)} free.`,
-    "`bun run act:clean` removes what act left in Docker; on a Mac, `colima delete --data` frees the whole Colima VM.",
+    "`bun run act:clean` removes anything a run that didn't finish left behind.",
     "See docs/agents/running-workflows-locally.md.",
   ].join(" ");
 }

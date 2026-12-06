@@ -1,0 +1,45 @@
+name: Push a Change preview
+description: Downloads the change-preview artifact a build job uploaded, pushes it to the previews repo and comments its address on the PR. Runs only the checked-out base branch's code, never the PR's, beside the previews App's key. Needs Bun.
+
+inputs:
+  pull-request-number:
+    description: The PR whose Change preview this is.
+    required: true
+  commit:
+    description: The full SHA of the commit the Change preview was built from.
+    required: true
+  verb:
+    description: Build or Rebuild, the first word of the previews repo's commit message.
+    required: true
+  client-id:
+    description: The previews App's Client ID.
+    required: true
+  private-key:
+    description: The previews App's private key.
+    required: true
+  repository:
+    description: The previews repo's address.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      with:
+        name: change-preview
+        path: ${{ runner.temp }}/change-preview
+    - name: Push the Change preview to the previews repo
+      uses: ./.github/actions/update-previews
+      with:
+        client-id: ${{ inputs.client-id }}
+        private-key: ${{ inputs.private-key }}
+        repository: ${{ inputs.repository }}
+        update: publish ${{ inputs.pull-request-number }} ${{ inputs.commit }} ${{ inputs.verb }} ${{ runner.temp }}/change-preview
+    - name: Comment the Change preview's address
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        GH_REPO: ${{ github.repository }}
+        PULL_REQUEST_NUMBER: ${{ inputs.pull-request-number }}
+        COMMIT: ${{ inputs.commit }}
+      run: bun run comment:change-preview "$PULL_REQUEST_NUMBER" "$COMMIT"

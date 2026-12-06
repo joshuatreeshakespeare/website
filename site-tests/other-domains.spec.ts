@@ -1,9 +1,9 @@
 import { expect, test } from "@playwright/test";
 import { pageUrl } from "../harness/page-paths.ts";
-import { builtPagePaths, pageJudgedTestSites, siteTag, siteUrl } from "./sites.ts";
+import { builtPagePaths, pageJudgedTestSites, siteTag } from "./sites.ts";
 
 for (const site of pageJudgedTestSites) {
-  const siteOrigin = new URL(siteUrl(site)).origin;
+  const siteOrigin = new URL(site.url).origin;
 
   for (const path of builtPagePaths(site)) {
     test(
@@ -17,7 +17,7 @@ for (const site of pageJudgedTestSites) {
           }
         });
 
-        await page.goto(pageUrl(path, siteUrl(site)));
+        await page.goto(pageUrl(path, site.url));
 
         expect(requestsToOtherDomains).toEqual([]);
       },
