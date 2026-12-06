@@ -1,11 +1,23 @@
+import { statfs } from "node:fs/promises";
+import { homedir } from "node:os";
 import { dockerMissingMessage } from "../harness/docker-missing.ts";
+import { dockerDataFolder, freeSpaceRefusal } from "../harness/free-space.ts";
 import { act } from "../harness/act-release.ts";
 import { currentPlatform } from "../harness/platform.ts";
 import { pinnedBinary, pinnedVersionFile } from "../harness/pinned-binary.ts";
 
+const bytesNeeded = 15_000_000_000;
+
 const docker = await Bun.$`docker info`.quiet().nothrow();
 if (docker.exitCode !== 0) {
   console.error(dockerMissingMessage(currentPlatform().os));
+  process.exit(1);
+}
+
+const dataFolder = await statfs(dockerDataFolder(currentPlatform().os, homedir()));
+const refusal = freeSpaceRefusal({ bytesFree: dataFolder.bavail * dataFolder.bsize, bytesNeeded });
+if (refusal !== undefined) {
+  console.error(refusal);
   process.exit(1);
 }
 
