@@ -10,3 +10,5 @@ For each Developer change, CI builds both `main` and the proposed change, screen
 
 - No screenshots live in the repo, and changes to the CI runner can't show up as Visual changes, because both sides are captured in the same run.
 - The check can't fail a pull request on its own. Catching an unintended Visual change depends on someone reading the report.
+
+ADR 0003 revises this: the report now fails on a Visual change the pull request doesn't list in its Intended changes.
