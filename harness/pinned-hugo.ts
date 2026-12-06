@@ -2,10 +2,11 @@ import { join } from "node:path";
 import { download } from "./download.ts";
 import { installedHugoPath } from "./hugo-release.ts";
 import { installHugo } from "./install-hugo.ts";
+import { pinnedTools } from "./pinned-tools.ts";
 import { unpackPkg, unpackTarGz } from "./unpack-hugo.ts";
 
 export function hugoVersionFileIn(folder = "."): Bun.BunFile {
-  return Bun.file(join(folder, ".hugo-version"));
+  return Bun.file(join(folder, pinnedTools.Hugo.versionFile));
 }
 
 export function readHugoVersionFile(): Promise<string> {
