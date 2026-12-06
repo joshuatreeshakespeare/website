@@ -512,7 +512,7 @@ img {
 }
 
 .band-subscribe .band-title {
-  margin-bottom: 31px;
+  margin-bottom: 32px;
 }
 
 .band-announcement {
@@ -844,10 +844,15 @@ img {
   display: flex;
   gap: 24px;
   align-items: flex-start;
+  padding: 4px 0;
 }
 
 .mail-form-subscribe .mail-field {
   flex: 1;
+  margin: 0;
+}
+
+.mail-form-subscribe .mail-send {
   margin: 0;
 }
 
@@ -1035,6 +1040,7 @@ img {
   }
 
   .band-board-title h1,
+  .band-subscribe h1,
   .band-workshop h1 {
     font-size: 25px;
   }
@@ -1076,6 +1082,7 @@ img {
   .mail-form-subscribe {
     flex-direction: column;
     align-items: stretch;
+    padding: 0;
   }
 
   .mail-form-subscribe .mail-send button,
