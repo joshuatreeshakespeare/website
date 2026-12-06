@@ -456,8 +456,7 @@ img {
 }
 
 .band-partners p {
-  display: inline-block;
-  margin: 0 24px;
+  margin: 0;
 }
 
 .band-partners {
@@ -504,8 +503,8 @@ img {
 }
 
 .band-announcement {
-  padding-top: 24px;
-  padding-bottom: 24px;
+  padding: 24px 0;
+  background: var(--peach);
 }
 
 .band-announcement h1 {
@@ -606,6 +605,60 @@ img {
 
 .band-privacy p a {
   color: rgb(22 22 22);
+}
+
+.scrolling {
+  overflow: hidden;
+}
+
+.scrolling-track {
+  display: flex;
+  gap: 48px;
+  align-items: center;
+  width: max-content;
+  padding-left: 100%;
+  white-space: nowrap;
+  animation: scroll-across 20s linear infinite;
+}
+
+.scrolling-track > * {
+  flex: none;
+}
+
+.band:has(.scrolling-pause input:checked) .scrolling-track {
+  animation-play-state: paused;
+}
+
+@keyframes scroll-across {
+  to {
+    translate: -100% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scrolling-track {
+    flex-wrap: wrap;
+    justify-content: center;
+    width: auto;
+    padding-left: 0;
+    white-space: normal;
+    animation: none;
+  }
+
+  .scrolling-track > * {
+    flex-shrink: 1;
+  }
+
+  .scrolling-pause {
+    display: none;
+  }
+}
+
+.scrolling-pause {
+  margin: 8px 0 0;
+  padding: 0 var(--gutter);
+  font-size: 12px;
+  text-align: right;
 }
 
 .coming-soon {

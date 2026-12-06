@@ -1,0 +1,4 @@
+{{- $pause := printf "pause-scrolling-%d" .Ordinal }}
+{{- $words := .Inner | .Page.RenderString (dict "display" "block") }}
+{{- $body := printf "<div class=\"scrolling\"><div class=\"scrolling-track\">%s</div></div><p class=\"scrolling-pause\"><input type=\"checkbox\" id=\"%s\"> <label for=\"%s\">Pause scrolling</label></p>" $words $pause $pause | safeHTML }}
+{{- partial "shortcode-band.html" (dict "shortcode" . "body" $body) }}

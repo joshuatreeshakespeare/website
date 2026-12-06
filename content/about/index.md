@@ -68,10 +68,10 @@ Of all the productions and collaborations in her life, however, her greatest rem
 
 {{< /columns >}}
 
-{{< band title="Our Partners" look="partners" >}}
+{{< scrolling title="Our Partners" look="partners" >}}
 
 ![29 Palms Elks Lodge #2134](elks-lodge.jpg)
 
 ![Joshua Tree Retreat Center, Institute of Mental Physics](retreat-center.png)
 
-{{< /band >}}
+{{< /scrolling >}}

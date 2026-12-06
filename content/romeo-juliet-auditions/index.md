@@ -3,11 +3,11 @@ title: Romeo & Juliet Auditions
 description: Join us for auditions for the Taming of the Shrew on March 28 in 29 Palms. Be part of our Shakespeare production in Joshua Tree!
 ---
 
-{{< band look="announcement" >}}
+{{< scrolling look="announcement" >}}
 
 # auditions for romeo and juliet are August 6th at 6pm at Theatre 29. Sign up today!
 
-{{< /band >}}
+{{< /scrolling >}}
 
 {{< band title="answer the call" look="call" >}}
 

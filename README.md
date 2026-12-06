@@ -17,6 +17,7 @@ A page is built from sections, each a full-width band:
 - `{{< columns title="..." >}}` ... `{{< /columns >}}` sets its parts side by side, separated by a line of three dashes (`---`); on a phone they stack.
 - `{{< coming-soon title="..." />}}` says mailing-list sign-up is coming soon, with the Facebook link. Written `{{< coming-soon >}}` ... `{{< /coming-soon >}}`, it shows its words before that message.
 - `{{< facebook title="..." >}}` shows the Facebook icon, linked.
+- `{{< scrolling title="..." >}}` ... `{{< /scrolling >}}` scrolls its words and images across the band in one line, with a Pause scrolling switch. For a visitor who prefers reduced motion it stays still.
 
 Inside a section, `{{< contact >}}` writes the contact address, linked to send it an email (`text="..."` names the link instead, and `subject="..."` fills in the email's subject), `{{< address >}}` writes the street address, and `{{< zeffy >}}` writes the Zeffy link.
 

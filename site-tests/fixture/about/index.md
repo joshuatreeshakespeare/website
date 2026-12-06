@@ -14,3 +14,9 @@ menu:
 A page of the fixture site.
 
 {{< /band >}}
+
+{{< scrolling title="Scrolling words" >}}
+
+Words that scroll across the band.
+
+{{< /scrolling >}}
