@@ -1,6 +1,7 @@
 import { join } from "node:path";
 import { download } from "./download.ts";
 import { installRelease } from "./install-release.ts";
+import { currentPlatform } from "./platform.ts";
 import { installedPath, type ReleasedTool } from "./tool-release.ts";
 
 export function pinnedVersionFile(tool: ReleasedTool, folder = "."): Bun.BunFile {
@@ -8,7 +9,7 @@ export function pinnedVersionFile(tool: ReleasedTool, folder = "."): Bun.BunFile
 }
 
 export async function installPinnedBinary(tool: ReleasedTool, versionFile: string): Promise<void> {
-  await installRelease(tool, versionFile, { os: process.platform, arch: process.arch }, download);
+  await installRelease(tool, versionFile, currentPlatform(), download);
 }
 
 export async function pinnedBinary(tool: ReleasedTool, versionFile: string): Promise<string> {

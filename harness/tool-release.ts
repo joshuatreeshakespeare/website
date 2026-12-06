@@ -1,7 +1,6 @@
 import type { Download } from "./download.ts";
 import { listed } from "./listed.ts";
-
-export type Platform = { os: string; arch: string };
+import { platformName, type Platform, type PlatformName } from "./platform.ts";
 
 export type Unpack = (fileName: string, file: Uint8Array, destination: string) => Promise<void>;
 
@@ -12,7 +11,7 @@ export type ReleasedTool = {
   versionFile: string;
   binary: string;
   checksumsFileName: (version: string) => string;
-  releaseFileNames: (version: string) => Record<string, string>;
+  releaseFileNames: (version: string) => Partial<Record<PlatformName, string>>;
   unpack: Unpack;
 };
 
@@ -27,11 +26,11 @@ export function selectRelease(tool: ReleasedTool, versionFile: string, platform:
   const [, ...checksumLines] = versionFile.trim().split("\n");
   const version = pinnedVersion(versionFile);
   const releaseFileNames = tool.releaseFileNames(version);
-  const fileName = releaseFileNames[`${platform.os} ${platform.arch}`] ?? "";
+  const fileName = releaseFileNames[platformName(platform)] ?? "";
   const checksumLine = checksumLineFor(checksumLines, fileName);
   if (checksumLine === undefined) {
     throw new Error(
-      `No pinned ${tool.name} release file for ${platform.os} ${platform.arch}. ${tool.name} is set up only on ${listed(Object.keys(releaseFileNames))}; on Windows, use WSL.`,
+      `No pinned ${tool.name} release file for ${platformName(platform)}. ${tool.name} is set up only on ${listed(Object.keys(releaseFileNames))}; on Windows, use WSL.`,
     );
   }
   const [expectedHash = ""] = checksumLine.split("  ");

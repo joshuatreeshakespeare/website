@@ -1,12 +1,13 @@
 import { describe, expect, test } from "bun:test";
 import { hugo } from "./hugo-release.ts";
 import { installRelease } from "./install-release.ts";
+import type { Platform } from "./platform.ts";
 import type { Unpack } from "./tool-release.ts";
 
 const versionFile = `0.171.1
 a30d29889401b19712f1994e7083d32588d28a23040b7c9e85025ea820258fd8  hugo_0.171.1_linux-amd64.tar.gz
 `;
-const linux = { os: "linux", arch: "x64" };
+const linux: Platform = { os: "linux", arch: "x64" };
 const releaseUrl = "https://github.com/gohugoio/hugo/releases/download/v0.171.1/hugo_0.171.1_linux-amd64.tar.gz";
 
 function standInRelease(contents: string) {

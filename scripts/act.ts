@@ -1,10 +1,11 @@
 import { dockerMissingMessage } from "../harness/docker-missing.ts";
 import { act } from "../harness/act-release.ts";
+import { currentPlatform } from "../harness/platform.ts";
 import { pinnedBinary, pinnedVersionFile } from "../harness/pinned-binary.ts";
 
 const docker = await Bun.$`docker info`.quiet().nothrow();
 if (docker.exitCode !== 0) {
-  console.error(dockerMissingMessage(process.platform));
+  console.error(dockerMissingMessage(currentPlatform().os));
   process.exit(1);
 }
 

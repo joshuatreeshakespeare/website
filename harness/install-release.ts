@@ -1,6 +1,7 @@
 import type { Download } from "./download.ts";
 import { refuseUnlessHashMatches } from "./release-hash.ts";
-import { installDirectory, selectRelease, type Platform, type ReleasedTool } from "./tool-release.ts";
+import type { Platform } from "./platform.ts";
+import { installDirectory, selectRelease, type ReleasedTool } from "./tool-release.ts";
 
 export async function installRelease(
   tool: ReleasedTool,
