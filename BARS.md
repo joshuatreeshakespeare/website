@@ -74,7 +74,7 @@ A Bar that may only rise writes `- Ratchet: <the level it has reached>` in place
 
 ### No unintended Visual changes
 
-- Measure: Visual changes on pages the proposed change doesn't declare as Intended changes: a Developer change lists them in its description, and a Content change declares the pages whose files it touches
+- Measure: Visual changes on pages the proposed change doesn't declare as Intended changes: a Developer change lists them in its description, and a Content change declares the pages whose files it touches plus any its description lists
 - Threshold: 0
 - Checks: `report:visual-changes`
 - Runs: Every change
