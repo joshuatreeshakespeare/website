@@ -1,5 +1,5 @@
 name: Build a Change preview
-description: Builds a PR's Change preview from the checked-out commit, pushes it to the previews repo and comments its address on the PR. Needs Bun.
+description: Builds a PR's Change preview from the checked-out commit, checks its links, pushes it to the previews repo and comments its address on the PR. Needs Bun.
 
 inputs:
   pull-request-number:
@@ -30,6 +30,10 @@ runs:
     - run: bun run setup
       shell: bash
     - run: bun run build:change-preview "$PULL_REQUEST_NUMBER"
+      shell: bash
+      env:
+        PULL_REQUEST_NUMBER: ${{ inputs.pull-request-number }}
+    - run: bun run check:links "$PULL_REQUEST_NUMBER"
       shell: bash
       env:
         PULL_REQUEST_NUMBER: ${{ inputs.pull-request-number }}
