@@ -1,9 +1,14 @@
+import type { Download } from "./download.ts";
+
 export type Platform = { os: string; arch: string };
 
 export type ReleasedTool = {
   name: string;
   repository: string;
+  releaseTagPrefix: string;
+  versionFile: string;
   binary: string;
+  checksumsFileName: (version: string) => string;
   releaseFileNames: (version: string) => Record<string, string>;
 };
 
@@ -38,7 +43,7 @@ export function checksumLineFor(checksumLines: string[], fileName: string): stri
 }
 
 export function releaseDownloadUrl(tool: ReleasedTool, version: string, fileName: string): string {
-  return `https://github.com/${tool.repository}/releases/download/v${version}/${fileName}`;
+  return `https://github.com/${tool.repository}/releases/download/${tool.releaseTagPrefix}${version}/${fileName}`;
 }
 
 export function installedPath(tool: ReleasedTool, versionFile: string): string {
@@ -62,4 +67,9 @@ export function versionFileFrom(tool: ReleasedTool, version: string, checksumsFi
     return line;
   });
   return [version, ...pinnedLines, ""].join("\n");
+}
+
+export async function versionFileFor(tool: ReleasedTool, version: string, download: Download): Promise<string> {
+  const checksumsFile = await download(releaseDownloadUrl(tool, version, tool.checksumsFileName(version)));
+  return versionFileFrom(tool, version, new TextDecoder().decode(checksumsFile));
 }

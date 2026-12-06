@@ -3,7 +3,10 @@ import type { ReleasedTool } from "./tool-release.ts";
 export const hugo: ReleasedTool = {
   name: "Hugo",
   repository: "gohugoio/hugo",
+  releaseTagPrefix: "v",
+  versionFile: ".hugo-version",
   binary: "hugo",
+  checksumsFileName: (version) => `hugo_${version}_checksums.txt`,
   releaseFileNames: (version) => ({
     "darwin arm64": `hugo_${version}_darwin-universal.pkg`,
     "darwin x64": `hugo_${version}_darwin-universal.pkg`,

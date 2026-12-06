@@ -3,7 +3,7 @@ import { pinnedBinary } from "./pinned-binary.ts";
 import { unpackTarGz } from "./unpack-release.ts";
 
 export function readActVersionFile(): Promise<string> {
-  return Bun.file(".act-version").text();
+  return Bun.file(act.versionFile).text();
 }
 
 export function pinnedAct(versionFile: string): Promise<string> {
