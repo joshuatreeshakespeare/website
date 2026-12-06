@@ -39,6 +39,7 @@ You need [Bun](https://bun.sh) at the version in `.bun-version`, on macOS (Apple
 bun install      # also points git at the hooks in hooks/
 bun run setup    # installs the Hugo pinned in .hugo-version into .tools/
 bun run build    # builds the site into public/, failing on any Hugo warning
+bun run build:change-preview 51   # builds PR 51's Change preview into public/
 bun run hugo server
 bun run check:fast
 bun run check
@@ -46,6 +47,8 @@ bun run report:visual-changes
 ```
 
 `bun run hugo` and `bun run build` install the pinned Hugo first when it's missing.
+
+A Change preview is built for its address on the previews site, `/pr-<number>/` under `https://joshuatreeshakespeare.github.io/website-previews/`, with `change-preview.toml` turning `searchable` off whatever `hugo.toml` says, so every page carries `noindex` and its `robots.txt` disallows every crawler. `bun run check:links <number>` checks a Change preview build's links against that address.
 
 `bun run check:fast` runs the fast checks, which the pre-commit hook in `hooks/` runs too: the Bun version check, `install:missing-hugo`, `format:check`, `lint`, `lint:css`, `typecheck`, `test:unit`, `check:front-matter`, `check:bars` and `check:vendors`. `bun run check` runs every check a Developer change gets in `checks`: the fast checks, then the build, the link check and the site tests. Run it to check a branch or a pull request locally. Each is a script in `package.json` you can run on its own, and the `checks` workflow runs the same ones. On a Content change, where every changed path is under `content/`, `checks` skips them and only checks the front matter, the Bars register and the Vendor register, builds the site and checks its links, accepting only addresses under `/m/` (the member sign-in and account links, which the 404 page answers, as on the Old site) as links to no page, then runs the page-judging site tests on the Content site; `bun run classify:change` shows which kind your branch is against `origin/main`.
 
