@@ -62,7 +62,7 @@ bun run act pull_request -e /tmp/push.json -W .github/workflows/change-preview.y
 
 The push step ends with `HEAD -> main`, and the stand-in's `main` then holds `pr-55/`, a root `robots.txt` and a root `.nojekyll`. To stand in for GitHub Pages, clone the stand-in and serve the clone under `/website-previews/`. The comment step fails, as below.
 
-To run removal on close, give act a `closed` event for the same pull request. Only the `remove-change-preview` job runs; its push ends with `HEAD -> main`, or prints `Everything up-to-date` when the stand-in held no `pr-55/`, and the stand-in's `main` then holds no `pr-55/`.
+To run removal on close, give act a `closed` event for the same pull request. Only the `remove-change-preview` job runs; its push ends with `HEAD -> main`, or prints `Everything up-to-date` when there was nothing to remove, and the stand-in's `main` then holds no `pr-55/`.
 
 ```sh
 echo '{"action":"closed","number":55,"pull_request":{"number":55,"merged":true,"head":{"sha":"'"$(git rev-parse HEAD)"'","repo":{"full_name":"joshuatreeshakespeare/website"}},"base":{"ref":"main"}},"repository":{"full_name":"joshuatreeshakespeare/website"}}' > /tmp/close.json
