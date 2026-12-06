@@ -24,9 +24,18 @@ if (refusal !== undefined) {
 
 const actBinary = await pinnedBinary(act, await pinnedVersionFile(act).text());
 // An empty GITHUB_TOKEN stops act from borrowing the one `gh auth token` would give it, and an unmounted
-// Docker socket keeps the job's container off the host's Docker. A project .actrc can't set either.
+// Docker socket keeps the job's container off the host's Docker. With its cache server off, act can't restore
+// a cache from an earlier run, such as a Bun cache with no `bun` in it. A project .actrc can't set any of these.
 const run = Bun.spawn(
-  [actBinary, "--secret", "GITHUB_TOKEN=", "--container-daemon-socket", "-", ...process.argv.slice(2)],
+  [
+    actBinary,
+    "--secret",
+    "GITHUB_TOKEN=",
+    "--container-daemon-socket",
+    "-",
+    "--no-cache-server",
+    ...process.argv.slice(2),
+  ],
   {
     stdio: ["inherit", "inherit", "inherit"],
   },
