@@ -20,6 +20,10 @@ Single context: one root `GLOSSARY.md` and `docs/adr/`. See `docs/agents/domain.
 
 `bun run act` runs a workflow in Docker with the repo's pinned act, to see which steps a change runs before pushing it. See `docs/agents/running-workflows-locally.md`.
 
+### GitHub settings
+
+The org and repo settings that aren't in files (deploy keys off, the previews App, `Protect main`, merge commits), and watching a workflow run with `bun run watch:run`: `docs/agents/github-settings.md`. Check them before planning work or a walkthrough that depends on them.
+
 ### Coding standards
 
 `CODING_STANDARDS.md`, which `/code-review` reads.
