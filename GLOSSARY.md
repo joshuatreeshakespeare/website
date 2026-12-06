@@ -60,7 +60,7 @@ A copy of the New site as it stands in main, that people can look at before it r
 _Avoid_: Staging, github.io site, test site
 
 **Change preview**:
-A copy of the New site with one proposed change applied, at its own address, removed when the change is merged or closed. Search engines are asked not to list it.
+A copy of the New site with one proposed change applied, at its own address, removed when the change is merged or closed or after 7 days without an update. Rebuild preview brings a removed one back. Search engines are asked not to list it.
 _Avoid_: PR preview, preview link, draft site
 
 **Production site**:
