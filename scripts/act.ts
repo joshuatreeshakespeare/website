@@ -40,6 +40,9 @@ const run = Bun.spawn(
     stdio: ["inherit", "inherit", "inherit"],
   },
 );
+// Ctrl-C and SIGTERM reach act too, so the script outlives act and still cleans up after it.
+process.on("SIGINT", () => {});
+process.on("SIGTERM", () => {});
 const actExitCode = await run.exited;
 await removeActLeftovers();
 process.exit(actExitCode);
