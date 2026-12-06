@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { pageUrl } from "../harness/page-paths.ts";
-import { builtPagePaths, isSearchableSite, siteTag, siteUrl, testSites } from "./sites.ts";
+import { builtPagePaths, isSearchableSite, siteTag, testSites } from "./sites.ts";
 
 for (const site of testSites.filter((site) => !isSearchableSite(site))) {
   for (const path of builtPagePaths(site)) {
@@ -8,7 +8,7 @@ for (const site of testSites.filter((site) => !isSearchableSite(site))) {
       `${site.name} site's ${path} says noindex while the site isn't searchable`,
       { tag: siteTag(site) },
       async ({ page }) => {
-        await page.goto(pageUrl(path, siteUrl(site)));
+        await page.goto(pageUrl(path, site.url));
 
         await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex");
       },
@@ -19,7 +19,7 @@ for (const site of testSites.filter((site) => !isSearchableSite(site))) {
     `${site.name} site's robots.txt disallows every crawler while the site isn't searchable`,
     { tag: siteTag(site) },
     async ({ request }) => {
-      const response = await request.get(new URL("robots.txt", siteUrl(site)).href);
+      const response = await request.get(new URL("robots.txt", site.url).href);
 
       expect(await response.text()).toMatch(/^User-agent: \*\nDisallow: \/$/m);
     },
@@ -32,7 +32,7 @@ for (const site of testSites.filter(isSearchableSite)) {
       `${site.name} site's ${path} doesn't say noindex once the site is searchable`,
       { tag: siteTag(site) },
       async ({ page }) => {
-        await page.goto(pageUrl(path, siteUrl(site)));
+        await page.goto(pageUrl(path, site.url));
 
         await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
       },
@@ -43,7 +43,7 @@ for (const site of testSites.filter(isSearchableSite)) {
     `${site.name} site's robots.txt disallows nothing once the site is searchable`,
     { tag: siteTag(site) },
     async ({ request }) => {
-      const response = await request.get(new URL("robots.txt", siteUrl(site)).href);
+      const response = await request.get(new URL("robots.txt", site.url).href);
 
       expect((await response.text()).trim()).toBe("User-agent: *");
     },

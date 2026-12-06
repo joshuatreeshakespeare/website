@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
-import { siteUrl, unsearchableSite } from "./sites.ts";
+import { unsearchableSite } from "./sites.ts";
 
-const aboutPage = new URL("about/", siteUrl(unsearchableSite)).href;
+const aboutPage = new URL("about/", unsearchableSite.url).href;
 
 function scrollingAnimationStates(page: import("@playwright/test").Page): Promise<string[]> {
   return page

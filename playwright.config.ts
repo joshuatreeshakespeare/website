@@ -1,6 +1,6 @@
 import { defineConfig } from "@playwright/test";
 import { screens } from "./harness/screens.ts";
-import { siteUrl, testSites } from "./site-tests/sites.ts";
+import { testSites } from "./site-tests/sites.ts";
 
 export default defineConfig({
   testDir: "site-tests",
@@ -11,7 +11,7 @@ export default defineConfig({
   ],
   webServer: testSites.map((site) => ({
     command: `bun scripts/serve-test-site.ts ${site.name}`,
-    url: siteUrl(site),
+    url: site.url,
     reuseExistingServer: false,
   })),
 });

@@ -1,12 +1,12 @@
 import { expect, test } from "@playwright/test";
-import { siteUrl, unsearchableSite } from "./sites.ts";
+import { unsearchableSite } from "./sites.ts";
 
 test.beforeEach(async ({ page }, testInfo) => {
   test.skip(
     testInfo.project.name !== "mobile",
     "Only phones move Donate and sign-in into the drawer, as on the Old site",
   );
-  await page.goto(siteUrl(unsearchableSite));
+  await page.goto(unsearchableSite.url);
 });
 
 test("on phones the header shows no link but the logo", async ({ page }) => {
@@ -26,7 +26,7 @@ test("on phones the drawer's sign-in link goes to /m/", async ({ page }) => {
 
   await page.getByRole("navigation", { name: "Site" }).getByRole("link", { name: "Sign in" }).click();
 
-  await expect(page).toHaveURL(new URL("m/", siteUrl(unsearchableSite)).href);
+  await expect(page).toHaveURL(new URL("m/", unsearchableSite.url).href);
 });
 
 test("on phones the drawer's Create Account link goes to /m/create-account", async ({ page }) => {
@@ -34,7 +34,7 @@ test("on phones the drawer's Create Account link goes to /m/create-account", asy
 
   await page.getByRole("navigation", { name: "Site" }).getByRole("link", { name: "Create Account" }).click();
 
-  await expect(page).toHaveURL(new URL("m/create-account", siteUrl(unsearchableSite)).href);
+  await expect(page).toHaveURL(new URL("m/create-account", unsearchableSite.url).href);
 });
 
 test("on phones the drawer's My Account link goes to /m/account", async ({ page }) => {
@@ -42,5 +42,5 @@ test("on phones the drawer's My Account link goes to /m/account", async ({ page 
 
   await page.getByRole("navigation", { name: "Site" }).getByRole("link", { name: "My Account" }).click();
 
-  await expect(page).toHaveURL(new URL("m/account", siteUrl(unsearchableSite)).href);
+  await expect(page).toHaveURL(new URL("m/account", unsearchableSite.url).href);
 });
