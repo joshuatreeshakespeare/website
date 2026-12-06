@@ -20,14 +20,6 @@ jobs:
     env:
       PULL_REQUEST_NUMBER: ${{ github.event.pull_request.number }}
     steps:
-      - name: Check the previews repo's deploy key is set
-        env:
-          PREVIEWS_DEPLOY_KEY: ${{ secrets.PREVIEWS_DEPLOY_KEY }}
-        run: |
-          if [ -z "$PREVIEWS_DEPLOY_KEY" ]; then
-            echo "::error::The PREVIEWS_DEPLOY_KEY secret isn't set, so no Change preview can be pushed to the previews repo. Setting it up is https://github.com/joshuatreeshakespeare/website/issues/50"
-            exit 1
-          fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -42,27 +34,13 @@ jobs:
       - run: bun run setup
       - run: bun run build:change-preview "$PULL_REQUEST_NUMBER"
       - name: Push the Change preview to the previews repo
-        env:
-          PREVIEWS_DEPLOY_KEY: ${{ secrets.PREVIEWS_DEPLOY_KEY }}
-          PREVIEWS_REPOSITORY: ${{ vars.PREVIEWS_REPOSITORY || 'git@github.com:joshuatreeshakespeare/website-previews.git' }}
-          HEAD_COMMIT: ${{ github.event.pull_request.head.sha }}
-        run: |
-          eval "$(ssh-agent -s)"
-          trap 'ssh-agent -k' EXIT
-          ssh-add - <<< "$PREVIEWS_DEPLOY_KEY"
-          mkdir -p ~/.ssh
-          echo "github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl" >> ~/.ssh/known_hosts
-          git clone --depth 1 "$PREVIEWS_REPOSITORY" "$RUNNER_TEMP/previews"
-          rm -rf "$RUNNER_TEMP/previews/pr-$PULL_REQUEST_NUMBER"
-          cp -R public "$RUNNER_TEMP/previews/pr-$PULL_REQUEST_NUMBER"
-          printf 'User-agent: *\nDisallow: /\n' > "$RUNNER_TEMP/previews/robots.txt"
-          touch "$RUNNER_TEMP/previews/.nojekyll"
-          cd "$RUNNER_TEMP/previews"
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add --all
-          git diff --cached --quiet || git commit --quiet --message "Build the Change preview of #$PULL_REQUEST_NUMBER from ${HEAD_COMMIT::7}"
-          git push origin HEAD
+        uses: ./.github/actions/update-previews
+        with:
+          deploy-key: ${{ secrets.PREVIEWS_DEPLOY_KEY }}
+          repository: ${{ vars.PREVIEWS_REPOSITORY || 'git@github.com:joshuatreeshakespeare/website-previews.git' }}
+          pull-request-number: ${{ github.event.pull_request.number }}
+          preview: public
+          message: Build the Change preview of #${{ github.event.pull_request.number }} from ${{ github.event.pull_request.head.sha }}
       - name: Comment the Change preview's address
         env:
           GH_TOKEN: ${{ github.token }}
