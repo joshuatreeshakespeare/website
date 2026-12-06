@@ -38,4 +38,24 @@ describe("readFrontMatter", () => {
 
     await expect(reading).rejects.toThrow(`${join(folder, "about/index.md")}: the settings at the top can't be read`);
   });
+
+  test("reads front matter with Windows line endings", async () => {
+    const folder = await standInContent({
+      "about/index.md": "---\r\ntitle: About\r\n---\r\n\r\nWe are a company.\r\n",
+    });
+
+    const frontMatter = await readFrontMatter(folder);
+
+    expect(frontMatter).toEqual({ [join(folder, "about/index.md")]: { title: "About" } });
+  });
+
+  test("refuses TOML front matter, asking for YAML between --- lines", async () => {
+    const folder = await standInContent({ "about/index.md": '+++\ntitle = "About"\n+++\n' });
+
+    const reading = readFrontMatter(folder);
+
+    await expect(reading).rejects.toThrow(
+      `${join(folder, "about/index.md")}: the settings at the top must be YAML between --- lines`,
+    );
+  });
 });

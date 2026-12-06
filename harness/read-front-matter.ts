@@ -1,10 +1,19 @@
 import { join } from "node:path";
 
-const frontMatterBlock = /^---\n([\s\S]*?)\n---/;
+const frontMatterBlock = /^---\r?\n([\s\S]*?)\r?\n---/;
+const tomlFrontMatterStart = /^\+\+\+\r?\n/;
+
+function frontMatterYaml(page: string, markdown: string): string {
+  if (tomlFrontMatterStart.test(markdown)) {
+    throw new Error(`${page}: the settings at the top must be YAML between --- lines`);
+  }
+  return frontMatterBlock.exec(markdown)?.[1] ?? "";
+}
 
 function parseFrontMatter(page: string, markdown: string): unknown {
+  const yaml = frontMatterYaml(page, markdown);
   try {
-    return Bun.YAML.parse(frontMatterBlock.exec(markdown)?.[1] ?? "") ?? {};
+    return Bun.YAML.parse(yaml) ?? {};
   } catch (error) {
     throw new Error(`${page}: the settings at the top can't be read`, { cause: error });
   }
