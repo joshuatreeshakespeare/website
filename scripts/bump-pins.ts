@@ -5,10 +5,11 @@ import { readLatestReleaseTag } from "../harness/latest-release.ts";
 import { openPinBump } from "../harness/open-pin-bump.ts";
 import { pinBumpChange } from "../harness/pin-bump-change.ts";
 import { decidePinBumps } from "../harness/pin-bumps.ts";
+import { readHugoVersionFile } from "../harness/pinned-hugo.ts";
 
 const dryRun = process.argv.includes("--dry-run");
 const pins = {
-  hugoVersionFile: await Bun.file(".hugo-version").text(),
+  hugoVersionFile: await readHugoVersionFile(),
   bunVersionFile: await Bun.file(".bun-version").text(),
 };
 const latest = {
