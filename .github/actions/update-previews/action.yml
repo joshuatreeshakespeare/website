@@ -21,10 +21,16 @@ inputs:
     description: The commit message.
     required: true
 
+outputs:
+  removed-pull-requests:
+    description: With remove-idle-previews, the PRs whose Change previews were removed, separated by spaces.
+    value: ${{ steps.update.outputs.removed-pull-requests }}
+
 runs:
   using: composite
   steps:
     - name: Update the Change previews and push them
+      id: update
       shell: bash
       env:
         PREVIEWS_DEPLOY_KEY: ${{ inputs.deploy-key }}
@@ -45,7 +51,7 @@ runs:
         echo "github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl" >> ~/.ssh/known_hosts
         git clone --filter=blob:none "$PREVIEWS_REPOSITORY" "$RUNNER_TEMP/previews"
         if [ "$REMOVE_IDLE_PREVIEWS" = true ]; then
-          bun "$GITHUB_WORKSPACE/scripts/remove-idle-change-previews.ts" "$RUNNER_TEMP/previews"
+          bun "$GITHUB_WORKSPACE/scripts/remove-idle-change-previews.ts" "$RUNNER_TEMP/previews" "$RUNNER_TEMP/removed-previews"
         else
           rm -rf "$RUNNER_TEMP/previews/pr-$PULL_REQUEST_NUMBER"
           if [ -n "$PREVIEW" ]; then
@@ -60,3 +66,6 @@ runs:
         git add --all
         git diff --cached --quiet || git commit --quiet --message "$MESSAGE"
         git push origin HEAD
+        if [ "$REMOVE_IDLE_PREVIEWS" = true ]; then
+          echo "removed-pull-requests=$(cat "$RUNNER_TEMP/removed-previews")" >> "$GITHUB_OUTPUT"
+        fi

@@ -15,6 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      pull-requests: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -22,10 +23,21 @@ jobs:
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version-file: .bun-version
+      - run: bun install --frozen-lockfile
       - name: Remove the idle Change previews from the previews repo
+        id: remove
         uses: ./.github/actions/update-previews
         with:
           deploy-key: ${{ secrets.PREVIEWS_DEPLOY_KEY }}
           repository: ${{ env.PREVIEWS_REPOSITORY }}
           remove-idle-previews: "true"
           message: Remove the Change previews idle for 7 days
+      - name: Comment on each PR that its Change preview was removed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          REMOVED_PULL_REQUESTS: ${{ steps.remove.outputs.removed-pull-requests }}
+        run: |
+          for pull_request_number in $REMOVED_PULL_REQUESTS; do
+            bun run comment:change-preview "$pull_request_number" --removed-idle
+          done

@@ -1,4 +1,4 @@
-import { rm } from "node:fs/promises";
+import { rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { git } from "../harness/git.ts";
 import { idleChangePreviews } from "../harness/idle-change-previews.ts";
@@ -6,6 +6,11 @@ import { idleChangePreviews } from "../harness/idle-change-previews.ts";
 const previewsClone = process.argv[2];
 if (previewsClone === undefined) {
   throw new Error("Removing idle Change previews needs a clone of the previews repo");
+}
+
+const removedFile = process.argv[3];
+if (removedFile === undefined) {
+  throw new Error("Removing idle Change previews needs a file to list the PRs whose Change previews it removes");
 }
 
 const folders = (await git(["-C", previewsClone, "ls-tree", "-d", "--name-only", "HEAD"])).split("\n");
@@ -21,7 +26,9 @@ const previews = await Promise.all(
     })),
 );
 
-for (const pullRequestNumber of idleChangePreviews(previews, new Date())) {
+const idle = idleChangePreviews(previews, new Date());
+for (const pullRequestNumber of idle) {
   console.log(`Removing the Change preview of #${pullRequestNumber}, idle for 7 days`);
   await rm(join(previewsClone, `pr-${pullRequestNumber}`), { recursive: true });
 }
+await writeFile(removedFile, idle.join(" "));
