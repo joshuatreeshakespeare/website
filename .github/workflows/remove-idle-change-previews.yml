@@ -8,7 +8,7 @@ on:
 permissions: {}
 
 env:
-  PREVIEWS_REPOSITORY: ${{ vars.PREVIEWS_REPOSITORY || 'git@github.com:joshuatreeshakespeare/website-previews.git' }}
+  PREVIEWS_REPOSITORY: ${{ vars.PREVIEWS_REPOSITORY || 'https://github.com/joshuatreeshakespeare/website-previews.git' }}
 
 jobs:
   remove-idle-change-previews:
@@ -26,7 +26,8 @@ jobs:
       - name: Remove the idle Change previews from the previews repo
         uses: ./.github/actions/update-previews
         with:
-          deploy-key: ${{ secrets.PREVIEWS_DEPLOY_KEY }}
+          client-id: ${{ vars.PREVIEWS_APP_CLIENT_ID }}
+          private-key: ${{ secrets.PREVIEWS_APP_PRIVATE_KEY }}
           repository: ${{ env.PREVIEWS_REPOSITORY }}
           update: remove-idle ${{ runner.temp }}/removed-previews
       - name: Comment on each PR that its Change preview was removed

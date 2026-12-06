@@ -1,6 +1,6 @@
 name: change-preview
 
-# The job that runs a PR's code holds no secret. The jobs that hold the deploy key run only the base branch's code,
+# The job that runs a PR's code holds no secret. The jobs that hold the previews App's key run only the base branch's code,
 # checked out by its commit, and take the built Change preview from the build job as an artifact.
 on:
   pull_request:
@@ -9,7 +9,7 @@ on:
 permissions: {}
 
 env:
-  PREVIEWS_REPOSITORY: ${{ vars.PREVIEWS_REPOSITORY || 'git@github.com:joshuatreeshakespeare/website-previews.git' }}
+  PREVIEWS_REPOSITORY: ${{ vars.PREVIEWS_REPOSITORY || 'https://github.com/joshuatreeshakespeare/website-previews.git' }}
 
 concurrency:
   group: change-preview-${{ github.event.pull_request.number }}
@@ -62,7 +62,8 @@ jobs:
           pull-request-number: ${{ github.event.pull_request.number }}
           commit: ${{ github.event.pull_request.head.sha }}
           verb: Build
-          deploy-key: ${{ secrets.PREVIEWS_DEPLOY_KEY }}
+          client-id: ${{ vars.PREVIEWS_APP_CLIENT_ID }}
+          private-key: ${{ secrets.PREVIEWS_APP_PRIVATE_KEY }}
           repository: ${{ env.PREVIEWS_REPOSITORY }}
 
   remove-change-preview:
@@ -85,7 +86,8 @@ jobs:
       - name: Remove the Change preview from the previews repo
         uses: ./.github/actions/update-previews
         with:
-          deploy-key: ${{ secrets.PREVIEWS_DEPLOY_KEY }}
+          client-id: ${{ vars.PREVIEWS_APP_CLIENT_ID }}
+          private-key: ${{ secrets.PREVIEWS_APP_PRIVATE_KEY }}
           repository: ${{ env.PREVIEWS_REPOSITORY }}
           update: remove ${{ github.event.pull_request.number }}
       - name: Comment that the Change preview was removed

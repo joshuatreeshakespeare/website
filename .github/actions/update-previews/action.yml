@@ -1,9 +1,12 @@
 name: Update the previews repo
-description: Clones the previews repo with the deploy key, updates its Change previews with `bun run update:previews` from the checked-out code, and pushes it. Needs Bun.
+description: Clones the previews repo, updates its Change previews with `bun run update:previews` from the checked-out code, and pushes it. On GitHub it pushes with a token the previews App mints; a stand-in on a path needs none. Needs Bun.
 
 inputs:
-  deploy-key:
-    description: The previews repo's deploy key.
+  client-id:
+    description: The previews App's Client ID.
+    required: true
+  private-key:
+    description: The previews App's private key.
     required: true
   repository:
     description: The previews repo's address.
@@ -15,22 +18,41 @@ inputs:
 runs:
   using: composite
   steps:
+    - name: Check the previews App is set up
+      if: startsWith(inputs.repository, 'https://github.com/')
+      shell: bash
+      env:
+        CLIENT_ID: ${{ inputs.client-id }}
+        PRIVATE_KEY: ${{ inputs.private-key }}
+      run: |
+        if [ -z "$CLIENT_ID" ] || [ -z "$PRIVATE_KEY" ]; then
+          echo "::error::The PREVIEWS_APP_CLIENT_ID variable or the PREVIEWS_APP_PRIVATE_KEY secret isn't set, so no Change preview can be pushed to the previews repo. Setting them up is https://github.com/joshuatreeshakespeare/website/issues/50"
+          exit 1
+        fi
+    - name: Mint a token for the previews repo
+      id: token
+      if: startsWith(inputs.repository, 'https://github.com/')
+      uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+      with:
+        client-id: ${{ inputs.client-id }}
+        private-key: ${{ inputs.private-key }}
+        owner: joshuatreeshakespeare
+        repositories: website-previews
+        permission-contents: write
     - name: Update the Change previews and push them
       shell: bash
       env:
-        PREVIEWS_DEPLOY_KEY: ${{ inputs.deploy-key }}
+        TOKEN: ${{ steps.token.outputs.token }}
         PREVIEWS_REPOSITORY: ${{ inputs.repository }}
         UPDATE: ${{ inputs.update }}
       run: |
-        if [ -z "$PREVIEWS_DEPLOY_KEY" ]; then
-          echo "::error::The PREVIEWS_DEPLOY_KEY secret isn't set, so no Change preview can be pushed to the previews repo. Setting it up is https://github.com/joshuatreeshakespeare/website/issues/50"
-          exit 1
+        if [ -n "$TOKEN" ]; then
+          authorization="$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          echo "::add-mask::$authorization"
+          export GIT_CONFIG_COUNT=1
+          export GIT_CONFIG_KEY_0=http.https://github.com/.extraheader
+          export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $authorization"
         fi
-        eval "$(ssh-agent -s)"
-        trap 'ssh-agent -k' EXIT
-        ssh-add - <<< "$PREVIEWS_DEPLOY_KEY"
-        mkdir -p ~/.ssh
-        echo "github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl" >> ~/.ssh/known_hosts
         git clone --filter=blob:none "$PREVIEWS_REPOSITORY" "$RUNNER_TEMP/previews"
         git -C "$RUNNER_TEMP/previews" config user.name "github-actions[bot]"
         git -C "$RUNNER_TEMP/previews" config user.email "41898282+github-actions[bot]@users.noreply.github.com"

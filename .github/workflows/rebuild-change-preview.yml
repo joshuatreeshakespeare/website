@@ -1,6 +1,6 @@
 name: rebuild-change-preview
 
-# As in change-preview, the job that runs the PR's code holds no secret, and the job that holds the deploy key runs
+# As in change-preview, the job that runs the PR's code holds no secret, and the job that holds the previews App's key runs
 # only the code this workflow was started from.
 on:
   workflow_dispatch:
@@ -13,7 +13,7 @@ on:
 permissions: {}
 
 env:
-  PREVIEWS_REPOSITORY: ${{ vars.PREVIEWS_REPOSITORY || 'git@github.com:joshuatreeshakespeare/website-previews.git' }}
+  PREVIEWS_REPOSITORY: ${{ vars.PREVIEWS_REPOSITORY || 'https://github.com/joshuatreeshakespeare/website-previews.git' }}
 
 concurrency:
   group: change-preview-${{ inputs.pull-request-number }}
@@ -72,5 +72,6 @@ jobs:
           pull-request-number: ${{ inputs.pull-request-number }}
           commit: ${{ needs.build-change-preview.outputs.commit }}
           verb: Rebuild
-          deploy-key: ${{ secrets.PREVIEWS_DEPLOY_KEY }}
+          client-id: ${{ vars.PREVIEWS_APP_CLIENT_ID }}
+          private-key: ${{ secrets.PREVIEWS_APP_PRIVATE_KEY }}
           repository: ${{ env.PREVIEWS_REPOSITORY }}
