@@ -1,4 +1,5 @@
 import type { ReleasedTool } from "./tool-release.ts";
+import { unpackPkg, unpackTarGz } from "./unpack-release.ts";
 
 export const hugo: ReleasedTool = {
   name: "Hugo",
@@ -13,4 +14,5 @@ export const hugo: ReleasedTool = {
     "linux x64": `hugo_${version}_linux-amd64.tar.gz`,
     "linux arm64": `hugo_${version}_linux-arm64.tar.gz`,
   }),
+  unpack: process.platform === "darwin" ? unpackPkg("hugo") : unpackTarGz("hugo"),
 };

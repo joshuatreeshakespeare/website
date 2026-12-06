@@ -3,6 +3,8 @@ import { listed } from "./listed.ts";
 
 export type Platform = { os: string; arch: string };
 
+export type Unpack = (fileName: string, file: Uint8Array, destination: string) => Promise<void>;
+
 export type ReleasedTool = {
   name: string;
   repository: string;
@@ -11,6 +13,7 @@ export type ReleasedTool = {
   binary: string;
   checksumsFileName: (version: string) => string;
   releaseFileNames: (version: string) => Record<string, string>;
+  unpack: Unpack;
 };
 
 export type ToolRelease = {

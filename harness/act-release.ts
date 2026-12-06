@@ -1,4 +1,5 @@
 import type { ReleasedTool } from "./tool-release.ts";
+import { unpackTarGz } from "./unpack-release.ts";
 
 export const act: ReleasedTool = {
   name: "act",
@@ -13,4 +14,5 @@ export const act: ReleasedTool = {
     "linux arm64": "act_Linux_arm64.tar.gz",
     "linux x64": "act_Linux_x86_64.tar.gz",
   }),
+  unpack: unpackTarGz("act"),
 };

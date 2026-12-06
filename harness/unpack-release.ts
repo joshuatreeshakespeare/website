@@ -1,6 +1,6 @@
 import { mkdir, mkdtemp, rename, rm } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import type { Unpack } from "./install-release.ts";
+import type { Unpack } from "./tool-release.ts";
 
 type Expand = (releaseFile: string, expanded: string) => Promise<string>;
 
