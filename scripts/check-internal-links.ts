@@ -2,12 +2,12 @@ import { readBaseUrl } from "../harness/base-url.ts";
 import { describeUnresolvedReference, findUnresolvedReferences } from "../harness/internal-links.ts";
 import { readBuiltSite } from "../harness/read-built-site.ts";
 
-const addressesTheHeaderSendsToThe404Page = ["m/"];
+const foldersThe404PageAnswers = ["m/"];
 
 const unresolved = findUnresolvedReferences(
   await readBuiltSite("public"),
   await readBaseUrl(),
-  addressesTheHeaderSendsToThe404Page,
+  foldersThe404PageAnswers,
 );
 if (unresolved.length > 0) {
   console.error(unresolved.map(describeUnresolvedReference).join("\n"));
