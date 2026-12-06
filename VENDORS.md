@@ -23,7 +23,7 @@ Each Vendor is a `###` heading under Vendors, with these lines:
 
 ### GitHub
 
-- Purpose: holds the code, pull requests and issues; runs the workflows on Actions; serves the Preview site on Pages; hosts the Hugo and Bun releases the checks download; answers the API that `bump-pins` and `gh` call
+- Purpose: holds the code, pull requests and issues; runs the workflows on Actions; serves the Preview site on Pages; hosts the Hugo, Bun and act releases the checks, `bun run act` and `bump-pins` download; answers the API that `bump-pins` and `gh` call
 - Cost: free for a public repo
 - Alternatives considered: Codeberg (hosted Forgejo), a self-hosted Forgejo with Forgejo Actions
 - Vetted in: [#43](https://github.com/joshuatreeshakespeare/website/issues/43)
