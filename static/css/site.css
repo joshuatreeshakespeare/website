@@ -607,6 +607,63 @@ img {
   color: rgb(22 22 22);
 }
 
+.carousel-slides {
+  display: flex;
+  gap: 5px;
+  margin: 0;
+  padding: 0 calc(50% - min(400px, 40vw));
+  overflow-x: auto;
+  list-style: none;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.carousel-slide {
+  flex: 0 0 min(800px, 80vw);
+  scroll-snap-align: center;
+}
+
+.carousel-shown .carousel-slide:not([aria-current]) {
+  opacity: 0.3;
+}
+
+.carousel-slide img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.carousel-controls {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin: 16px 0 0;
+}
+
+.carousel-controls[hidden] {
+  display: none;
+}
+
+.carousel-controls button {
+  padding: 8px 12px;
+  border: 1px solid var(--link);
+  font: inherit;
+  font-size: 12px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--link);
+  background: none;
+  cursor: pointer;
+}
+
+.carousel-thumbnails {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 12px 0 0;
+  list-style: none;
+}
+
 .scrolling {
   overflow: hidden;
 }
@@ -669,6 +726,17 @@ img {
 
 .band-title:has(+ .coming-soon) {
   margin-bottom: 31px;
+}
+
+.band:has(.carousel) {
+  padding-right: 0;
+  padding-left: 0;
+}
+
+.band:has(.carousel) .band-title,
+.carousel-controls,
+.carousel-thumbnails {
+  padding: 0 max(var(--gutter), calc((100% - var(--band-width)) / 2));
 }
 
 .facebook {
@@ -771,7 +839,8 @@ img {
     margin-bottom: 24px;
   }
 
-  .gallery-3-columns {
+  .gallery-3-columns,
+  .carousel-thumbnails {
     display: none;
   }
 

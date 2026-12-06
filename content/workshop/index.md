@@ -23,7 +23,7 @@ Designed to demystify Shakespeare and make his words accessible to everyone, the
 
 {{< /columns >}}
 
-{{< gallery title=`Shots from "Shakespeare off the cuff"` >}}
+{{< carousel title=`Shots from "Shakespeare off the cuff"` >}}
 
 ![Two workshop participants act a scene, one sitting on the floor and one kneeling beside him](workshop-01.jpg)
 
@@ -41,7 +41,7 @@ Designed to demystify Shakespeare and make his words accessible to everyone, the
 
 ![The workshop leader sits on the edge of the stage reading from a script](workshop-08.jpg)
 
-{{< /gallery >}}
+{{< /carousel >}}
 
 {{< band title="Registration" look="peach" >}}
 

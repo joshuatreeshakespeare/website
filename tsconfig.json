@@ -13,5 +13,5 @@
     "verbatimModuleSyntax": true,
     "skipLibCheck": true
   },
-  "include": ["harness", "scripts", "site-tests", "playwright.config.ts"]
+  "include": ["assets", "harness", "scripts", "site-tests", "playwright.config.ts"]
 }

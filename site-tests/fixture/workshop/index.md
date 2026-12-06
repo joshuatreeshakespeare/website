@@ -16,3 +16,13 @@ The fixture site's workshop page.
 {{< zeffy >}}
 
 {{< /band >}}
+
+{{< carousel title="A carousel" >}}
+
+![The first fixture photo](photo.jpg)
+
+![The second fixture photo](photo.jpg)
+
+![The third fixture photo](photo.jpg)
+
+{{< /carousel >}}

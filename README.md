@@ -17,6 +17,7 @@ A page is built from sections, each a full-width band:
 - `{{< columns title="..." >}}` ... `{{< /columns >}}` sets its parts side by side, separated by a line of three dashes (`---`); on a phone they stack.
 - `{{< coming-soon title="..." />}}` says mailing-list sign-up is coming soon, with the Facebook link. Written `{{< coming-soon >}}` ... `{{< /coming-soon >}}`, it shows its words before that message.
 - `{{< facebook title="..." >}}` shows the Facebook icon, linked.
+- `{{< carousel title="..." >}}` ... `{{< /carousel >}}` shows its images one at a time, with thumbnails below. With JavaScript it moves on every five seconds, unless the visitor prefers reduced motion, with Previous photo, Pause slideshow and Next photo buttons; without it, the photos scroll sideways and the thumbnails link to them.
 - `{{< scrolling title="..." >}}` ... `{{< /scrolling >}}` scrolls its words and images across the band in one line, with a Pause scrolling switch. For a visitor who prefers reduced motion it stays still.
 
 Inside a section, `{{< contact >}}` writes the contact address, linked to send it an email (`text="..."` names the link instead, and `subject="..."` fills in the email's subject), `{{< address >}}` writes the street address, and `{{< zeffy >}}` writes the Zeffy link.
@@ -43,7 +44,7 @@ The pre-commit hook in `hooks/` runs the fast checks: the Bun version check, `in
 
 `bun run test:site` tests what a visitor or a crawler sees. Playwright starts a server for each test site in `site-tests/sites.ts`: it builds `site-tests/fixture`, a small content folder of its own, with the repo's Hugo and the site's settings, then serves the result with Bun under `/website/`, answering a missing address with the site's `404.html` as GitHub Pages does. The tests in `site-tests/` run at desktop and mobile widths in Chromium; run `bunx playwright install chromium` once to get it. They aren't in the pre-commit hook, which never downloads a browser; `checks` runs them on Developer changes.
 
-The theme is plain HTML templates in `layouts/` and one stylesheet, `static/css/site.css`, checked by Stylelint. Its fonts are self-hosted in `static/fonts/`, each folder holding a font's files and its SIL Open Font License; the site tests check that every font loads, that the menu lists every page with a menu entry, and that Facebook links come from the settings.
+The theme is plain HTML templates in `layouts/` and one stylesheet, `static/css/site.css`, checked by Stylelint. Its small first-party script, `assets/js/site.ts`, is TypeScript that Hugo bundles into each page; every page still works without it. Its fonts are self-hosted in `static/fonts/`, each folder holding a font's files and its SIL Open Font License; the site tests check that every font loads, that the menu lists every page with a menu entry, and that Facebook links come from the settings.
 
 Visitors' privacy and access are tested on every page: a page fails if it requests anything from another domain (the test names each request), if axe finds an accessibility violation, or if its HTML doesn't pass html-validate's recommended rules.
 

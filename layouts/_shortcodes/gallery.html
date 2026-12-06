@@ -1,5 +1,5 @@
 {{- /* Lays out the images row by row, each in the shortest column so far, as the Old site's gallery does. */ -}}
-{{- $images := findRESubmatch `!\[[^\]]*\]\(([^)\s]+)\)` .Inner }}
+{{- $images := partial "section-images.html" (dict "page" .Page "inner" .Inner) }}
 {{- $layouts := slice }}
 {{- range $columnCount := slice 3 2 }}
   {{- $heights := slice }}
@@ -8,9 +8,9 @@
     {{- $heights = $heights | append 0.0 }}
     {{- $columns = $columns | append "" }}
   {{- end }}
-  {{- range $match := $images }}
-    {{- $image := $.Page.Resources.Get (index $match 1) }}
-    {{- if not $image }}{{ errorf "%s: the image %s isn't in the page's folder" $.Page.File.Path (index $match 1) }}{{ end }}
+  {{- range $images }}
+    {{- $markdown := .markdown }}
+    {{- $image := .file }}
     {{- $shortest := 0 }}
     {{- range $column, $height := $heights }}
       {{- if lt $height (index $heights $shortest) }}{{ $shortest = $column }}{{ end }}
@@ -20,7 +20,7 @@
     {{- range $column, $height := $heights }}
       {{- if eq $column $shortest }}
         {{- $newHeights = $newHeights | append (add $height (add (div (float $image.Height) $image.Width) 0.03)) }}
-        {{- $newColumns = $newColumns | append (printf "%s%s" (index $columns $column) ($.Page.RenderString (index $match 0))) }}
+        {{- $newColumns = $newColumns | append (printf "%s%s" (index $columns $column) ($.Page.RenderString $markdown)) }}
       {{- else }}
         {{- $newHeights = $newHeights | append $height }}
         {{- $newColumns = $newColumns | append (index $columns $column) }}
