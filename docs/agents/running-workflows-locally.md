@@ -49,29 +49,43 @@ To see what a workflow change does for each kind of change without touching your
 
 ## Running `change-preview`
 
-`change-preview` pushes into the previews repo, so run it against a stand-in: a bare repo with one commit on `main`, kept under your home folder, which Colima shares with Docker. Mount it into the job's container and point the workflow at it with the `PREVIEWS_REPOSITORY` variable. The push step loads `PREVIEWS_DEPLOY_KEY` though a local push doesn't use it, so export a throwaway key into that variable, made for the run and deleted as soon as it's read; never the real deploy key. act reads a secret named without a value from the environment.
+`change-preview` pushes into the previews repo, so run it against stand-ins kept in one folder under your home folder, which Colima shares with Docker, and mount that folder into the job's container:
+
+- **The previews repo**: a bare repo with one commit on `main`. Point the workflow at it with the `PREVIEWS_REPOSITORY` variable.
+- **This repo**: the `build-change-preview` job checks out the pull request's head, and the jobs that hold the deploy key check out the base branch's commit, each with `git fetch` from `https://github.com/joshuatreeshakespeare/website.git`. A commit you haven't pushed isn't there, so make a bare clone of your branch beside the previews stand-in, let it hand over any commit by its SHA (`uploadpack.allowAnySHA1InWant`), and redirect that address to it with git's `GIT_CONFIG_*` environment variables, passed with `--env`. Name your commit as both the head and the base in the event.
+- **The deploy key**: the push step loads `PREVIEWS_DEPLOY_KEY` though a local push doesn't use it, so export a throwaway key into that variable, made for the run and deleted as soon as it's read; never the real deploy key. act reads a secret named without a value from the environment.
+- **The artifact**: the build job hands the built site to the push job as the `change-preview` artifact. `--artifact-server-path` starts act's own artifact server, storing it in the folder you name. act 0.2.99's server refuses the request `actions/upload-artifact` v7 sends (`unknown field "mime_type"`), so with the pinned Actions the build job fails at its upload and the push job never runs. To run the push job, run act in a throwaway clone of your branch, under the same folder, with both artifact Actions changed to `@v4` in a commit that's never pushed. Keep the clone's `origin` naming `git@github.com:joshuatreeshakespeare/website.git`: act reads `github.repository` from it, and with any other `origin` both jobs are skipped as if the pull request came from a fork. Make the bare clone of this repo from the throwaway clone.
 
 ```sh
 git init --bare -b main ~/previews-stand-in/website-previews.git
 # push one empty commit to its main from a scratch clone, then:
-echo '{"action":"synchronize","number":55,"pull_request":{"number":55,"head":{"sha":"'"$(git rev-parse HEAD)"'","repo":{"full_name":"joshuatreeshakespeare/website"}},"base":{"ref":"main"}},"repository":{"full_name":"joshuatreeshakespeare/website"}}' > /tmp/push.json
+git clone --bare . ~/previews-stand-in/website.git
+git -C ~/previews-stand-in/website.git config uploadpack.allowAnySHA1InWant true
+echo '{"action":"synchronize","number":55,"pull_request":{"number":55,"head":{"sha":"'"$(git rev-parse HEAD)"'","repo":{"full_name":"joshuatreeshakespeare/website"}},"base":{"ref":"main","sha":"'"$(git rev-parse HEAD)"'"}},"repository":{"full_name":"joshuatreeshakespeare/website"}}' > /tmp/push.json
 bun run act pull_request -e /tmp/push.json -W .github/workflows/change-preview.yml \
   -s PREVIEWS_DEPLOY_KEY --var PREVIEWS_REPOSITORY=/previews-stand-in/website-previews.git \
-  --container-options "-v $HOME/previews-stand-in:/previews-stand-in"
+  --container-options "-v $HOME/previews-stand-in:/previews-stand-in" \
+  --artifact-server-path "$HOME/previews-stand-in/artifacts" \
+  --env GIT_CONFIG_COUNT=1 \
+  --env GIT_CONFIG_KEY_0=url./previews-stand-in/website.git.insteadOf \
+  --env GIT_CONFIG_VALUE_0=https://github.com/joshuatreeshakespeare/website.git
 ```
 
-The push step ends with `HEAD -> main`, and the stand-in's `main` then holds `pr-55/`, a root `robots.txt` and a root `.nojekyll`. To stand in for GitHub Pages, clone the stand-in and serve the clone under `/website-previews/`. The comment step fails, as below.
+The `build-change-preview` job builds, checks the links and uploads the artifact. The `push-change-preview` job then prints the commit message, `Build the Change preview of #55 from <short SHA>`, and its push ends with `HEAD -> main`; the stand-in's `main` then holds `pr-55/` with its `.published` stamp, a root `robots.txt` and a root `.nojekyll`. Run it again on the same commit and the new commit changes only `pr-55/.published`, so the Change preview's last-commit date moves up though its files didn't change. To stand in for GitHub Pages, clone the stand-in and serve the clone under `/website-previews/`. The comment step prints the comment, then fails, as below.
 
-To run removal on close, give act a `closed` event for the same pull request. Only the `remove-change-preview` job runs; its push ends with `HEAD -> main`, or prints `Everything up-to-date` when there was nothing to remove, and the stand-in's `main` then holds no `pr-55/`. Its comment step prints the removed comment, then fails, as below.
+To run removal on close, give act a `closed` event for the same pull request, with the same `--env` lines. Only the `remove-change-preview` job runs. It prints `Remove the Change preview of #55`, and its push ends with `HEAD -> main`, or prints `Everything up-to-date` when there was nothing to remove; the stand-in's `main` then holds no `pr-55/`. Its comment step prints the removed comment, then fails, as below.
 
 ```sh
-echo '{"action":"closed","number":55,"pull_request":{"number":55,"merged":true,"head":{"sha":"'"$(git rev-parse HEAD)"'","repo":{"full_name":"joshuatreeshakespeare/website"}},"base":{"ref":"main"}},"repository":{"full_name":"joshuatreeshakespeare/website"}}' > /tmp/close.json
+echo '{"action":"closed","number":55,"pull_request":{"number":55,"merged":true,"head":{"sha":"'"$(git rev-parse HEAD)"'","repo":{"full_name":"joshuatreeshakespeare/website"}},"base":{"ref":"main","sha":"'"$(git rev-parse HEAD)"'"}},"repository":{"full_name":"joshuatreeshakespeare/website"}}' > /tmp/close.json
 bun run act pull_request -e /tmp/close.json -W .github/workflows/change-preview.yml \
   -s PREVIEWS_DEPLOY_KEY --var PREVIEWS_REPOSITORY=/previews-stand-in/website-previews.git \
-  --container-options "-v $HOME/previews-stand-in:/previews-stand-in"
+  --container-options "-v $HOME/previews-stand-in:/previews-stand-in" \
+  --env GIT_CONFIG_COUNT=1 \
+  --env GIT_CONFIG_KEY_0=url./previews-stand-in/website.git.insteadOf \
+  --env GIT_CONFIG_VALUE_0=https://github.com/joshuatreeshakespeare/website.git
 ```
 
-To run the daily idle cleanup, give the stand-in a `pr-<number>/` committed more than 7 days ago and another committed since (set `GIT_COMMITTER_DATE` on those commits), then give act a `schedule` event. Its push ends with `HEAD -> main`, after `Removing the Change preview of #<number>, idle for 7 days` for each idle one, and the stand-in's `main` then keeps only the recent one. Its comment step prints the removed comment for each idle one, then fails at the first, as below. The clone warns that `--filter is ignored in local clones`; that's expected for a stand-in on a path.
+To run the daily idle cleanup, give the stand-in a `pr-<number>/` committed more than 7 days ago and another committed since (set `GIT_COMMITTER_DATE` on those commits), then give act a `schedule` event. It runs the code act copies from your working tree, so it needs neither the bare clone nor the `--env` lines. It prints `Remove the Change previews idle for 7 days: #<number>, ...`, naming each idle one, and its push ends with `HEAD -> main`; the stand-in's `main` then keeps only the recent one. Its comment step prints the removed comment for each idle one, then fails at the first, as below. The clone warns that `--filter is ignored in local clones`; that's expected for a stand-in on a path.
 
 ```sh
 bun run act schedule -W .github/workflows/remove-idle-change-previews.yml \
@@ -79,7 +93,7 @@ bun run act schedule -W .github/workflows/remove-idle-change-previews.yml \
   --container-options "-v $HOME/previews-stand-in:/previews-stand-in"
 ```
 
-To run "Rebuild preview", give act a `workflow_dispatch` event naming a pull request. It asks GitHub about the pull request with `gh` and the workflow's token, so under act, with no token, it fails at its first step without reaching the build; its decision is covered by `harness/pull-request-head.test.ts`. With a token, it fetches the pull request's head from GitHub's public repo, not your working tree, and the push ends with `HEAD -> main`.
+To run "Rebuild preview", give act a `workflow_dispatch` event naming a pull request. Its build job asks GitHub about the pull request with `gh` and the workflow's token, so under act, with no token, it fails at that step without reaching the build, and the push job never runs; its decision is covered by `harness/pull-request-head.test.ts`. With a token, it fetches the pull request's head from GitHub's public repo, not your working tree, and the push ends with `HEAD -> main`.
 
 ```sh
 echo '{"inputs":{"pull-request-number":"55"}}' > /tmp/rebuild.json
@@ -88,9 +102,9 @@ bun run act workflow_dispatch -e /tmp/rebuild.json -W .github/workflows/rebuild-
   --container-options "-v $HOME/previews-stand-in:/previews-stand-in"
 ```
 
-Delete the stand-in afterwards.
+Delete the stand-ins, the throwaway clone and the artifact folder afterwards.
 
 ## What can't run locally
 
-- **Uploading artifacts**: `actions/upload-artifact` fails with `Unable to get the ACTIONS_RUNTIME_TOKEN env variable`, because only GitHub's runner hands it the token for GitHub's artifact store. In `checks` it's `continue-on-error`, so the job still succeeds; `bun run report:visual-changes` writes the same images into `visual-changes/` when you want them.
-- **Pushing, commenting or opening issues**: with no token, any step that calls the GitHub API as the workflow fails. `checks` has none; `bump-pins` and `check-outside-links` do, so run their scripts with `--dry-run` instead of running them under act. `change-preview`'s and `remove-idle-change-previews`' comment steps fail the same way, after printing the comment, `rebuild-change-preview` fails at its first step, which asks GitHub about the pull request, and `change-preview-fork` does nothing but comment.
+- **Uploading artifacts**: without `--artifact-server-path`, `actions/upload-artifact` fails with `Unable to get the ACTIONS_RUNTIME_TOKEN env variable`, because only GitHub's runner hands it the token for GitHub's artifact store, and with it the pinned v7 is refused as above. In `checks` it's `continue-on-error`, so the job still succeeds; `bun run report:visual-changes` writes the same images into `visual-changes/` when you want them.
+- **Pushing, commenting or opening issues**: with no token, any step that calls the GitHub API as the workflow fails. `checks` has none; `bump-pins` and `check-outside-links` do, so run their scripts with `--dry-run` instead of running them under act. `change-preview`'s and `remove-idle-change-previews`' comment steps fail the same way, after printing the comment, `rebuild-change-preview` fails at the step that asks GitHub about the pull request, and `change-preview-fork` does nothing but comment.
