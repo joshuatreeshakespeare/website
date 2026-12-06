@@ -1,5 +1,5 @@
 export function findAddresses(contents: string): string[] {
-  return [...new Set(contents.match(/https?:\/\/[a-z0-9.-]+[^\s"'`<>()\]\\]*/gi))];
+  return [...new Set(contents.match(/https?:\/\/[a-z0-9.-]+[^\s"'`<>()\]\\]*[^\s"'`<>()\]\\.,;:]/gi))];
 }
 
 export function findActions(workflow: string): string[] {

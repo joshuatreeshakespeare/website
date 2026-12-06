@@ -8,6 +8,12 @@ describe("findAddresses", () => {
     expect(findAddresses(script)).toEqual(["https://github.com/gohugoio/hugo/releases/latest"]);
   });
 
+  test("leaves the punctuation after an address off it", () => {
+    const sentence = "Donate at https://www.zeffy.com/donate, or by post.";
+
+    expect(findAddresses(sentence)).toEqual(["https://www.zeffy.com/donate"]);
+  });
+
   test("leaves out an address whose host is filled in when the script runs", () => {
     const script = "const page = `http://${host}/website/`;";
 
