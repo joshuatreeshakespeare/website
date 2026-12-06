@@ -29,6 +29,14 @@ test("on phones the drawer's sign-in link goes to /m/", async ({ page }) => {
   await expect(page).toHaveURL(new URL("m/", siteUrl(unsearchableSite)).href);
 });
 
+test("on phones the drawer's Create Account link goes to /m/create-account", async ({ page }) => {
+  await page.locator("summary", { hasText: "Menu" }).click();
+
+  await page.getByRole("navigation", { name: "Site" }).getByRole("link", { name: "Create Account" }).click();
+
+  await expect(page).toHaveURL(new URL("m/create-account", siteUrl(unsearchableSite)).href);
+});
+
 test("on phones the drawer's My Account link goes to /m/account", async ({ page }) => {
   await page.locator("summary", { hasText: "Menu" }).click();
 
