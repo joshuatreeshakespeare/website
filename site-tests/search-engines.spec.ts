@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
 import { pageUrl } from "../harness/page-paths.ts";
-import { builtPagePaths, isSearchableSite, siteTag, testSites } from "./sites.ts";
+import { builtPagePaths, isSearchableSite, siteTag, searchSettingTestSites } from "./sites.ts";
 
-for (const site of testSites.filter((site) => !isSearchableSite(site))) {
+for (const site of searchSettingTestSites.filter((site) => !isSearchableSite(site))) {
   for (const path of builtPagePaths(site)) {
     test(
       `${site.name} site's ${path} says noindex while the site isn't searchable`,
@@ -26,7 +26,7 @@ for (const site of testSites.filter((site) => !isSearchableSite(site))) {
   );
 }
 
-for (const site of testSites.filter(isSearchableSite)) {
+for (const site of searchSettingTestSites.filter(isSearchableSite)) {
   for (const path of builtPagePaths(site)) {
     test(
       `${site.name} site's ${path} doesn't say noindex once the site is searchable`,

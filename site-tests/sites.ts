@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { pagePathsIn } from "../harness/built-folder.ts";
+import { changePreviewSettingsFile, changePreviewUrl } from "../harness/change-preview.ts";
 import { isSearchable } from "../harness/searchable-setting.ts";
 
 export type TestSite = { name: string; url: string; configFiles: string[]; contentFolder: string };
@@ -27,7 +28,16 @@ export const contentSite: TestSite = {
   contentFolder: "content",
 };
 
-export const testSites = [unsearchableSite, searchableSite, contentSite];
+export const changePreviewSite: TestSite = {
+  name: "change-preview",
+  url: changePreviewUrl(51, "http://localhost:4804/website-previews/"),
+  configFiles: ["hugo.toml", "site-tests/settings.toml", "site-tests/searchable.toml", changePreviewSettingsFile],
+  contentFolder: fixtureContentFolder,
+};
+
+export const searchSettingTestSites = [unsearchableSite, searchableSite, contentSite];
+
+export const testSites = [...searchSettingTestSites, changePreviewSite];
 
 export const pageJudgedTestSites = [unsearchableSite, contentSite];
 
