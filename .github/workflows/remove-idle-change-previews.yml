@@ -25,19 +25,16 @@ jobs:
           bun-version-file: .bun-version
       - run: bun install --frozen-lockfile
       - name: Remove the idle Change previews from the previews repo
-        id: remove
         uses: ./.github/actions/update-previews
         with:
           deploy-key: ${{ secrets.PREVIEWS_DEPLOY_KEY }}
           repository: ${{ env.PREVIEWS_REPOSITORY }}
-          remove-idle-previews: "true"
-          message: Remove the Change previews idle for 7 days
+          update: remove-idle ${{ runner.temp }}/removed-previews
       - name: Comment on each PR that its Change preview was removed
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          REMOVED_PULL_REQUESTS: ${{ steps.remove.outputs.removed-pull-requests }}
         run: |
-          for pull_request_number in $REMOVED_PULL_REQUESTS; do
+          for pull_request_number in $(cat "$RUNNER_TEMP/removed-previews"); do
             bun run comment:change-preview "$pull_request_number" --removed-idle
           done

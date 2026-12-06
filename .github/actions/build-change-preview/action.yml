@@ -33,20 +33,12 @@ runs:
       shell: bash
       env:
         PULL_REQUEST_NUMBER: ${{ inputs.pull-request-number }}
-    - name: Shorten the commit's SHA
-      id: short
-      shell: bash
-      env:
-        COMMIT: ${{ inputs.commit }}
-      run: echo "commit=$(bun run --silent short:commit "$COMMIT")" >> "$GITHUB_OUTPUT"
     - name: Push the Change preview to the previews repo
       uses: ./.github/actions/update-previews
       with:
         deploy-key: ${{ inputs.deploy-key }}
         repository: ${{ inputs.repository }}
-        pull-request-number: ${{ inputs.pull-request-number }}
-        preview: public
-        message: "${{ inputs.verb }} the Change preview of #${{ inputs.pull-request-number }} from ${{ steps.short.outputs.commit }}"
+        update: publish ${{ inputs.pull-request-number }} ${{ inputs.commit }} ${{ inputs.verb }} public
     - name: Comment the Change preview's address
       shell: bash
       env:

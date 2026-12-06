@@ -1,5 +1,5 @@
 name: Update the previews repo
-description: Replaces or removes a PR's Change preview in the previews repo, or removes the idle ones, and pushes it with the deploy key.
+description: Clones the previews repo with the deploy key, updates its Change previews with `bun run update:previews` from the checked-out code, and pushes it. Needs Bun.
 
 inputs:
   deploy-key:
@@ -8,37 +8,19 @@ inputs:
   repository:
     description: The previews repo's address.
     required: true
-  pull-request-number:
-    description: The PR whose Change preview this is.
-    default: ""
-  preview:
-    description: The folder of the built Change preview. Left empty, the Change preview is removed.
-    default: ""
-  remove-idle-previews:
-    description: When "true", removes the Change previews idle for 7 days instead of one PR's. Needs Bun.
-    default: "false"
-  message:
-    description: The commit message.
+  update:
+    description: The arguments `bun run update:previews` takes after the clone, such as `remove 55`.
     required: true
-
-outputs:
-  removed-pull-requests:
-    description: With remove-idle-previews, the PRs whose Change previews were removed, separated by spaces.
-    value: ${{ steps.update.outputs.removed-pull-requests }}
 
 runs:
   using: composite
   steps:
     - name: Update the Change previews and push them
-      id: update
       shell: bash
       env:
         PREVIEWS_DEPLOY_KEY: ${{ inputs.deploy-key }}
         PREVIEWS_REPOSITORY: ${{ inputs.repository }}
-        PULL_REQUEST_NUMBER: ${{ inputs.pull-request-number }}
-        PREVIEW: ${{ inputs.preview }}
-        REMOVE_IDLE_PREVIEWS: ${{ inputs.remove-idle-previews }}
-        MESSAGE: ${{ inputs.message }}
+        UPDATE: ${{ inputs.update }}
       run: |
         if [ -z "$PREVIEWS_DEPLOY_KEY" ]; then
           echo "::error::The PREVIEWS_DEPLOY_KEY secret isn't set, so no Change preview can be pushed to the previews repo. Setting it up is https://github.com/joshuatreeshakespeare/website/issues/50"
@@ -50,22 +32,8 @@ runs:
         mkdir -p ~/.ssh
         echo "github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl" >> ~/.ssh/known_hosts
         git clone --filter=blob:none "$PREVIEWS_REPOSITORY" "$RUNNER_TEMP/previews"
-        if [ "$REMOVE_IDLE_PREVIEWS" = true ]; then
-          bun "$GITHUB_WORKSPACE/scripts/remove-idle-change-previews.ts" "$RUNNER_TEMP/previews" "$RUNNER_TEMP/removed-previews"
-        else
-          rm -rf "$RUNNER_TEMP/previews/pr-$PULL_REQUEST_NUMBER"
-          if [ -n "$PREVIEW" ]; then
-            cp -R "$PREVIEW" "$RUNNER_TEMP/previews/pr-$PULL_REQUEST_NUMBER"
-          fi
-        fi
-        printf 'User-agent: *\nDisallow: /\n' > "$RUNNER_TEMP/previews/robots.txt"
-        touch "$RUNNER_TEMP/previews/.nojekyll"
-        cd "$RUNNER_TEMP/previews"
-        git config user.name "github-actions[bot]"
-        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-        git add --all
-        git diff --cached --quiet || git commit --quiet --message "$MESSAGE"
-        git push origin HEAD
-        if [ "$REMOVE_IDLE_PREVIEWS" = true ]; then
-          echo "removed-pull-requests=$(cat "$RUNNER_TEMP/removed-previews")" >> "$GITHUB_OUTPUT"
-        fi
+        git -C "$RUNNER_TEMP/previews" config user.name "github-actions[bot]"
+        git -C "$RUNNER_TEMP/previews" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        read -ra update <<< "$UPDATE"
+        bun run --silent update:previews "$RUNNER_TEMP/previews" "${update[@]}"
+        git -C "$RUNNER_TEMP/previews" push origin HEAD

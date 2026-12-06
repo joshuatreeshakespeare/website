@@ -55,8 +55,7 @@ jobs:
         with:
           deploy-key: ${{ secrets.PREVIEWS_DEPLOY_KEY }}
           repository: ${{ env.PREVIEWS_REPOSITORY }}
-          pull-request-number: ${{ github.event.pull_request.number }}
-          message: "Remove the Change preview of #${{ github.event.pull_request.number }}"
+          update: remove ${{ github.event.pull_request.number }}
       - name: Comment that the Change preview was removed
         env:
           GH_TOKEN: ${{ github.token }}
