@@ -29,7 +29,7 @@ export function selectRelease(tool: ReleasedTool, versionFile: string, platform:
   return { version, fileName, expectedHash, downloadUrl: releaseDownloadUrl(tool, version, fileName) };
 }
 
-function listed(items: string[]): string {
+export function listed(items: string[]): string {
   return `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
 }
 
