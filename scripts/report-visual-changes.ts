@@ -6,8 +6,15 @@ import { buildSite } from "../harness/build-site.ts";
 import { pagePathsIn, serveFolder } from "../harness/built-folder.ts";
 import { comparePage, type Shoot } from "../harness/compare-page.ts";
 import { compareScreenshots } from "../harness/compare-screenshots.ts";
+import { readChangedPaths } from "../harness/changed-paths.ts";
+import type { ListedPage } from "../harness/content-change-pages.ts";
 import { git } from "../harness/git.ts";
-import { hasUnintendedVisualChange, matchIntendedChanges, parseIntendedChanges } from "../harness/intended-changes.ts";
+import {
+  declareIntendedChanges,
+  hasUnintendedVisualChange,
+  matchIntendedChanges,
+} from "../harness/intended-changes.ts";
+import { listPages } from "../harness/list-pages.ts";
 import { pageUrl } from "../harness/page-paths.ts";
 import { pairPages, type PagePair } from "../harness/page-pairs.ts";
 import { hugo as hugoRelease } from "../harness/hugo-release.ts";
@@ -23,25 +30,28 @@ const changePort = 4812;
 const mainUrl = `http://localhost:${mainPort}/`;
 const changeUrl = `http://localhost:${changePort}/`;
 
-async function buildMain(scratch: string): Promise<MainSite> {
+type BuiltMain = { mainSite: MainSite; listedPages: ListedPage[] };
+
+async function buildMain(scratch: string): Promise<BuiltMain> {
   const source = join(scratch, "main-source");
   await git(["worktree", "add", "--detach", source, base]);
   try {
     const versionFile = pinnedVersionFile(hugoRelease, source);
     if (!(await versionFile.exists())) {
-      return "nothing to build";
+      return { mainSite: "nothing to build", listedPages: [] };
     }
     const hugo = await pinnedBinary(hugoRelease, await versionFile.text());
     await buildSite(hugo, ["--source", source, "--destination", join(scratch, "main"), "--baseURL", mainUrl]);
-    return "built";
+    return { mainSite: "built", listedPages: await listPages(hugo, ["--source", source]) };
   } finally {
     await git(["worktree", "remove", "--force", source]);
   }
 }
 
-async function buildChange(scratch: string): Promise<void> {
+async function buildChange(scratch: string): Promise<ListedPage[]> {
   const hugo = await pinnedBinary(hugoRelease, await pinnedVersionFile(hugoRelease).text());
   await buildSite(hugo, ["--destination", join(scratch, "change"), "--baseURL", changeUrl]);
+  return listPages(hugo);
 }
 
 async function saveImages(images: Record<string, Buffer>): Promise<void> {
@@ -80,13 +90,18 @@ async function publishReport(report: string): Promise<void> {
 
 await rm(reportFolder, { recursive: true, force: true });
 const scratch = await mkdtemp(join(tmpdir(), "visual-changes-"));
-const mainSite = await buildMain(scratch);
-await buildChange(scratch);
+const { mainSite, listedPages: mainListedPages } = await buildMain(scratch);
+const changeListedPages = await buildChange(scratch);
 const mainPages = mainSite === "built" ? pagePathsIn(join(scratch, "main")) : [];
 const servers = [serveFolder(join(scratch, "main"), mainPort), serveFolder(join(scratch, "change"), changePort)];
 const pages = await comparePages(pairPages(mainPages, pagePathsIn(join(scratch, "change"))));
 servers.forEach((server) => server.stop());
-const match = matchIntendedChanges(pages, parseIntendedChanges(process.env.PULL_REQUEST_DESCRIPTION ?? ""));
+const intendedPages = declareIntendedChanges({
+  changedPaths: await readChangedPaths(base, git),
+  description: process.env.PULL_REQUEST_DESCRIPTION ?? "",
+  listedPages: [...mainListedPages, ...changeListedPages],
+});
+const match = matchIntendedChanges(pages, intendedPages);
 await publishReport(formatVisualChangeReport({ mainSite, ...match }));
 if (hasUnintendedVisualChange(match)) {
   process.exitCode = 1;
