@@ -44,4 +44,13 @@ describe("removedComment", () => {
         "https://github.com/joshuatreeshakespeare/website/actions/workflows/rebuild-change-preview.yml\n",
     );
   });
+
+  test("says the Change preview was removed when someone ran the remove workflow", () => {
+    expect(removedComment("by hand")).toBe(
+      "<!-- change-preview -->\n" +
+        "The Change preview of this pull request was removed because someone ran the remove-change-preview workflow.\n\n" +
+        "To bring it back, run the rebuild-change-preview workflow with this pull request's number: " +
+        "https://github.com/joshuatreeshakespeare/website/actions/workflows/rebuild-change-preview.yml\n",
+    );
+  });
 });

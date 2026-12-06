@@ -22,11 +22,12 @@ export function forkComment(): string {
   );
 }
 
-export type RemovalReason = "closed" | "idle";
+export type RemovalReason = "closed" | "idle" | "by hand";
 
 const removalReasons: Record<RemovalReason, string> = {
   closed: "the pull request was merged or closed",
   idle: `it wasn't rebuilt for ${idleDays} days`,
+  "by hand": "someone ran the remove-change-preview workflow",
 };
 
 const rebuildWorkflowUrl =
