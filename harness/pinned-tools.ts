@@ -1,5 +1,5 @@
 import { hugoReleaseDownloadUrl, hugoVersionFileFrom, pinnedHugoVersion } from "./hugo-release.ts";
-import type { Download } from "./install-hugo.ts";
+import type { Download } from "./download.ts";
 
 export type PinnedTool = {
   repository: string;

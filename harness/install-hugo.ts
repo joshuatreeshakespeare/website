@@ -1,7 +1,7 @@
+import type { Download } from "./download.ts";
 import { hugoInstallDirectory, selectHugoRelease, type Platform } from "./hugo-release.ts";
 import { refuseUnlessHashMatches } from "./release-hash.ts";
 
-export type Download = (url: string) => Promise<Uint8Array>;
 export type Unpack = (fileName: string, file: Uint8Array, destination: string) => Promise<void>;
 
 export async function installHugo(

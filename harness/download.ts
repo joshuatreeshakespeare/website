@@ -1,4 +1,4 @@
-import type { Download } from "./install-hugo.ts";
+export type Download = (url: string) => Promise<Uint8Array>;
 
 export const download: Download = async (url) => {
   const response = await fetch(url);

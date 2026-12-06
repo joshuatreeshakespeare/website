@@ -1,4 +1,4 @@
-import type { Download } from "./install-hugo.ts";
+import type { Download } from "./download.ts";
 import type { PinBump } from "./pin-bumps.ts";
 import { pinnedTools } from "./pinned-tools.ts";
 
