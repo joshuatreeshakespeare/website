@@ -102,9 +102,18 @@ bun run act workflow_dispatch -e /tmp/rebuild.json -W .github/workflows/rebuild-
   --container-options "-v $HOME/previews-stand-in:/previews-stand-in"
 ```
 
+To run "Remove preview", give act a `workflow_dispatch` event naming a pull request whose `pr-<number>/` is in the stand-in. It runs the code act copies from your working tree, so it needs neither the bare clone nor the `--env` lines. It prints `Remove the Change preview of #<number>`, its push ends with `HEAD -> main`, and its comment step prints the removed comment, then fails, as below. Name a pull request with no Change preview and it prints `Everything up-to-date` and comments nothing.
+
+```sh
+echo '{"inputs":{"pull-request-number":"55"}}' > /tmp/remove.json
+bun run act workflow_dispatch -e /tmp/remove.json -W .github/workflows/remove-change-preview.yml \
+  --var PREVIEWS_REPOSITORY=/previews-stand-in/website-previews.git \
+  --container-options "-v $HOME/previews-stand-in:/previews-stand-in"
+```
+
 Delete the stand-ins, the throwaway clone and the artifact folder afterwards.
 
 ## What can't run locally
 
 - **Uploading artifacts**: without `--artifact-server-path`, `actions/upload-artifact` fails with `Unable to get the ACTIONS_RUNTIME_TOKEN env variable`, because only GitHub's runner hands it the token for GitHub's artifact store, and with it the pinned v7 is refused as above. In `checks` it's `continue-on-error`, so the job still succeeds; `bun run report:visual-changes` writes the same images into `visual-changes/` when you want them.
-- **Pushing, commenting or opening issues**: with no token, any step that calls the GitHub API as the workflow fails. `checks` has none; `bump-pins` and `check-outside-links` do, so run their scripts with `--dry-run` instead of running them under act. `change-preview`'s and `remove-idle-change-previews`' comment steps fail the same way, after printing the comment, `rebuild-change-preview` fails at the step that asks GitHub about the pull request, and `change-preview-fork` does nothing but comment.
+- **Pushing, commenting or opening issues**: with no token, any step that calls the GitHub API as the workflow fails. `checks` has none; `bump-pins` and `check-outside-links` do, so run their scripts with `--dry-run` instead of running them under act. `change-preview`'s, `remove-change-preview`'s and `remove-idle-change-previews`' comment steps fail the same way, after printing the comment, `rebuild-change-preview` fails at the step that asks GitHub about the pull request, and `change-preview-fork` does nothing but comment.
