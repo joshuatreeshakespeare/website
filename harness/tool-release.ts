@@ -1,4 +1,5 @@
 import type { Download } from "./download.ts";
+import { listed } from "./listed.ts";
 
 export type Platform = { os: string; arch: string };
 
@@ -32,10 +33,6 @@ export function selectRelease(tool: ReleasedTool, versionFile: string, platform:
   }
   const [expectedHash = ""] = checksumLine.split("  ");
   return { version, fileName, expectedHash, downloadUrl: releaseDownloadUrl(tool, version, fileName) };
-}
-
-export function listed(items: string[]): string {
-  return `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
 }
 
 export function checksumLineFor(checksumLines: string[], fileName: string): string | undefined {

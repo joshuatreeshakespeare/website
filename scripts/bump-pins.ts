@@ -6,7 +6,7 @@ import { openPinBump } from "../harness/open-pin-bump.ts";
 import { pinBumpChange } from "../harness/pin-bump-change.ts";
 import { decidePinBumps, type LatestReleaseTags, type Pins } from "../harness/pin-bumps.ts";
 import { pinnedToolNames, pinnedTools } from "../harness/pinned-tools.ts";
-import { listed } from "../harness/tool-release.ts";
+import { listed } from "../harness/listed.ts";
 
 const dryRun = process.argv.includes("--dry-run");
 const pins = {} as Pins;
