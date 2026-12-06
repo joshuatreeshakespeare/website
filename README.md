@@ -18,7 +18,7 @@ A page is built from sections, each a full-width band:
 - `{{< coming-soon title="..." />}}` says mailing-list sign-up is coming soon, with the Facebook link. Written `{{< coming-soon >}}` ... `{{< /coming-soon >}}`, it shows its words before that message.
 - `{{< facebook title="..." >}}` shows the Facebook icon, linked.
 
-Inside a section, `{{< contact >}}` writes the contact address, linked to send it an email, and `{{< zeffy >}}` writes the Zeffy link.
+Inside a section, `{{< contact >}}` writes the contact address, linked to send it an email (`text="..."` names the link instead, and `subject="..."` fills in the email's subject), `{{< address >}}` writes the street address, and `{{< zeffy >}}` writes the Zeffy link.
 
 Each also takes a `look`: `story`, `cast`, `about`, `contact`, `peach`, `board-title`, `board`, `partners`, `workshop` or `subscribe`. A section can't hold another section.
 
