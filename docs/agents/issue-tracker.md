@@ -15,13 +15,13 @@ Issues and specs for this repo live in its GitHub Issues, `joshuatreeshakespeare
 
 Work is tracked on the org's public [Website project](https://github.com/orgs/joshuatreeshakespeare/projects/1). Every issue in this repo joins it, and its Status says how far along the work is. The triage labels still say who can pick it up.
 
-| Status      | Meaning                                             | Moved by                    |
-| ----------- | --------------------------------------------------- | --------------------------- |
-| Backlog     | Needs triage, more info, or splitting into tickets  | GitHub, when an issue joins |
-| Ready       | Labelled `ready-for-agent` or `ready-for-human`     | Whoever applies the label   |
-| In progress | Being worked on                                     | You, when work starts       |
-| In review   | Its draft pull request is open                      | You, when the PR opens      |
-| Done        | Closed, including closed as not planned (`wontfix`) | GitHub, on close or merge   |
+| Status      | Meaning                                             | Moved by                                        |
+| ----------- | --------------------------------------------------- | ----------------------------------------------- |
+| Backlog     | Needs triage, more info, or splitting into tickets  | GitHub, when an issue joins                     |
+| Ready       | Labelled `ready-for-agent` or `ready-for-human`     | Whoever applies the label, or reopens the issue |
+| In progress | Being worked on                                     | You, when work starts                           |
+| In review   | Its draft pull request is open                      | You, when the PR opens                          |
+| Done        | Closed, including closed as not planned (`wontfix`) | GitHub, on close or merge                       |
 
 Issue types decide the view. A **Task** is a ticket and shows in the Board view, where In progress holds at most two: one agent ticket and one human ticket. A **Feature** is a spec or an initiative and shows in the Roadmap view, with its sub-issues' progress. Every card is a real issue; the board holds no draft items, because they'd bypass the public-repo rule below.
 
