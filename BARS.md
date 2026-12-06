@@ -17,7 +17,7 @@ A Bar that may only rise writes `- Ratchet: <the level it has reached>` in place
 
 ### No accessibility violations
 
-- Measure: violations axe finds on each page of the fixture site, at desktop and mobile widths
+- Measure: violations axe finds on each page of the real built site and the fixture site, at desktop and mobile widths
 - Threshold: 0
 - Checks: `site-tests/accessibility.spec.ts`
 - Runs: Developer change only
@@ -26,7 +26,7 @@ A Bar that may only rise writes `- Ratchet: <the level it has reached>` in place
 
 ### HTML passes html-validate
 
-- Measure: messages from html-validate's recommended rules on each page of the fixture site
+- Measure: messages from html-validate's recommended rules on each page of the real built site and the fixture site
 - Threshold: 0
 - Checks: `site-tests/valid-html.spec.ts`
 - Runs: Developer change only
@@ -35,7 +35,7 @@ A Bar that may only rise writes `- Ratchet: <the level it has reached>` in place
 
 ### No requests to other domains
 
-- Measure: requests each page of the fixture site makes to another domain
+- Measure: requests each page of the real built site and the fixture site makes to another domain
 - Threshold: 0
 - Checks: `site-tests/other-domains.spec.ts`
 - Runs: Developer change only
@@ -53,7 +53,7 @@ A Bar that may only rise writes `- Ratchet: <the level it has reached>` in place
 
 ### Out of search engines until the switchover
 
-- Measure: pages without `noindex`, and a `robots.txt` that doesn't disallow every crawler, while `searchable` is `false`
+- Measure: pages of the real built site and the fixture site without `noindex`, and a `robots.txt` that doesn't disallow every crawler, while `searchable` is `false`
 - Threshold: 0
 - Checks: `site-tests/search-engines.spec.ts`
 - Runs: Developer change only
