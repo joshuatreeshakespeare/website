@@ -8,3 +8,9 @@ test("every page says noindex while the site isn't searchable", async ({ page })
     await expect.soft(page.locator('meta[name="robots"]'), path).toHaveAttribute("content", "noindex");
   }
 });
+
+test("robots.txt disallows every crawler while the site isn't searchable", async ({ request }) => {
+  const response = await request.get(new URL("robots.txt", siteUrl(unsearchableSite)).href);
+
+  expect(await response.text()).toMatch(/^User-agent: \*\nDisallow: \/$/m);
+});

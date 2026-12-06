@@ -2,6 +2,7 @@ baseURL = "https://joshuatreeshakespeare.github.io/website/"
 locale = "en-US"
 title = "Joshua Tree Shakespeare Company"
 disableKinds = ["taxonomy", "term", "rss", "sitemap"]
+enableRobotsTXT = true
 
 [params]
 searchable = false
