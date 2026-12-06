@@ -91,8 +91,6 @@ The Joshua Tree Shakespeare Company aims to inspire, educate, and unite desert c
 
 {{< /columns >}}
 
-{{< coming-soon title="Subscribe" look="peach" >}}
-
 {{< band title="Contact Us" look="contact" >}}
 
 ### Better yet, see us in person!
