@@ -22,6 +22,12 @@ describe("findUnresolvedReferences", () => {
     expect(findUnresolvedReferences(site, baseUrl)).toEqual([{ page: "/about/", reference: "cast.jpg" }]);
   });
 
+  test("accepts a link to an address the 404 page deliberately answers", () => {
+    const site = { "index.html": '<a href="/website/m/">Sign in</a>' };
+
+    expect(findUnresolvedReferences(site, baseUrl, ["m/"])).toEqual([]);
+  });
+
   test("ignores a link to another site", () => {
     const site = { "index.html": '<a href="https://www.zeffy.com/en-US/donation-form/jtsc">Donate</a>' };
 

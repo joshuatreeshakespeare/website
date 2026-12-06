@@ -8,14 +8,21 @@ function builtFilesServedFor(url: URL, base: URL): string[] {
   return [path, `${folder}index.html`];
 }
 
-function resolves(url: URL, site: BuiltSite, base: URL): boolean {
+function resolves(url: URL, site: BuiltSite, base: URL, answeredBy404: string[]): boolean {
   if (url.origin !== base.origin) return true;
+  if (answeredBy404.some((address) => url.pathname === new URL(address, base).pathname)) return true;
   return url.pathname.startsWith(base.pathname) && builtFilesServedFor(url, base).some((file) => file in site);
 }
 
-export function findUnresolvedReferences(site: BuiltSite, baseUrl: string): UnresolvedReference[] {
+export function findUnresolvedReferences(
+  site: BuiltSite,
+  baseUrl: string,
+  answeredBy404: string[] = [],
+): UnresolvedReference[] {
   const base = new URL(baseUrl);
-  return pageReferences(site).filter((pageReference) => !resolves(referenceUrl(pageReference, base), site, base));
+  return pageReferences(site).filter(
+    (pageReference) => !resolves(referenceUrl(pageReference, base), site, base, answeredBy404),
+  );
 }
 
 export function describeUnresolvedReference({ page, reference }: UnresolvedReference): string {
