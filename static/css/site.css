@@ -858,7 +858,7 @@ img {
 
 .band:not(.band-contact) > .mail-form-message {
   max-width: 725px;
-  margin: 0 auto;
+  margin: 24px auto 0;
 }
 
 .facebook {
