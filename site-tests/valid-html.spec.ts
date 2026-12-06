@@ -5,19 +5,16 @@ import { builtPagePaths, siteUrl, unsearchableSite } from "./sites.ts";
 
 const htmlValidate = new HtmlValidate({ extends: ["html-validate:recommended"] });
 
-test("every page's HTML passes html-validate", async ({ request }) => {
-  for (const path of builtPagePaths(unsearchableSite)) {
+for (const path of builtPagePaths(unsearchableSite)) {
+  test(`${path}'s HTML passes html-validate`, async ({ request }) => {
     const response = await request.get(pageUrl(path, siteUrl(unsearchableSite)));
 
     const { results } = await htmlValidate.validateString(await response.text(), path);
 
-    expect
-      .soft(
-        results.flatMap(({ messages }) =>
-          messages.map(({ line, ruleId, message }) => `line ${line}: ${ruleId}: ${message}`),
-        ),
-        path,
-      )
-      .toEqual([]);
-  }
-});
+    expect(
+      results.flatMap(({ messages }) =>
+        messages.map(({ line, ruleId, message }) => `line ${line}: ${ruleId}: ${message}`),
+      ),
+    ).toEqual([]);
+  });
+}
