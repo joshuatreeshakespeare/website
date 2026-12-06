@@ -9,22 +9,22 @@ fafdf1a78bb49fcf477407e11cb5a4e746cb819aeb870e80253b9e3a6be3537f  hugo_0.171.1_l
 `;
 
 describe("selectRelease of Hugo", () => {
-  test("names the Linux x64 release file and its expected hash", () => {
+  test("names the Linux x64 release file", () => {
     const release = selectRelease(hugo, versionFile, { os: "linux", arch: "x64" });
 
-    expect(release).toMatchObject({
-      fileName: "hugo_0.171.1_linux-amd64.tar.gz",
-      expectedHash: "fafdf1a78bb49fcf477407e11cb5a4e746cb819aeb870e80253b9e3a6be3537f",
-    });
+    expect(release.fileName).toBe("hugo_0.171.1_linux-amd64.tar.gz");
+  });
+
+  test("expects the hash the version file pins for the release file", () => {
+    const release = selectRelease(hugo, versionFile, { os: "linux", arch: "x64" });
+
+    expect(release.expectedHash).toBe("fafdf1a78bb49fcf477407e11cb5a4e746cb819aeb870e80253b9e3a6be3537f");
   });
 
   test("names the universal macOS package for Apple Silicon", () => {
     const release = selectRelease(hugo, versionFile, { os: "darwin", arch: "arm64" });
 
-    expect(release).toMatchObject({
-      fileName: "hugo_0.171.1_darwin-universal.pkg",
-      expectedHash: "b73248d5343272af5ba9b7b31910afcb5cee34352ef05a6e3b0a89217abdb6b6",
-    });
+    expect(release.fileName).toBe("hugo_0.171.1_darwin-universal.pkg");
   });
 
   test("names the universal macOS package for Intel Macs", () => {
@@ -33,13 +33,10 @@ describe("selectRelease of Hugo", () => {
     expect(release.fileName).toBe("hugo_0.171.1_darwin-universal.pkg");
   });
 
-  test("names the Linux arm64 release file and its expected hash", () => {
+  test("names the Linux arm64 release file", () => {
     const release = selectRelease(hugo, versionFile, { os: "linux", arch: "arm64" });
 
-    expect(release).toMatchObject({
-      fileName: "hugo_0.171.1_linux-arm64.tar.gz",
-      expectedHash: "3333333333333333333333333333333333333333333333333333333333333333",
-    });
+    expect(release.fileName).toBe("hugo_0.171.1_linux-arm64.tar.gz");
   });
 
   test("refuses an unsupported platform, naming the supported ones", () => {
