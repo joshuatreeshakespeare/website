@@ -63,3 +63,9 @@ test("the auditions page's Sign Up Now link mails the contact setting about audi
     "mailto:fixture-contact@example.org?subject=Romeo%20and%20Juliet%20Auditions",
   );
 });
+
+test("the auditions page shows the address setting", async ({ page }) => {
+  await page.goto(new URL("romeo-%26-juliet-auditions", siteUrl(unsearchableSite)).href);
+
+  await expect(page.getByRole("main")).toContainText("1 Fixture Street, Fixture Town");
+});
