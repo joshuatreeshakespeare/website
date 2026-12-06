@@ -326,18 +326,18 @@ img {
 }
 
 .band-cast {
+  padding: 124px calc(max(var(--gutter), (100% - var(--band-width)) / 2) + 24px);
   background: var(--peach);
 }
 
 .band-cast .columns {
-  grid-template-columns: 1fr 2fr;
-  gap: 24px;
+  grid-template-columns: calc((100% + 40px) / 3 - 40px) 1fr;
+  gap: 40px;
   align-items: center;
 }
 
 .band-cast h2 {
-  margin: 0;
-  padding: 0 24px;
+  margin: 0 0 132px;
   font-family: "Fredoka One", Arial, sans-serif;
   font-size: 28px;
   font-weight: 400;
@@ -1016,11 +1016,7 @@ img {
   }
 
   .band-cast .columns {
-    gap: 172px;
-  }
-
-  .band-cast h2 {
-    padding: 0;
+    gap: 40px;
   }
 
   .band-board .column:has(img) {
