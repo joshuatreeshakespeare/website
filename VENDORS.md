@@ -2,7 +2,7 @@
 
 Every Vendor the New site or its checks depend on: an outside company whose hosted service or closed tool we rely on, free or not. Open-source packages aren't listed here; they're reviewed in the pull request that adds them. Open-source code the company runs itself isn't a Vendor.
 
-`bun run check:vendors` fails when a workflow, script, the harness, the site tests, the site's templates and scripts, or `hugo.toml` reaches an address whose host no Vendor lists, or uses an Action whose publisher no Vendor lists. It names the file, the address or Action, and this register. The words under `content/` aren't scanned: a link to a partner's site isn't depending on a Vendor, and the no-other-domain Bar in [BARS.md](BARS.md) already fails any page that loads from another domain. Addresses that are only examples or local (`localhost`, `example.org`) and the site's own address aren't Vendors.
+`bun run check:vendors` fails when a workflow, script, the harness, the site tests, the site's templates and scripts, or `hugo.toml` reaches an address whose host no Vendor lists, uses an Action whose publisher no Vendor lists, or when `.actrc` names a runner image whose registry no Vendor lists. It names the file, the address, Action or image, and this register. The words under `content/` aren't scanned: a link to a partner's site isn't depending on a Vendor, and the no-other-domain Bar in [BARS.md](BARS.md) already fails any page that loads from another domain. Addresses that are only examples or local (`localhost`, `example.org`) and the site's own address aren't Vendors.
 
 ## Proposing a Vendor
 

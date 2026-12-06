@@ -44,7 +44,7 @@ A Bar that may only rise writes `- Ratchet: <the level it has reached>` in place
 
 ### Every Vendor is registered
 
-- Measure: addresses and Action publishers in the workflows, scripts, harness, site tests, templates, site scripts and `hugo.toml` that no Vendor in VENDORS.md lists
+- Measure: addresses and Action publishers in the workflows, scripts, harness, site tests, templates, site scripts and `hugo.toml`, and runner image registries in `.actrc`, that no Vendor in VENDORS.md lists
 - Threshold: 0
 - Checks: `check:vendors`
 - Runs: Every change
