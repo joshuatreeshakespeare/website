@@ -1,0 +1,48 @@
+name: remove-change-preview
+
+# Runs only the code this workflow was started from, never a PR's. A PR with no Change preview is left as it is.
+on:
+  workflow_dispatch:
+    inputs:
+      pull-request-number:
+        description: The PR whose Change preview to remove
+        required: true
+        type: number
+
+permissions: {}
+
+env:
+  PREVIEWS_REPOSITORY: ${{ vars.PREVIEWS_REPOSITORY || 'https://github.com/joshuatreeshakespeare/website-previews.git' }}
+
+concurrency:
+  group: change-preview-${{ inputs.pull-request-number }}
+  cancel-in-progress: true
+
+jobs:
+  remove-change-preview:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: .bun-version
+      - name: Remove the Change preview from the previews repo
+        uses: ./.github/actions/update-previews
+        with:
+          client-id: ${{ vars.PREVIEWS_APP_CLIENT_ID }}
+          private-key: ${{ secrets.PREVIEWS_APP_PRIVATE_KEY }}
+          repository: ${{ env.PREVIEWS_REPOSITORY }}
+          update: remove ${{ inputs.pull-request-number }} ${{ runner.temp }}/removed-previews
+      - name: Comment that the Change preview was removed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          for pull_request_number in $(cat "$RUNNER_TEMP/removed-previews"); do
+            bun run comment:change-preview "$pull_request_number" --removed-by-hand
+          done
