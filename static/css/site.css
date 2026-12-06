@@ -388,13 +388,19 @@ img {
 }
 
 .band-peach {
+  padding: 124px calc(max(var(--gutter), (100% - var(--band-width)) / 2) + 24px) 125px;
   background: var(--peach);
 }
 
 .band-peach .band-title {
-  margin-bottom: 32px;
+  margin-bottom: 7px;
   text-align: left;
   color: rgb(22 22 22);
+}
+
+.band-peach p {
+  margin: 0;
+  line-height: 28px;
 }
 
 .band-peach p a {
@@ -995,6 +1001,14 @@ img {
 
   .band-announcement {
     padding: 24px 0;
+  }
+
+  .band-peach {
+    padding: 80px 48px 104px;
+  }
+
+  .band-peach .band-title {
+    margin-bottom: 8px;
   }
 
   .band-call {
