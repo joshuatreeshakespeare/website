@@ -1,19 +1,6 @@
-export type BuiltSite = Record<string, string>;
+import { type BuiltSite, type PageReference, pageReferences, referenceUrl } from "./built-site.ts";
 
-export type UnresolvedReference = { page: string; reference: string };
-
-function referencesOn(html: string): string[] {
-  const references: string[] = [];
-  const collect = (attribute: string) => ({
-    element: (element: HTMLRewriterTypes.Element) => void references.push(element.getAttribute(attribute) ?? ""),
-  });
-  new HTMLRewriter().on("a[href]", collect("href")).on("img[src]", collect("src")).transform(html);
-  return references;
-}
-
-function pagePath(filePath: string): string {
-  return `/${filePath.replace(/index\.html$/, "")}`;
-}
+export type UnresolvedReference = PageReference;
 
 function builtFilesServedFor(url: URL, base: URL): string[] {
   const path = decodeURIComponent(url.pathname.slice(base.pathname.length));
@@ -28,12 +15,7 @@ function resolves(url: URL, site: BuiltSite, base: URL): boolean {
 
 export function findUnresolvedReferences(site: BuiltSite, baseUrl: string): UnresolvedReference[] {
   const base = new URL(baseUrl);
-  return Object.entries(site).flatMap(([filePath, html]) => {
-    const pageUrl = new URL(pagePath(filePath).slice(1), base);
-    return referencesOn(html)
-      .filter((reference) => !resolves(new URL(reference, pageUrl), site, base))
-      .map((reference) => ({ page: pagePath(filePath), reference }));
-  });
+  return pageReferences(site).filter((pageReference) => !resolves(referenceUrl(pageReference, base), site, base));
 }
 
 export function describeUnresolvedReference({ page, reference }: UnresolvedReference): string {

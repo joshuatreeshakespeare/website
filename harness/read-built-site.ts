@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import type { BuiltSite } from "./internal-links.ts";
+import type { BuiltSite } from "./built-site.ts";
 
 export async function readBuiltSite(folder: string): Promise<BuiltSite> {
   const site: BuiltSite = {};
