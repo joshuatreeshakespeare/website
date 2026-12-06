@@ -43,7 +43,7 @@ jobs:
           repository: ${{ env.PREVIEWS_REPOSITORY }}
           pull-request-number: ${{ github.event.pull_request.number }}
           preview: public
-          message: Build the Change preview of #${{ github.event.pull_request.number }} from ${{ github.event.pull_request.head.sha }}
+          message: "Build the Change preview of #${{ github.event.pull_request.number }} from ${{ github.event.pull_request.head.sha }}"
       - name: Comment the Change preview's address
         env:
           GH_TOKEN: ${{ github.token }}
@@ -66,4 +66,4 @@ jobs:
           deploy-key: ${{ secrets.PREVIEWS_DEPLOY_KEY }}
           repository: ${{ env.PREVIEWS_REPOSITORY }}
           pull-request-number: ${{ github.event.pull_request.number }}
-          message: Remove the Change preview of #${{ github.event.pull_request.number }}
+          message: "Remove the Change preview of #${{ github.event.pull_request.number }}"
