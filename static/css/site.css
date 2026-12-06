@@ -971,8 +971,21 @@ img {
     padding: 0;
   }
 
-  .band-about .column:last-child {
-    text-align: left;
+  .band-contact .column:last-child,
+  .mail-form-heading {
+    text-align: center;
+  }
+
+  .mail-form-subscribe {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .mail-form-subscribe .mail-send button,
+  .band-subscribe .mail-send button {
+    justify-content: center;
+    width: 100%;
+    max-width: none;
   }
 
   .band-about h3 {
