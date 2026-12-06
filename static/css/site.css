@@ -1015,6 +1015,31 @@ img {
     order: -1;
   }
 
+  .band-board-title {
+    padding-bottom: 20px;
+  }
+
+  .band-board-title h1 {
+    font-size: 25px;
+  }
+
+  .band-board {
+    padding-top: 20px;
+    padding-bottom: 0;
+  }
+
+  .band-board p:has(img) {
+    margin: 0;
+  }
+
+  .band-board h2 {
+    margin-bottom: 12px;
+  }
+
+  .band-board:has(+ .band-partners) {
+    padding-bottom: 52px;
+  }
+
   .band-workshop .column:first-child {
     padding: 0;
   }
