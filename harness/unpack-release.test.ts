@@ -46,7 +46,9 @@ describe("unpackTarGz", () => {
     const archive = await standInCutShortLinuxArchive();
     const destination = join(await mkdtemp(join(tmpdir(), "tools-")), "hugo/0.171.1");
 
-    await unpackTarGz("hugo")("hugo_0.171.1_linux-amd64.tar.gz", archive, destination).catch((error: unknown) => error);
+    await expect(unpackTarGz("hugo")("hugo_0.171.1_linux-amd64.tar.gz", archive, destination)).rejects.toThrow(
+      "Failed with exit code",
+    );
 
     expect(await Bun.file(join(destination, "hugo")).exists()).toBe(false);
   });
@@ -64,7 +66,9 @@ describe("unpackTarGz", () => {
     const archive = await standInCutShortLinuxArchive();
     const destination = join(await mkdtemp(join(tmpdir(), "tools-")), "hugo/0.171.1");
 
-    await unpackTarGz("hugo")("hugo_0.171.1_linux-amd64.tar.gz", archive, destination).catch((error: unknown) => error);
+    await expect(unpackTarGz("hugo")("hugo_0.171.1_linux-amd64.tar.gz", archive, destination)).rejects.toThrow(
+      "Failed with exit code",
+    );
 
     expect(await readdir(dirname(destination))).toEqual([]);
   });

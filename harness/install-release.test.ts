@@ -35,10 +35,9 @@ describe("installRelease of Hugo", () => {
   test("unpacks nothing when the download's hash doesn't match", async () => {
     const { unpack, unpacked } = recordingUnpack();
 
-    await installRelease(hugo, versionFile, linux, {
-      download: standInRelease("a tampered release file"),
-      unpack,
-    }).catch(() => {});
+    await expect(
+      installRelease(hugo, versionFile, linux, { download: standInRelease("a tampered release file"), unpack }),
+    ).rejects.toThrow("Refusing hugo_0.171.1_linux-amd64.tar.gz: expected SHA-256");
 
     expect(unpacked).toEqual([]);
   });
