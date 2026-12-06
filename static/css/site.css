@@ -1117,6 +1117,10 @@ img {
     flex-basis: 280px;
   }
 
+  .band:has(.carousel-shown) {
+    padding-bottom: 24px;
+  }
+
   .gallery-2-columns {
     display: flex;
   }
