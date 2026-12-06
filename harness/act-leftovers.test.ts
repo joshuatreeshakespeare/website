@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { namesActGave } from "./act-leftovers.ts";
+import { namesActGave, pinnedRunnerImages } from "./act-leftovers.ts";
 
 describe("namesActGave", () => {
   test("picks act's containers out of `docker ps -a --format '{{.Names}}'`", () => {
@@ -20,5 +20,15 @@ describe("namesActGave", () => {
     const names = namesActGave("");
 
     expect(names).toEqual([]);
+  });
+});
+
+describe("pinnedRunnerImages", () => {
+  test("reads the runner image each platform flag in .actrc maps to", () => {
+    const images = pinnedRunnerImages(
+      "-P ubuntu-latest=ghcr.io/catthehacker/ubuntu:act-24.04@sha256:ec71379920ae\n--container-architecture linux/amd64\n",
+    );
+
+    expect(images).toEqual(["ghcr.io/catthehacker/ubuntu:act-24.04@sha256:ec71379920ae"]);
   });
 });
