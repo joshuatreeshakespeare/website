@@ -46,6 +46,7 @@ describe("isScannedForVendors", () => {
     "assets/js/site.ts",
     "hugo.toml",
     "playwright.config.ts",
+    ".actrc",
   ])("scans %s", (path) => {
     expect(isScannedForVendors(path)).toBe(true);
   });

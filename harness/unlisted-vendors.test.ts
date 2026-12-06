@@ -66,6 +66,37 @@ describe("findUnlistedVendors", () => {
     expect(findUnlistedVendors(files, [github], siteAddress)).toEqual([]);
   });
 
+  test("names the file, the image and the register for a runner image whose registry no Vendor lists", () => {
+    const files = [
+      { path: ".actrc", contents: "-P ubuntu-latest=ghcr.io/catthehacker/ubuntu:act-24.04@sha256:ec71\n" },
+    ];
+
+    expect(findUnlistedVendors(files, [github], siteAddress)).toEqual([
+      ".actrc: pulls the image ghcr.io/catthehacker/ubuntu:act-24.04@sha256:ec71, whose registry ghcr.io VENDORS.md doesn't list",
+    ]);
+  });
+
+  test("finds nothing when a Vendor lists the runner image's registry", () => {
+    const files = [{ path: ".actrc", contents: "-P ubuntu-latest=ghcr.io/catthehacker/ubuntu:act-24.04\n" }];
+    const registry = { ...github, hosts: ["ghcr.io"] };
+
+    expect(findUnlistedVendors(files, [registry], siteAddress)).toEqual([]);
+  });
+
+  test("takes a runner image named without a registry from Docker Hub", () => {
+    const files = [{ path: ".actrc", contents: "-P ubuntu-latest=catthehacker/ubuntu:act-24.04\n" }];
+
+    expect(findUnlistedVendors(files, [github], siteAddress)).toEqual([
+      ".actrc: pulls the image catthehacker/ubuntu:act-24.04, whose registry docker.io VENDORS.md doesn't list",
+    ]);
+  });
+
+  test("looks for runner images only in the act config", () => {
+    const files = [{ path: "README.md", contents: "-P ubuntu-latest=ghcr.io/catthehacker/ubuntu:act-24.04\n" }];
+
+    expect(findUnlistedVendors(files, [github], siteAddress)).toEqual([]);
+  });
+
   test("looks for Actions only in workflows", () => {
     const files = [{ path: "harness/check-outside-links.test.ts", contents: "  uses: number[];\n" }];
 

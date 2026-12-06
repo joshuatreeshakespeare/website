@@ -1,4 +1,4 @@
-import { findActions, findAddresses } from "./vendor-references.ts";
+import { findActions, findAddresses, findRunnerImages } from "./vendor-references.ts";
 import type { Vendor } from "./vendors.ts";
 
 export type ScannedFile = { path: string; contents: string };
@@ -11,6 +11,11 @@ function hostOf(address: string): string {
 
 function publisherOf(action: string): string {
   return action.split("/")[0] as string;
+}
+
+function registryOf(image: string): string {
+  const [first = "", ...rest] = image.split("/");
+  return rest.length > 0 && /[.:]/.test(first) ? first : "docker.io";
 }
 
 function isWorkflow(path: string): boolean {
@@ -32,6 +37,13 @@ function unlistedActions({ path, contents }: ScannedFile, listedPublishers: Set<
     );
 }
 
+function unlistedRunnerImages({ path, contents }: ScannedFile, listedHosts: Set<string>): string[] {
+  if (path !== ".actrc") return [];
+  return findRunnerImages(contents)
+    .filter((image) => !listedHosts.has(registryOf(image)))
+    .map((image) => `${path}: pulls the image ${image}, whose registry ${registryOf(image)} VENDORS.md doesn't list`);
+}
+
 export function findUnlistedVendors(files: ScannedFile[], vendors: Vendor[], siteAddress: string): string[] {
   const listedHosts = new Set([
     ...localOrExampleHosts,
@@ -39,5 +51,9 @@ export function findUnlistedVendors(files: ScannedFile[], vendors: Vendor[], sit
     ...vendors.flatMap((vendor) => vendor.hosts),
   ]);
   const listedPublishers = new Set(vendors.flatMap((vendor) => vendor.actionPublishers));
-  return files.flatMap((file) => [...unlistedAddresses(file, listedHosts), ...unlistedActions(file, listedPublishers)]);
+  return files.flatMap((file) => [
+    ...unlistedAddresses(file, listedHosts),
+    ...unlistedActions(file, listedPublishers),
+    ...unlistedRunnerImages(file, listedHosts),
+  ]);
 }

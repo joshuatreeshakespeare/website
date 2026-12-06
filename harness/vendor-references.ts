@@ -8,7 +8,12 @@ export function findActions(workflow: string): string[] {
     .filter((action) => !action.startsWith("./"));
 }
 
+export function findRunnerImages(actConfig: string): string[] {
+  return [...actConfig.matchAll(/^\s*(?:-P|--platform)[\s=]+[^=\s]+=(\S+)/gm)].map(([, image]) => image as string);
+}
+
 const scannedFolders = [".github/", "hooks/", "scripts/", "harness/", "site-tests/", "layouts/", "assets/"];
+const rootFiles = [".actrc"];
 const rootFileExtensions = [".toml", ".ts", ".js", ".json"];
 const unscannedExtensions = [".md", ".jpg", ".png"];
 
@@ -16,6 +21,6 @@ export function isScannedForVendors(path: string): boolean {
   if (unscannedExtensions.some((extension) => path.endsWith(extension))) return false;
   const isRootFile = !path.includes("/");
   return isRootFile
-    ? rootFileExtensions.some((extension) => path.endsWith(extension))
+    ? rootFiles.includes(path) || rootFileExtensions.some((extension) => path.endsWith(extension))
     : scannedFolders.some((folder) => path.startsWith(folder));
 }
