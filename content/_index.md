@@ -1,5 +1,5 @@
 ---
-title: Joshua Tree Shakespeare Company
+title: JTSC
 description: Experience the magic of live theater at Joshua Tree Shakespeare Company, where we bring Shakespeare's works to life in the stunning desert landscape.
 image: banner.jpg
 menu:
