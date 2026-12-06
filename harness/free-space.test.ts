@@ -14,7 +14,7 @@ describe("freeSpaceRefusal", () => {
     const refusal = freeSpaceRefusal({ bytesFree: 9.6 * gigabyte, bytesNeeded: 15 * gigabyte });
 
     expect(refusal).toBe(
-      "act needs 15.0 GB free to run a workflow, and Docker's folder has 9.6 GB free. `bun run act:clean` removes what act left in Docker; on a Mac, `colima delete --data` frees the whole Colima VM. See docs/agents/running-workflows-locally.md.",
+      "act needs 15.0 GB free to run a workflow, and Docker's folder has 9.6 GB free. `bun run act:clean` removes anything a run that didn't finish left behind. See docs/agents/running-workflows-locally.md.",
     );
   });
 });

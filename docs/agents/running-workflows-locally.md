@@ -16,16 +16,16 @@ act is open source and runs on your machine, so it isn't a Vendor. The runner im
 A run fills Docker's disk quickly: the runner image alone is several GB, and each run adds its own containers and volumes. On a Mac, Docker's disk is Colima's VM, kept in your home folder; when it filled the Mac's disk, the VM went read-only and Docker failed with I/O errors.
 
 - **Before a run**, `bun run act` checks that Docker answers, then refuses to start when the folder Docker keeps its data in has less than 15 GB free, saying how much is free. That folder is your home folder on a Mac and `/var/lib/docker` on Linux.
-- **After every run**, passed or failed, it removes the containers and volumes act created (their names start with `act-`; the tool cache is `act-toolcache`), then exits with act's own exit code. Ctrl-C stops act and still cleans up.
-- **What stays** is the pinned runner image, so the next run doesn't pull it again.
-- **`bun run act:clean`** removes act's containers and volumes and the runner image `.actrc` pins. Run it when you're done with act for a while.
-- **On a Mac, `colima delete --data`** deletes the Colima VM and its container data, Docker's images included, freeing all its space. `colima start` then makes a new, empty one.
+- **After every run**, passed or failed, it leaves nothing behind, then exits with act's own exit code. Ctrl-C stops act and still cleans up.
+  - On a Mac it deletes the Colima VM with its data disk (`colima delete --force --data`), act's Action cache (`~/.cache/act`) and Colima's image cache (`~/Library/Caches/colima`). The VM's disk never gives space back to macOS, so deleting it is the only way to free it. Start Colima again before the next run.
+  - On Linux it removes the containers and volumes act created (their names start with `act-`; the tool cache is `act-toolcache`), the runner image `.actrc` pins, and `~/.cache/act`. Docker Engine keeps running.
+- **`bun run act:clean`** does the same cleanup without a run, for when a run didn't finish, such as when its terminal was closed.
 
 ## What you install
 
 The repo can't install the container runtime. `bun run act` checks that Docker answers first and, if it doesn't, says what to install.
 
-- macOS: `brew bundle` installs Colima and Docker from the `Brewfile`. Run `colima start` before `bun run act`. On Apple Silicon, `colima start --vm-type vz --vz-rosetta` runs the `linux/amd64` image through Rosetta, which is much faster than emulating it.
+- macOS: `brew bundle` installs Colima and Docker from the `Brewfile`. Run `colima start --disk 20` before each `bun run act`, since each run deletes the VM. `--disk 20` caps the VM's disk at 20 GiB instead of Colima's 100: a run peaks at about 8–9 GB. On Apple Silicon, `colima start --disk 20 --vm-type vz --vz-rosetta` runs the `linux/amd64` image through Rosetta, which is much faster than emulating it.
 - Linux: install Docker Engine (<https://docs.docker.com/engine/install/>) and start it.
 
 ## Running `checks`

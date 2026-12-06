@@ -3,7 +3,7 @@ import { homedir } from "node:os";
 import { dockerMissingMessage } from "../harness/docker-missing.ts";
 import { dockerDataFolder, freeSpaceRefusal } from "../harness/free-space.ts";
 import { act } from "../harness/act-release.ts";
-import { removeActLeftovers } from "../harness/act-docker.ts";
+import { removeEverythingActLeft } from "../harness/act-docker.ts";
 import { currentPlatform } from "../harness/platform.ts";
 import { pinnedBinary, pinnedVersionFile } from "../harness/pinned-binary.ts";
 
@@ -44,5 +44,5 @@ const run = Bun.spawn(
 process.on("SIGINT", () => {});
 process.on("SIGTERM", () => {});
 const actExitCode = await run.exited;
-await removeActLeftovers();
+await removeEverythingActLeft(currentPlatform().os, homedir());
 process.exit(actExitCode);
