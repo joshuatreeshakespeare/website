@@ -26,6 +26,14 @@ _Avoid_: Code change, technical change
 A difference in how a page looks between the live New site and a proposed change.
 _Avoid_: Pixel diff, regression, screenshot diff
 
+**Intended change**:
+A Visual change that a proposed change declares it means to make. A proposed change that declares none promises no Visual change at all.
+_Avoid_: Expected diff, allowed change
+
+**Bar**:
+The measurable minimum the New site must meet in one area, such as accessibility or performance. Checks fail any change that falls below it.
+_Avoid_: Harness, standard, gate, guardrail
+
 ## Sites
 
 **Old site**:
@@ -35,3 +43,39 @@ _Avoid_: Current site, GoDaddy site, legacy site
 **New site**:
 The site built from this repo.
 _Avoid_: Hugo site, GitHub site, v2
+
+**Preview site**:
+A copy of the New site as it stands in main, that people can look at before it reaches the Production site. Search engines are asked not to list it.
+_Avoid_: Staging, github.io site, test site
+
+**Change preview**:
+A copy of the New site with one proposed change applied, at its own address, removed when the change is merged or closed. Search engines are asked not to list it.
+_Avoid_: PR preview, preview link, draft site
+
+**Production site**:
+The New site that the public visits at the company's own domain.
+_Avoid_: Live site, prod, DreamHost site
+
+**Release**:
+Putting what the Preview site shows onto the Production site, started by whoever merged. It's done when the Production site's Version stamp matches main.
+_Avoid_: Deploy to prod, ship, publish, promote
+
+**Version stamp**:
+The short commit id every built page carries, naming the commit it was built from.
+_Avoid_: Build number, version, SHA tag
+
+## Growth
+
+**Feature class**:
+A kind of thing the New site does beyond serving pages, such as a form that sends data or sign-in. Each one raises the Bars it touches.
+_Avoid_: Capability, dynamic feature
+
+**Vendor**:
+An outside company whose hosted service or closed tool the New site or its checks depend on, free or not. Open-source code the company runs itself isn't a Vendor.
+_Avoid_: Provider, third party, dependency
+
+## Audience
+
+**Channel**:
+A way people reach the site that the company controls, such as the board email or the supporter newsletter. Visits are counted by Channel, never by person.
+_Avoid_: Source, segment, campaign
