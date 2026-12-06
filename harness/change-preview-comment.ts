@@ -1,4 +1,5 @@
 import { changePreviewUrl } from "./change-preview.ts";
+import { idleDays } from "./idle-change-previews.ts";
 import { shortCommit } from "./short-commit.ts";
 
 const marker = "<!-- change-preview -->\n";
@@ -25,7 +26,7 @@ export type RemovalReason = "closed" | "idle";
 
 const removalReasons: Record<RemovalReason, string> = {
   closed: "the pull request was merged or closed",
-  idle: "it wasn't rebuilt for 7 days",
+  idle: `it wasn't rebuilt for ${idleDays} days`,
 };
 
 const rebuildWorkflowUrl =

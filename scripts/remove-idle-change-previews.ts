@@ -2,7 +2,7 @@ import { rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { changePreviewFolder, changePreviewOfFolder } from "../harness/change-preview.ts";
 import { git } from "../harness/git.ts";
-import { idleChangePreviews } from "../harness/idle-change-previews.ts";
+import { idleChangePreviews, idleDays } from "../harness/idle-change-previews.ts";
 
 const previewsClone = process.argv[2];
 if (previewsClone === undefined) {
@@ -31,7 +31,7 @@ const previews = await Promise.all(
 
 const idle = idleChangePreviews(previews, new Date());
 for (const pullRequestNumber of idle) {
-  console.log(`Removing the Change preview of #${pullRequestNumber}, idle for 7 days`);
+  console.log(`Removing the Change preview of #${pullRequestNumber}, idle for ${idleDays} days`);
   await rm(join(previewsClone, changePreviewFolder(pullRequestNumber)), { recursive: true });
 }
 await writeFile(removedFile, idle.join(" "));
