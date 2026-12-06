@@ -9,5 +9,5 @@
 {{- $controls := slice }}
 {{- range .fields }}{{ $controls = $controls | append (printf (index $fields .) $id) }}{{ end }}
 {{- $heading := "" }}
-{{- with .heading }}{{ $heading = printf "<h3 class=\"mail-form-heading\">%s</h3>" . }}{{ end }}
-{{- return printf "<form class=\"mail-form mail-form-%s\" action=\"mailto:%s\" method=\"get\" data-mail-form>%s<input type=\"hidden\" name=\"subject\" value=\"%s\">%s<p class=\"mail-send\"><button type=\"submit\">%s</button></p></form>" .shape site.Params.contact $heading (.subject | htmlEscape) (delimit $controls "") .button }}
+{{- with .heading }}{{ $heading = printf "<h3 class=\"mail-form-heading\">%s</h3>" (. | htmlEscape) }}{{ end }}
+{{- return printf "<form class=\"mail-form mail-form-%s\" action=\"mailto:%s\" method=\"get\" data-mail-form>%s<input type=\"hidden\" name=\"subject\" value=\"%s\">%s<p class=\"mail-send\"><button type=\"submit\">%s</button></p></form>" .shape site.Params.contact $heading (.subject | htmlEscape) (delimit $controls "") (.button | htmlEscape) }}

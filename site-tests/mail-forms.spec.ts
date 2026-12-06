@@ -78,3 +78,19 @@ test.describe("without JavaScript", () => {
     expect([searchParams.get("subject"), searchParams.get("body")]).toEqual(["Contact Us", "Hello there"]);
   });
 });
+
+const markupAsTextPage = new URL("markup-as-text/", homePage).href;
+
+test("a form's heading shows markup as text", async ({ page }) => {
+  await page.goto(markupAsTextPage);
+
+  await expect(page.locator(".mail-form-heading")).toHaveText("<em>Write</em> to us");
+});
+
+test("a form's button shows markup as text", async ({ page }) => {
+  await page.goto(markupAsTextPage);
+
+  await expect(page.getByRole("region", { name: "Markup in a button" }).getByRole("button")).toHaveText(
+    "Sign <b>up</b>",
+  );
+});
