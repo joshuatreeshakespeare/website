@@ -1,4 +1,4 @@
-import { findActions, findAddresses, findRunnerImages } from "./vendor-references.ts";
+import { actConfig, findActions, findAddresses, findRunnerImages } from "./vendor-references.ts";
 import type { Vendor } from "./vendors.ts";
 
 export type ScannedFile = { path: string; contents: string };
@@ -38,7 +38,7 @@ function unlistedActions({ path, contents }: ScannedFile, listedPublishers: Set<
 }
 
 function unlistedRunnerImages({ path, contents }: ScannedFile, listedHosts: Set<string>): string[] {
-  if (path !== ".actrc") return [];
+  if (path !== actConfig) return [];
   return findRunnerImages(contents)
     .filter((image) => !listedHosts.has(registryOf(image)))
     .map((image) => `${path}: pulls the image ${image}, whose registry ${registryOf(image)} VENDORS.md doesn't list`);

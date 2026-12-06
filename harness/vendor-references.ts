@@ -13,7 +13,9 @@ export function findRunnerImages(actConfig: string): string[] {
 }
 
 const scannedFolders = [".github/", "hooks/", "scripts/", "harness/", "site-tests/", "layouts/", "assets/"];
-const rootFiles = [".actrc"];
+export const actConfig = ".actrc";
+
+const rootFiles = [actConfig];
 const rootFileExtensions = [".toml", ".ts", ".js", ".json"];
 const unscannedExtensions = [".md", ".jpg", ".png"];
 
