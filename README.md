@@ -19,6 +19,7 @@ bun run build    # builds the site into public/, failing on any Hugo warning
 bun run hugo server
 bun test
 bun run test:site
+bun run report:visual-changes
 ```
 
 The pre-commit hook in `hooks/` runs the fast checks: the Bun and Hugo version checks (installing the pinned Hugo when it's missing), `format:check`, `lint`, `lint:css`, `typecheck`, `bun test` and `check:front-matter`. Each is a script in `package.json` you can run on its own, and the `checks` workflow runs the same ones. On a Content change, where every changed path is under `content/`, `checks` skips them and only checks the front matter, builds the site and checks its links; `bun run classify:change` shows which kind your branch is against `origin/main`.
@@ -26,6 +27,8 @@ The pre-commit hook in `hooks/` runs the fast checks: the Bun and Hugo version c
 `bun run test:site` tests what a visitor or a crawler sees. Playwright starts a server for each test site in `site-tests/sites.ts`: it builds `site-tests/fixture`, a small content folder of its own, with the repo's Hugo and the site's settings, then serves the result with Bun. The tests in `site-tests/` run at desktop and mobile widths in Chromium; run `bunx playwright install chromium` once to get it. They aren't in the pre-commit hook, which never downloads a browser; `checks` runs them on Developer changes.
 
 Visitors' privacy and access are tested on every page: a page fails if it requests anything from another domain (the test names each request), if axe finds an accessibility violation, or if its HTML doesn't pass html-validate's recommended rules.
+
+On Developer changes, `checks` also reports Visual changes ([ADR 0002](docs/adr/0002-visual-changes-compared-against-main.md)). It builds `main` and the change from their real `content/` folders, each with its own pinned Hugo, screenshots every page of both at desktop and mobile widths, and diffs each pair with pixelmatch. The report lists each changed page with its share of changed pixels, and new and removed pages; when `main` has no `.hugo-version` it has nothing to build, so every page is new. It goes to the job summary, and with the before, after and difference images of each changed page to the `visual-changes` artifact: `gh run download <run-id> --name visual-changes` fetches both. The report never fails `checks`, so read it and flag any Visual change the pull request doesn't explain. `bun run report:visual-changes` writes the same report and images into `visual-changes/` locally, comparing your working tree with `origin/main` or a ref you name.
 
 Until the switchover the site stays out of search engines. While `searchable` in `hugo.toml` is `false`, every page says `noindex` and `robots.txt` disallows every crawler; setting it to `true` removes both.
 
