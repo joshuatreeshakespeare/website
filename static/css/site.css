@@ -897,7 +897,7 @@ img {
 
 .facebook {
   display: block;
-  margin: 0 auto;
+  margin: 0 auto 8px;
   width: 48px;
   height: 48px;
 }
@@ -1073,6 +1073,10 @@ img {
 
   .band-director {
     padding-bottom: 80px;
+  }
+
+  .facebook {
+    margin-bottom: 0;
   }
 
   .band-not-found {
