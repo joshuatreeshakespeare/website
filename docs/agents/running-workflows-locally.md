@@ -47,7 +47,22 @@ act copies your working tree, `.git` included, into the container, so `checks` c
 
 To see what a workflow change does for each kind of change without touching your own branch, run it in a throwaway clone in a temporary folder: point `origin/main` at the workflow under test (`git update-ref refs/remotes/origin/main HEAD`), then commit a Content change on one branch and a Developer change on another, and run act on each. Never push the clone.
 
+## Running `change-preview`
+
+`change-preview` pushes into the previews repo, so run it against a stand-in: a bare repo with one commit on `main`, kept under your home folder, which Colima shares with Docker. Mount it into the job's container and point the workflow at it with the `PREVIEWS_REPOSITORY` variable. The push step loads `PREVIEWS_DEPLOY_KEY` though a local push doesn't use it, so export a throwaway key into that variable, made for the run and deleted as soon as it's read; never the real deploy key. act reads a secret named without a value from the environment.
+
+```sh
+git init --bare -b main ~/previews-stand-in/website-previews.git
+# push one empty commit to its main from a scratch clone, then:
+echo '{"action":"synchronize","number":55,"pull_request":{"number":55,"head":{"sha":"'"$(git rev-parse HEAD)"'","repo":{"full_name":"joshuatreeshakespeare/website"}},"base":{"ref":"main"}},"repository":{"full_name":"joshuatreeshakespeare/website"}}' > /tmp/push.json
+bun run act pull_request -e /tmp/push.json -W .github/workflows/change-preview.yml \
+  -s PREVIEWS_DEPLOY_KEY --var PREVIEWS_REPOSITORY=/previews-stand-in/website-previews.git \
+  --container-options "-v $HOME/previews-stand-in:/previews-stand-in"
+```
+
+The push step ends with `HEAD -> main`, and the stand-in's `main` then holds `pr-55/` and a root `robots.txt`. To stand in for GitHub Pages, clone the stand-in and serve the clone under `/website-previews/`. The comment step fails, as below. Delete the stand-in afterwards.
+
 ## What can't run locally
 
 - **Uploading artifacts**: `actions/upload-artifact` fails with `Unable to get the ACTIONS_RUNTIME_TOKEN env variable`, because only GitHub's runner hands it the token for GitHub's artifact store. In `checks` it's `continue-on-error`, so the job still succeeds; `bun run report:visual-changes` writes the same images into `visual-changes/` when you want them.
-- **Pushing, commenting or opening issues**: with no token, any step that calls the GitHub API as the workflow fails. `checks` has none; `bump-pins` and `check-outside-links` do, so run their scripts with `--dry-run` instead of running them under act.
+- **Pushing, commenting or opening issues**: with no token, any step that calls the GitHub API as the workflow fails. `checks` has none; `bump-pins` and `check-outside-links` do, so run their scripts with `--dry-run` instead of running them under act. `change-preview`'s comment step fails the same way, after printing the comment, and `change-preview-fork` does nothing but comment.
