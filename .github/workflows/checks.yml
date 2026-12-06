@@ -40,15 +40,16 @@ jobs:
       - run: bun run setup
       - run: bun run build
       - run: bun run check:links
-      - if: steps.change.outputs.kind == 'Developer change'
+      - id: browser
+        if: steps.change.outputs.kind == 'Developer change'
         run: bunx playwright install --with-deps chromium
       - if: steps.change.outputs.kind == 'Developer change'
         run: bun run test:site
       - name: Report Visual changes
-        if: steps.change.outputs.kind == 'Developer change' && !cancelled()
+        if: "!cancelled() && steps.browser.outcome == 'success'"
         continue-on-error: true
         run: bun run report:visual-changes "origin/$BASE_BRANCH"
-      - if: steps.change.outputs.kind == 'Developer change' && !cancelled()
+      - if: "!cancelled() && steps.browser.outcome == 'success'"
         continue-on-error: true
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
