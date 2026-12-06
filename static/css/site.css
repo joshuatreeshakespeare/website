@@ -1081,6 +1081,11 @@ img {
     font-size: 25px;
   }
 
+  .band-subscribe h1,
+  .band-subscribe .band-title {
+    margin-top: -4px;
+  }
+
   .band-board {
     padding-top: 20px;
     padding-bottom: 0;
