@@ -17,14 +17,14 @@ A Bar that may only rise writes `- Ratchet: <the level it has reached>` in place
 
 ### No accessibility violations
 
-- Measure: violations axe finds on each page of the real built site, at desktop and mobile widths
+- Measure: violations axe finds on each page of the Content site, at desktop and mobile widths
 - Threshold: 0
 - Checks: `site-tests/accessibility.spec.ts`
 - Runs: Every change
 
 ### No accessibility violations in the theme
 
-- Measure: violations axe finds on each page of the fixture site, at desktop and mobile widths
+- Measure: violations axe finds on each page of the Fixture site, at desktop and mobile widths
 - Threshold: 0
 - Checks: `site-tests/accessibility.spec.ts`
 - Runs: Developer change only
@@ -33,14 +33,14 @@ A Bar that may only rise writes `- Ratchet: <the level it has reached>` in place
 
 ### HTML passes html-validate
 
-- Measure: messages from html-validate's recommended rules on each page of the real built site
+- Measure: messages from html-validate's recommended rules on each page of the Content site
 - Threshold: 0
 - Checks: `site-tests/valid-html.spec.ts`
 - Runs: Every change
 
 ### The theme's HTML passes html-validate
 
-- Measure: messages from html-validate's recommended rules on each page of the fixture site
+- Measure: messages from html-validate's recommended rules on each page of the Fixture site
 - Threshold: 0
 - Checks: `site-tests/valid-html.spec.ts`
 - Runs: Developer change only
@@ -49,14 +49,14 @@ A Bar that may only rise writes `- Ratchet: <the level it has reached>` in place
 
 ### No requests to other domains
 
-- Measure: requests each page of the real built site makes to another domain
+- Measure: requests each page of the Content site makes to another domain
 - Threshold: 0
 - Checks: `site-tests/other-domains.spec.ts`
 - Runs: Every change
 
 ### No requests to other domains from the theme
 
-- Measure: requests each page of the fixture site makes to another domain
+- Measure: requests each page of the Fixture site makes to another domain
 - Threshold: 0
 - Checks: `site-tests/other-domains.spec.ts`
 - Runs: Developer change only
@@ -74,14 +74,14 @@ A Bar that may only rise writes `- Ratchet: <the level it has reached>` in place
 
 ### Out of search engines until the switchover
 
-- Measure: pages of the real built site without `noindex`, and a `robots.txt` that doesn't disallow every crawler, while `searchable` in `hugo.toml` is `false`
+- Measure: pages of the Content site without `noindex`, and a `robots.txt` that doesn't disallow every crawler, while `searchable` in `hugo.toml` is `false`
 - Threshold: 0
 - Checks: `site-tests/search-engines.spec.ts`
 - Runs: Every change
 
 ### The theme follows the searchable setting
 
-- Measure: pages of the unsearchable fixture site without `noindex` and a `robots.txt` of it that doesn't disallow every crawler, and pages of the searchable fixture site with `noindex` and a `robots.txt` of it that disallows any
+- Measure: pages of the unsearchable Fixture site without `noindex` and a `robots.txt` of it that doesn't disallow every crawler, and pages of the searchable Fixture site with `noindex` and a `robots.txt` of it that disallows any
 - Threshold: 0
 - Checks: `site-tests/search-engines.spec.ts`
 - Runs: Developer change only

@@ -1,6 +1,6 @@
 ---
 title: Fixture markup as text
-description: A page of the fixture site whose form settings hold markup, which shows as text.
+description: A page of the Fixture site whose form settings hold markup, which shows as text.
 ---
 
 {{< band >}}

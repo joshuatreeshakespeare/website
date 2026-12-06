@@ -1,6 +1,6 @@
 ---
 title: Fixture page
-description: A page of the fixture site the Playwright tests build.
+description: A page of the Fixture site the Playwright tests build.
 menu:
   main:
     name: About
@@ -11,7 +11,7 @@ menu:
 
 # Fixture page
 
-A page of the fixture site.
+A page of the Fixture site.
 
 {{< /band >}}
 
