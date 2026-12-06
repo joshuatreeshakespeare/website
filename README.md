@@ -6,7 +6,7 @@ The public website of Joshua Tree Shakespeare Company, built with [Hugo](https:/
 
 Each page is a folder under `content/` holding its words and its images. Propose a change with a pull request; every merge to `main` deploys.
 
-Each page starts with its settings, its front matter, between two `---` lines. `title` and `description` are required text. `image` (the name of an image in the page's folder) and `menu` (the page's place in the site menu) are optional. Any other setting is refused, so a typo can't be silently ignored. `bun run check:front-matter` names each page and setting that's wrong, and `checks` runs it on every change.
+Each page starts with its settings, its front matter, between two `---` lines. `title` and `description` are required text. `image` (the name of an image in the page's folder) and `menu` (the page's place in the site menu) are optional; a page with an `image` also needs `imageAlt`, the words a screen reader says for it. Any other setting is refused, so a typo can't be silently ignored. `bun run check:front-matter` names each page and setting that's wrong, and `checks` runs it on every change.
 
 A page's `image` is the wide banner across its top. Images in its words are written `![what the image shows](file.jpg)`, naming a file in the page's folder; the words in brackets are what a screen reader says. The home page's folder also holds `logo.png`, the logo in every page's header.
 

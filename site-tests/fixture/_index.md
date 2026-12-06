@@ -2,6 +2,7 @@
 title: Fixture home
 description: The home page of the fixture site the Playwright tests build.
 image: banner.jpg
+imageAlt: A fixture banner of a painted desert
 menu:
   main:
     name: Home

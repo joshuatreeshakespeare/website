@@ -32,10 +32,16 @@ describe("validateFrontMatter", () => {
     expect(validateFrontMatter(frontMatter)).toEqual(["tittle isn't a setting the site knows"]);
   });
 
-  test("accepts an image", () => {
-    const frontMatter = { title: "About", description: "Who we are.", image: "cast.jpg" };
+  test("accepts an image with its alt text", () => {
+    const frontMatter = { title: "About", description: "Who we are.", image: "cast.jpg", imageAlt: "The cast" };
 
     expect(validateFrontMatter(frontMatter)).toEqual([]);
+  });
+
+  test("reports an image without its alt text", () => {
+    const frontMatter = { title: "About", description: "Who we are.", image: "cast.jpg" };
+
+    expect(validateFrontMatter(frontMatter)).toEqual(["imageAlt is missing, to say what the image shows"]);
   });
 
   test("reports an image that isn't text", () => {

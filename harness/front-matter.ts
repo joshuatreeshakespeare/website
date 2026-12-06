@@ -6,12 +6,18 @@ const menu = z.union([z.string(), z.record(z.string(), z.record(z.string(), z.un
   error: "should name a menu or give its menu entries",
 });
 
-const frontMatterSchema = z.strictObject({
-  title: text,
-  description: text,
-  image: text.optional(),
-  menu: menu.optional(),
-});
+const frontMatterSchema = z
+  .strictObject({
+    title: text,
+    description: text,
+    image: text.optional(),
+    imageAlt: text.optional(),
+    menu: menu.optional(),
+  })
+  .refine((frontMatter) => frontMatter.image === undefined || frontMatter.imageAlt !== undefined, {
+    path: ["imageAlt"],
+    message: "is missing, to say what the image shows",
+  });
 
 function describeIssue(issue: z.core.$ZodIssue): string[] {
   if (issue.code === "unrecognized_keys") return issue.keys.map((key) => `${key} isn't a setting the site knows`);
