@@ -1,5 +1,7 @@
 name: change-preview
 
+# The job that runs a PR's code holds no secret. The jobs that hold the deploy key run only the base branch's code,
+# checked out by its commit, and take the built Change preview from the build job as an artifact.
 on:
   pull_request:
     types: [opened, synchronize, reopened, closed]
@@ -14,27 +16,48 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  change-preview:
+  build-change-preview:
     if: github.event.pull_request.head.repo.full_name == github.repository && github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      # The PR's head, not the merge commit GitHub checks out by default, is what its comment names and what
+      # Rebuild preview builds. git fetches it without a token.
+      - name: Check out the PR's head
+        env:
+          COMMIT: ${{ github.event.pull_request.head.sha }}
+        run: |
+          git init --quiet
+          git fetch --quiet --depth 1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "$COMMIT"
+          git checkout --quiet --detach FETCH_HEAD
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: .bun-version
+      - name: Build the Change preview
+        uses: ./.github/actions/build-change-preview
+        with:
+          pull-request-number: ${{ github.event.pull_request.number }}
+
+  push-change-preview:
+    needs: build-change-preview
     runs-on: ubuntu-latest
     permissions:
       contents: read
       pull-requests: write
     steps:
-      # The PR's head, not the merge commit GitHub checks out by default, is what its comment names and what
-      # Rebuild preview builds.
-      - name: Check out the PR's head
+      - name: Check out the base branch
         env:
-          HEAD_COMMIT: ${{ github.event.pull_request.head.sha }}
+          COMMIT: ${{ github.event.pull_request.base.sha }}
         run: |
           git init --quiet
-          git fetch --quiet --depth 1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "$HEAD_COMMIT"
+          git fetch --quiet --depth 1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "$COMMIT"
           git checkout --quiet --detach FETCH_HEAD
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version-file: .bun-version
-      - name: Build the Change preview, push it and comment its address
-        uses: ./.github/actions/build-change-preview
+      - name: Push the Change preview and comment its address
+        uses: ./.github/actions/push-change-preview
         with:
           pull-request-number: ${{ github.event.pull_request.number }}
           commit: ${{ github.event.pull_request.head.sha }}
@@ -49,13 +72,16 @@ jobs:
       contents: read
       pull-requests: write
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
+      - name: Check out the base branch
+        env:
+          COMMIT: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git init --quiet
+          git fetch --quiet --depth 1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "$COMMIT"
+          git checkout --quiet --detach FETCH_HEAD
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version-file: .bun-version
-      - run: bun install --frozen-lockfile
       - name: Remove the Change preview from the previews repo
         uses: ./.github/actions/update-previews
         with:

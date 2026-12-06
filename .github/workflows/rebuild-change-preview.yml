@@ -1,5 +1,7 @@
 name: rebuild-change-preview
 
+# As in change-preview, the job that runs the PR's code holds no secret, and the job that holds the deploy key runs
+# only the code this workflow was started from.
 on:
   workflow_dispatch:
     inputs:
@@ -18,11 +20,13 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  rebuild-change-preview:
+  build-change-preview:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      pull-requests: write
+      pull-requests: read
+    outputs:
+      commit: ${{ steps.head.outputs.commit }}
     env:
       PULL_REQUEST_NUMBER: ${{ inputs.pull-request-number }}
     steps:
@@ -32,8 +36,8 @@ jobs:
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version-file: .bun-version
-      # A fork's code never runs beside the deploy key, so a PR from a fork is refused. GitHub keeps a PR's head
-      # after its branch is deleted, so a closed PR's Change preview can be rebuilt too.
+      # A PR from a fork is refused. GitHub keeps a PR's head after its branch is deleted, so a closed PR's Change
+      # preview can be rebuilt too.
       - name: Check out the PR's head
         id: head
         env:
@@ -44,11 +48,29 @@ jobs:
           git fetch --quiet --depth 1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "$head"
           git checkout --quiet --detach FETCH_HEAD
           echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-      - name: Build the Change preview, push it and comment its address
+      - name: Build the Change preview
         uses: ./.github/actions/build-change-preview
         with:
           pull-request-number: ${{ inputs.pull-request-number }}
-          commit: ${{ steps.head.outputs.commit }}
+
+  push-change-preview:
+    needs: build-change-preview
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: .bun-version
+      - name: Push the Change preview and comment its address
+        uses: ./.github/actions/push-change-preview
+        with:
+          pull-request-number: ${{ inputs.pull-request-number }}
+          commit: ${{ needs.build-change-preview.outputs.commit }}
           verb: Rebuild
           deploy-key: ${{ secrets.PREVIEWS_DEPLOY_KEY }}
           repository: ${{ env.PREVIEWS_REPOSITORY }}
