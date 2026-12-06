@@ -95,6 +95,13 @@ A Bar that may only rise writes `- Ratchet: <the level it has reached>` in place
 - Checks: `site-tests/search-engines.spec.ts`
 - Runs: Developer change only
 
+### Change previews stay out of search engines
+
+- Measure: pages of a Change preview of the searchable Fixture site without `noindex`, and a `robots.txt` of it that doesn't disallow every crawler
+- Threshold: 0
+- Checks: `site-tests/change-preview.spec.ts`
+- Runs: Developer change only
+
 ## Links
 
 ### Internal links and images resolve
@@ -103,6 +110,13 @@ A Bar that may only rise writes `- Ratchet: <the level it has reached>` in place
 - Threshold: 0
 - Checks: `check:links`
 - Runs: Every change
+
+### Change previews keep their links and images
+
+- Measure: links from a Change preview of the Fixture site to its own pages that leave its `/pr-<number>/` address, and images on it that don't load
+- Threshold: 0
+- Checks: `site-tests/change-preview.spec.ts`
+- Runs: Developer change only
 
 ## Content
 
