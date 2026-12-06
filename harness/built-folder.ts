@@ -1,10 +1,9 @@
 import { existsSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { pagePaths } from "./page-paths.ts";
 
 export function pagePathsIn(folder: string): string[] {
-  return readdirSync(folder, { recursive: true, encoding: "utf8" })
-    .filter((filePath) => filePath.endsWith(".html"))
-    .map((filePath) => `/${filePath.replace(/index\.html$/, "")}`);
+  return pagePaths(readdirSync(folder, { recursive: true, encoding: "utf8" }));
 }
 
 function isFolderWithoutSlash(filePath: string, pathname: string): boolean {

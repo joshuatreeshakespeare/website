@@ -1,3 +1,5 @@
+import { pagePath, pageUrl } from "./page-paths.ts";
+
 export type BuiltSite = Record<string, string>;
 
 export type PageReference = { page: string; reference: string };
@@ -16,10 +18,6 @@ function referencesOn(html: string): string[] {
   return references;
 }
 
-function pagePath(filePath: string): string {
-  return `/${filePath.replace(/index\.html$/, "")}`;
-}
-
 export function pageReferences(site: BuiltSite): PageReference[] {
   return Object.entries(site).flatMap(([filePath, html]) =>
     referencesOn(html).map((reference) => ({ page: pagePath(filePath), reference })),
@@ -27,5 +25,5 @@ export function pageReferences(site: BuiltSite): PageReference[] {
 }
 
 export function referenceUrl({ page, reference }: PageReference, base: URL): URL {
-  return new URL(reference, new URL(page.slice(1), base));
+  return new URL(reference, pageUrl(page, base));
 }
