@@ -22,7 +22,7 @@ export const searchableSite: TestSite = {
 export const testSites = [unsearchableSite, searchableSite];
 
 export function siteUrl(site: TestSite): string {
-  return `http://localhost:${site.port}/`;
+  return `http://localhost:${site.port}/website/`;
 }
 
 export function builtFolder(site: TestSite): string {

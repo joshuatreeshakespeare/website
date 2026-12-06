@@ -19,4 +19,4 @@ await buildSite(hugo, [
   "--baseURL",
   siteUrl(site),
 ]);
-serveFolder(builtFolder(site), site.port);
+serveFolder(builtFolder(site), site.port, new URL(siteUrl(site)).pathname);
