@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
 import { pageUrl } from "../harness/page-paths.ts";
-import { builtPagePaths, realSite, siteUrl, unsearchableSite } from "./sites.ts";
+import { builtPagePaths, pageJudgedSites, siteUrl } from "./sites.ts";
 
-for (const site of [unsearchableSite, realSite]) {
+for (const site of pageJudgedSites) {
   const siteOrigin = new URL(siteUrl(site)).origin;
 
   for (const path of builtPagePaths(site)) {

@@ -1,9 +1,9 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { pageUrl } from "../harness/page-paths.ts";
-import { builtPagePaths, realSite, siteUrl, unsearchableSite } from "./sites.ts";
+import { builtPagePaths, pageJudgedSites, siteUrl } from "./sites.ts";
 
-for (const site of [unsearchableSite, realSite]) {
+for (const site of pageJudgedSites) {
   for (const path of builtPagePaths(site)) {
     test(`${site.name} site's ${path} passes axe`, async ({ page }) => {
       await page.goto(pageUrl(path, siteUrl(site)));

@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
 import { pageUrl } from "../harness/page-paths.ts";
-import { builtPagePaths, realSite, searchableSite, siteUrl, unsearchableSite } from "./sites.ts";
+import { builtPagePaths, pageJudgedSites, searchableSite, siteUrl } from "./sites.ts";
 
-for (const site of [unsearchableSite, realSite]) {
+for (const site of pageJudgedSites) {
   for (const path of builtPagePaths(site)) {
     test(`${site.name} site's ${path} says noindex while the site isn't searchable`, async ({ page }) => {
       await page.goto(pageUrl(path, siteUrl(site)));

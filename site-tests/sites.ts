@@ -27,6 +27,8 @@ export const realSite: TestSite = {
 
 export const testSites = [unsearchableSite, searchableSite, realSite];
 
+export const pageJudgedSites = [unsearchableSite, realSite];
+
 export function siteUrl(site: TestSite): string {
   return `http://localhost:${site.port}/website/`;
 }
