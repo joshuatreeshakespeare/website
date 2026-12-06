@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { dockerMissingMessage } from "./docker-missing.ts";
 
 describe("dockerMissingMessage", () => {
-  test("tells a Mac to install Colima and Docker from the Brewfile and start Colima", () => {
+  test("tells a Mac how to get Docker answering with Colima", () => {
     const message = dockerMissingMessage("darwin");
 
     expect(message).toBe(
@@ -10,7 +10,7 @@ describe("dockerMissingMessage", () => {
     );
   });
 
-  test("tells Linux to install and start Docker Engine", () => {
+  test("tells Linux how to get Docker answering with Docker Engine", () => {
     const message = dockerMissingMessage("linux");
 
     expect(message).toBe(

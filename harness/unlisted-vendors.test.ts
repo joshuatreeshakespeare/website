@@ -14,7 +14,7 @@ const github: Vendor = {
 const siteAddress = "https://joshuatreeshakespeare.github.io/website/";
 
 describe("findUnlistedVendors", () => {
-  test("names the file, the address and the register for an address no Vendor lists", () => {
+  test("reports an address no Vendor lists", () => {
     const files = [{ path: "hugo.toml", contents: 'donate = "https://www.zeffy.com/en-US/donation-form/jtsc"' }];
 
     expect(findUnlistedVendors(files, [github], siteAddress)).toEqual([
@@ -52,7 +52,7 @@ describe("findUnlistedVendors", () => {
     expect(findUnlistedVendors(files, [github], siteAddress)).toEqual([]);
   });
 
-  test("names the file, the Action and the register for an Action whose publisher no Vendor lists", () => {
+  test("reports an Action whose publisher no Vendor lists", () => {
     const files = [{ path: ".github/workflows/checks.yml", contents: "      - uses: oven-sh/setup-bun@0c5077e5\n" }];
 
     expect(findUnlistedVendors(files, [github], siteAddress)).toEqual([
@@ -66,7 +66,7 @@ describe("findUnlistedVendors", () => {
     expect(findUnlistedVendors(files, [github], siteAddress)).toEqual([]);
   });
 
-  test("names the file, the image and the register for a runner image whose registry no Vendor lists", () => {
+  test("reports a runner image whose registry no Vendor lists", () => {
     const files = [
       { path: ".actrc", contents: "-P ubuntu-latest=ghcr.io/catthehacker/ubuntu:act-24.04@sha256:ec71\n" },
     ];

@@ -10,13 +10,16 @@ e7544abd0d74a06fd63a158a45c0f935c54a3f8759bf4c615034b1eb66d3a950  act_Linux_arm6
 `;
 
 describe("selectRelease of act", () => {
-  test("names the Apple Silicon release file and its expected hash", () => {
+  test("names the Apple Silicon release file", () => {
     const release = selectRelease(act, versionFile, { os: "darwin", arch: "arm64" });
 
-    expect(release).toMatchObject({
-      fileName: "act_Darwin_arm64.tar.gz",
-      expectedHash: "53e650238211e6af86458c252e896dac30497eb16fecf08dd7fef4d9ce6eec5b",
-    });
+    expect(release.fileName).toBe("act_Darwin_arm64.tar.gz");
+  });
+
+  test("expects the hash the version file pins for the release file", () => {
+    const release = selectRelease(act, versionFile, { os: "darwin", arch: "arm64" });
+
+    expect(release.expectedHash).toBe("53e650238211e6af86458c252e896dac30497eb16fecf08dd7fef4d9ce6eec5b");
   });
 
   test("names the Intel Mac release file", () => {
