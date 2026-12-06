@@ -4,3 +4,6 @@ resources/
 bun.lock
 layouts/
 content/
+site-tests/built/
+test-results/
+playwright-report/
