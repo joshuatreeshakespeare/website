@@ -24,6 +24,12 @@ The pre-commit hook in `hooks/` runs the fast checks: the Bun and Hugo version c
 
 The repo installs its own Hugo and never uses one found on your machine ([ADR 0001](docs/adr/0001-repo-installs-its-own-hugo.md)). `.hugo-version` holds the version on its first line, followed by lines copied from that release's `checksums.txt` for each platform's release file. To upgrade, change all of them together.
 
+### Keeping the pins current
+
+Every Action in the workflows is pinned by full commit SHA. Dependabot checks the Bun packages and the Actions weekly, grouping minor and patch updates into one pull request and opening a separate one for each major update; nothing merges automatically.
+
+The weekly `bump-pins` workflow compares `.hugo-version` and `.bun-version` with the latest Hugo and Bun releases. For each one that's behind, it pushes a `bump-<tool>-<version>` branch with the new version (and, for Hugo, the hashes from the release's checksums file), opens a pull request and starts `checks` on it, because a workflow's own token can't trigger CI. If it can't open the pull request, it opens an issue. `bun run bump:pins --dry-run` shows what it would change without touching git or GitHub.
+
 ## License
 
 The code is under the [MIT license](LICENSE).
