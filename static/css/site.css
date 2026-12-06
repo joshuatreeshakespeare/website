@@ -821,6 +821,12 @@ img {
   cursor: pointer;
 }
 
+.mail-send button:hover {
+  border-color: rgb(254 222 169);
+  color: rgb(29 27 25);
+  background: rgb(254 222 169);
+}
+
 .mail-send button::before,
 .mail-send button::after {
   width: 16px;
