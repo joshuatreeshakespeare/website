@@ -107,4 +107,4 @@ We will get back to you soon!
 
 {{< facebook title="Social" >}}
 
-{{< coming-soon title="Subscribe" >}}
+{{< coming-soon title="Subscribe" />}}

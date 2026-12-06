@@ -15,7 +15,7 @@ A page is built from sections, each a full-width band:
 - `{{< band title="..." >}}` ... `{{< /band >}}` holds words and images. `title` is optional.
 - `{{< gallery title="..." >}}` ... `{{< /gallery >}}` lays out its images in columns.
 - `{{< columns title="..." >}}` ... `{{< /columns >}}` sets its parts side by side, separated by a line of three dashes (`---`); on a phone they stack.
-- `{{< coming-soon title="..." >}}` says mailing-list sign-up is coming soon, with the Facebook link.
+- `{{< coming-soon title="..." />}}` says mailing-list sign-up is coming soon, with the Facebook link. Written `{{< coming-soon >}}` ... `{{< /coming-soon >}}`, it shows its words before that message.
 - `{{< facebook title="..." >}}` shows the Facebook icon, linked.
 
 Inside a section, `{{< contact >}}` writes the contact address, linked to send it an email.

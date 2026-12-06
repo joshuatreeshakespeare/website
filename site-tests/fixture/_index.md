@@ -36,7 +36,7 @@ A column's words.
 
 {{< /columns >}}
 
-{{< coming-soon title="Subscribe" >}}
+{{< coming-soon title="Subscribe" />}}
 
 {{< band title="Contact Us" look="contact" >}}
 
