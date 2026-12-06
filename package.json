@@ -14,6 +14,7 @@
     "check:bun": "bun scripts/check-bun-version.ts",
     "check:hugo": "bun scripts/check-hugo-version.ts",
     "test:site": "playwright test",
+    "report:visual-changes": "bun scripts/report-visual-changes.ts",
     "check:links": "bun scripts/check-internal-links.ts",
     "check:outside-links": "bun scripts/check-outside-links.ts",
     "check:front-matter": "bun scripts/check-front-matter.ts",

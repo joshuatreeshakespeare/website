@@ -12,6 +12,7 @@ export default defineConfig(
       "site-tests/built/",
       "test-results/",
       "playwright-report/",
+      "visual-changes/",
     ],
   },
   js.configs.recommended,
