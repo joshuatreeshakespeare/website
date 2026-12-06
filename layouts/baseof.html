@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ .Title }}</title>
     <meta name="description" content="{{ .Description }}">
+    {{- if not site.Params.searchable }}
+    <meta name="robots" content="noindex">
+    {{- end }}
   </head>
   <body>
     <main>
