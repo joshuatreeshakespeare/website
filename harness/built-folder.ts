@@ -1,36 +1,36 @@
 import { existsSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { answerRequest, type Answer, type FolderContents } from "./folder-answer.ts";
 import { pagePaths } from "./page-paths.ts";
 
 export function pagePathsIn(folder: string): string[] {
   return pagePaths(readdirSync(folder, { recursive: true, encoding: "utf8" }));
 }
 
-function isFolderWithoutSlash(filePath: string, pathname: string): boolean {
-  return !pathname.endsWith("/") && existsSync(filePath) && statSync(filePath).isDirectory();
+function contentsOf(folder: string): FolderContents {
+  const statOf = (path: string) => (existsSync(join(folder, path)) ? statSync(join(folder, path)) : undefined);
+  return {
+    isFile: (path) => statOf(path)?.isFile() ?? false,
+    isFolder: (path) => statOf(path)?.isDirectory() ?? false,
+  };
 }
 
-async function notFound(folder: string): Promise<Response> {
-  const notFoundPage = Bun.file(join(folder, "404.html"));
-  return (await notFoundPage.exists())
-    ? new Response(notFoundPage, { status: 404 })
-    : new Response("Not found", { status: 404 });
+function responseFor(answer: Answer, folder: string): Response {
+  if (answer.kind === "redirect") {
+    return Response.redirect(answer.location, 301);
+  }
+  if (answer.kind === "not found") {
+    return new Response("Not found", { status: 404 });
+  }
+  return new Response(Bun.file(join(folder, answer.filePath)), { status: answer.status });
 }
 
 export function serveFolder(folder: string, port: number, sitePath = "/"): Bun.Server<undefined> {
+  const contents = contentsOf(folder);
   return Bun.serve({
     port,
-    async fetch(request) {
-      const { pathname: requestPath } = new URL(request.url);
-      if (!requestPath.startsWith(sitePath)) {
-        return new Response("Not found", { status: 404 });
-      }
-      const pathname = `/${requestPath.slice(sitePath.length)}`;
-      if (isFolderWithoutSlash(join(folder, decodeURIComponent(pathname)), pathname)) {
-        return Response.redirect(`${requestPath}/`, 301);
-      }
-      const file = Bun.file(join(folder, decodeURIComponent(pathname), pathname.endsWith("/") ? "index.html" : ""));
-      return (await file.exists()) ? new Response(file) : notFound(folder);
+    fetch(request) {
+      return responseFor(answerRequest(new URL(request.url).pathname, sitePath, contents), folder);
     },
   });
 }
