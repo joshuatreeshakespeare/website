@@ -62,7 +62,7 @@ bun run act pull_request -e /tmp/push.json -W .github/workflows/change-preview.y
 
 The push step ends with `HEAD -> main`, and the stand-in's `main` then holds `pr-55/`, a root `robots.txt` and a root `.nojekyll`. To stand in for GitHub Pages, clone the stand-in and serve the clone under `/website-previews/`. The comment step fails, as below.
 
-To run removal on close, give act a `closed` event for the same pull request. Only the `remove-change-preview` job runs; its push ends with `HEAD -> main`, or prints `Everything up-to-date` when there was nothing to remove, and the stand-in's `main` then holds no `pr-55/`.
+To run removal on close, give act a `closed` event for the same pull request. Only the `remove-change-preview` job runs; its push ends with `HEAD -> main`, or prints `Everything up-to-date` when there was nothing to remove, and the stand-in's `main` then holds no `pr-55/`. Its comment step prints the removed comment, then fails, as below.
 
 ```sh
 echo '{"action":"closed","number":55,"pull_request":{"number":55,"merged":true,"head":{"sha":"'"$(git rev-parse HEAD)"'","repo":{"full_name":"joshuatreeshakespeare/website"}},"base":{"ref":"main"}},"repository":{"full_name":"joshuatreeshakespeare/website"}}' > /tmp/close.json
@@ -71,7 +71,7 @@ bun run act pull_request -e /tmp/close.json -W .github/workflows/change-preview.
   --container-options "-v $HOME/previews-stand-in:/previews-stand-in"
 ```
 
-To run the daily idle cleanup, give the stand-in a `pr-<number>/` committed more than 7 days ago and another committed since (set `GIT_COMMITTER_DATE` on those commits), then give act a `schedule` event. Its push ends with `HEAD -> main`, after `Removing the Change preview of #<number>, idle for 7 days` for each idle one, and the stand-in's `main` then keeps only the recent one. The clone warns that `--filter is ignored in local clones`; that's expected for a stand-in on a path.
+To run the daily idle cleanup, give the stand-in a `pr-<number>/` committed more than 7 days ago and another committed since (set `GIT_COMMITTER_DATE` on those commits), then give act a `schedule` event. Its push ends with `HEAD -> main`, after `Removing the Change preview of #<number>, idle for 7 days` for each idle one, and the stand-in's `main` then keeps only the recent one. Its comment step prints the removed comment for each idle one, then fails at the first, as below. The clone warns that `--filter is ignored in local clones`; that's expected for a stand-in on a path.
 
 ```sh
 bun run act schedule -W .github/workflows/remove-idle-change-previews.yml \
@@ -79,7 +79,7 @@ bun run act schedule -W .github/workflows/remove-idle-change-previews.yml \
   --container-options "-v $HOME/previews-stand-in:/previews-stand-in"
 ```
 
-To run "Rebuild preview", give act a `workflow_dispatch` event naming an open pull request from one of this repo's branches. It finds and fetches that pull request's head from GitHub's public repo, not your working tree, so the number must be a real one and the build is of what's pushed. The push ends with `HEAD -> main` and the stand-in's `main` then holds `pr-<number>/`. The comment step fails, as below.
+To run "Rebuild preview", give act a `workflow_dispatch` event naming a pull request. It asks GitHub about the pull request with `gh` and the workflow's token, so under act, with no token, it fails at its first step without reaching the build; its decision is covered by `harness/pull-request-head.test.ts`. With a token, it fetches the pull request's head from GitHub's public repo, not your working tree, and the push ends with `HEAD -> main`.
 
 ```sh
 echo '{"inputs":{"pull-request-number":"55"}}' > /tmp/rebuild.json
@@ -93,4 +93,4 @@ Delete the stand-in afterwards.
 ## What can't run locally
 
 - **Uploading artifacts**: `actions/upload-artifact` fails with `Unable to get the ACTIONS_RUNTIME_TOKEN env variable`, because only GitHub's runner hands it the token for GitHub's artifact store. In `checks` it's `continue-on-error`, so the job still succeeds; `bun run report:visual-changes` writes the same images into `visual-changes/` when you want them.
-- **Pushing, commenting or opening issues**: with no token, any step that calls the GitHub API as the workflow fails. `checks` has none; `bump-pins` and `check-outside-links` do, so run their scripts with `--dry-run` instead of running them under act. `change-preview`'s and `rebuild-change-preview`'s comment steps fail the same way, after printing the comment, and `change-preview-fork` does nothing but comment.
+- **Pushing, commenting or opening issues**: with no token, any step that calls the GitHub API as the workflow fails. `checks` has none; `bump-pins` and `check-outside-links` do, so run their scripts with `--dry-run` instead of running them under act. `change-preview`'s and `remove-idle-change-previews`' comment steps fail the same way, after printing the comment, `rebuild-change-preview` fails at its first step, which asks GitHub about the pull request, and `change-preview-fork` does nothing but comment.
