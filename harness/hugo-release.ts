@@ -20,12 +20,16 @@ export function selectHugoRelease(versionFile: string, platform: Platform): Hugo
   const [, ...checksumLines] = versionFile.trim().split("\n");
   const version = pinnedHugoVersion(versionFile);
   const fileName = `hugo_${version}_${releaseFileSuffixes[`${platform.os} ${platform.arch}`]}`;
-  const checksumLine = checksumLines.find((line) => line.endsWith(`  ${fileName}`));
+  const checksumLine = checksumLineFor(checksumLines, fileName);
   if (checksumLine === undefined) {
     throw new Error(`No pinned Hugo release file for ${platform.os} ${platform.arch}`);
   }
   const [expectedHash = ""] = checksumLine.split("  ");
   return { version, fileName, expectedHash, downloadUrl: hugoReleaseDownloadUrl(version, fileName) };
+}
+
+export function checksumLineFor(checksumLines: string[], fileName: string): string | undefined {
+  return checksumLines.find((line) => line.endsWith(`  ${fileName}`));
 }
 
 export function hugoReleaseDownloadUrl(version: string, fileName: string): string {
