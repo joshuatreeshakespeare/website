@@ -28,3 +28,11 @@ test("on phones the drawer's sign-in link goes to /m/", async ({ page }) => {
 
   await expect(page).toHaveURL(new URL("m/", siteUrl(unsearchableSite)).href);
 });
+
+test("on phones the drawer's My Account link goes to /m/account", async ({ page }) => {
+  await page.locator("summary", { hasText: "Menu" }).click();
+
+  await page.getByRole("navigation", { name: "Site" }).getByRole("link", { name: "My Account" }).click();
+
+  await expect(page).toHaveURL(new URL("m/account", siteUrl(unsearchableSite)).href);
+});
