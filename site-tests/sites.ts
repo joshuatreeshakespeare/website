@@ -1,6 +1,9 @@
-import { readdirSync } from "node:fs";
+import { devices } from "@playwright/test";
+import { pagePathsIn } from "../harness/built-folder.ts";
 
 export type TestSite = { name: string; port: number; configFiles: string[] };
+
+export const screens = { desktop: devices["Desktop Chrome"], mobile: devices["Pixel 7"] };
 
 export const fixtureContentFolder = "site-tests/fixture";
 
@@ -23,7 +26,5 @@ export function builtFolder(site: TestSite): string {
 }
 
 export function builtPagePaths(site: TestSite): string[] {
-  return readdirSync(builtFolder(site), { recursive: true, encoding: "utf8" })
-    .filter((filePath) => filePath.endsWith(".html"))
-    .map((filePath) => `/${filePath.replace(/index\.html$/, "")}`);
+  return pagePathsIn(builtFolder(site));
 }

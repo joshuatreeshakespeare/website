@@ -1,4 +1,4 @@
-import { join } from "node:path";
+import { serveFolder } from "../harness/built-folder.ts";
 import { installedHugoPath } from "../harness/hugo-release.ts";
 import { builtFolder, fixtureContentFolder, siteUrl, testSites } from "../site-tests/sites.ts";
 
@@ -29,12 +29,4 @@ if ((await build.exited) !== 0) {
   process.exit(1);
 }
 
-const folder = builtFolder(site);
-Bun.serve({
-  port: site.port,
-  async fetch(request) {
-    const { pathname } = new URL(request.url);
-    const file = Bun.file(join(folder, decodeURIComponent(pathname), pathname.endsWith("/") ? "index.html" : ""));
-    return (await file.exists()) ? new Response(file) : new Response("Not found", { status: 404 });
-  },
-});
+serveFolder(builtFolder(site), site.port);
