@@ -441,10 +441,11 @@ img {
 }
 
 .band-board h2 {
-  margin: 0 0 31px;
+  margin: 0 0 32px;
   font-size: 22px;
   font-weight: 400;
   line-height: 1.45;
+  letter-spacing: 1px;
 }
 
 .band-board h3 {
@@ -459,6 +460,16 @@ img {
   margin: 0 0 28px;
   font-family: Poppins, Arial, sans-serif;
   line-height: 28px;
+}
+
+@media (width >= 768px) {
+  .band-board + .band-board {
+    padding-top: 48px;
+  }
+
+  .band-board .column > :last-child {
+    margin-bottom: 0;
+  }
 }
 
 .band-partners .band-title {
