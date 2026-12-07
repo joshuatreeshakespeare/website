@@ -76,6 +76,10 @@ describe("formatPerformanceChangeReport", () => {
     expect(formatPerformanceChangeReport(comparison([]))).not.toContain("Run by only one of the two");
   });
 
+  test("names a step that took no time in the baseline without a percentage", () => {
+    expect(formatPerformanceChangeReport(comparison([build(0, 6000)]))).toContain("| 0 s | 6 s | 6 s slower |");
+  });
+
   test("names a step made faster past both thresholds", () => {
     expect(formatPerformanceChangeReport(comparison([build(45000, 30000)]))).toContain(
       "| Run bun run build | fast | 45 s | 30 s | 15 s faster (33%) |",

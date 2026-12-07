@@ -17,8 +17,12 @@ function seconds(milliseconds: number): string {
 
 function sizeOfChange({ baselineMilliseconds, differenceMilliseconds }: StepComparison): string {
   const direction = differenceMilliseconds > 0 ? "slower" : "faster";
+  const size = `${seconds(Math.abs(differenceMilliseconds))} ${direction}`;
+  if (baselineMilliseconds === 0) {
+    return size;
+  }
   const percent = Math.round((Math.abs(differenceMilliseconds) / baselineMilliseconds) * 100);
-  return `${seconds(Math.abs(differenceMilliseconds))} ${direction} (${percent}%)`;
+  return `${size} (${percent}%)`;
 }
 
 function rowOf(step: StepComparison): string {
