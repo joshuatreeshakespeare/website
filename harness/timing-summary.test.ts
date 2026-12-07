@@ -18,6 +18,18 @@ function step(name: string, durationMilliseconds: number, outcome: StepOutcome =
 }
 
 describe("timingSummary", () => {
+  test("carries the run's identity", () => {
+    const record = preCommitRecord([step("lint", 1200, "failure")]);
+
+    expect(timingSummary(record)).toMatchObject({
+      ranIn: "pre-commit",
+      commit: "358d3ea0c967d3d3197dbb953c58c30638103f4a",
+      branch: "check-timings",
+      classification: "Developer change",
+      outcome: "failure",
+    });
+  });
+
   test("totals the durations of every step", () => {
     const record = preCommitRecord([step("lint", 1200), step("typecheck", 2300), step("test:unit", 500)]);
 
@@ -59,8 +71,8 @@ describe("timingSummary", () => {
 
   test("summarises a CI record as it does a pre-commit record", () => {
     const preCommit = preCommitRecord([step("lint", 1000), step("typecheck", 2000, "failure")]);
-    const ci: TimingRecord = { ...preCommit, ranIn: "ci", commit: "5c12dc10e0ec66f752861f0f75aab5e5de8e760a" };
+    const ci: TimingRecord = { ...preCommit, ranIn: "ci" };
 
-    expect(timingSummary(ci)).toEqual(timingSummary(preCommit));
+    expect({ ...timingSummary(ci), ranIn: "pre-commit" }).toEqual(timingSummary(preCommit));
   });
 });

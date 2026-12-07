@@ -4,20 +4,20 @@ const slowestStepCount = 5;
 
 export type SummarisedStep = Pick<TimingStep, "name" | "job" | "durationMilliseconds">;
 
-export type TimingSummary = {
+export type TimingSummary = Omit<TimingRecord, "steps"> & {
   totalStepMilliseconds: number;
   slowestSteps: SummarisedStep[];
   failedSteps: SummarisedStep[];
 };
 
-export function timingSummary(record: TimingRecord): TimingSummary {
-  const totalStepMilliseconds = record.steps.reduce((total, each) => total + each.durationMilliseconds, 0);
-  const slowestSteps = record.steps
+export function timingSummary({ steps, ...identity }: TimingRecord): TimingSummary {
+  const totalStepMilliseconds = steps.reduce((total, each) => total + each.durationMilliseconds, 0);
+  const slowestSteps = steps
     .toSorted((first, second) => second.durationMilliseconds - first.durationMilliseconds)
     .slice(0, slowestStepCount)
     .map(summarisedStep);
-  const failedSteps = record.steps.filter((each) => each.outcome === "failure").map(summarisedStep);
-  return { totalStepMilliseconds, slowestSteps, failedSteps };
+  const failedSteps = steps.filter((each) => each.outcome === "failure").map(summarisedStep);
+  return { ...identity, totalStepMilliseconds, slowestSteps, failedSteps };
 }
 
 function summarisedStep({ name, job, durationMilliseconds }: TimingStep): SummarisedStep {
