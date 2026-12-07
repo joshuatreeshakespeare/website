@@ -56,6 +56,26 @@ describe("formatPerformanceChangeReport", () => {
     );
   });
 
+  test("lists a step only the baseline ran apart from the changes", () => {
+    const lint = { name: "Run bun run lint", job: "fast", durationMilliseconds: 2000 };
+
+    expect(formatPerformanceChangeReport(comparison([], { onlyInBaseline: [lint] }))).toContain(
+      "No step changed by both 20% and 5 seconds.\n\nRun by only one of the two, so not compared:\n\n- Run bun run lint (fast), 2 s, only in the baseline",
+    );
+  });
+
+  test("lists a step only the change ran apart from the changes", () => {
+    const lint = { name: "Run bun run lint", job: "fast", durationMilliseconds: 2000 };
+
+    expect(formatPerformanceChangeReport(comparison([], { onlyInChange: [lint] }))).toContain(
+      "- Run bun run lint (fast), 2 s, only in this change",
+    );
+  });
+
+  test("leaves out the list of steps only one ran when both ran the same steps", () => {
+    expect(formatPerformanceChangeReport(comparison([]))).not.toContain("Run by only one of the two");
+  });
+
   test("names a step made faster past both thresholds", () => {
     expect(formatPerformanceChangeReport(comparison([build(45000, 30000)]))).toContain(
       "| Run bun run build | fast | 45 s | 30 s | 15 s faster (33%) |",

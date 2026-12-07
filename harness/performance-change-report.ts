@@ -1,5 +1,6 @@
 import { shortCommit } from "./short-commit.ts";
 import type { StepComparison, TimingComparison } from "./timing-comparison.ts";
+import type { SummarisedStep } from "./timing-summary.ts";
 
 const thresholdMilliseconds = 5000;
 const thresholdPercent = 20;
@@ -32,6 +33,21 @@ function listOfChanges(steps: StepComparison[]): string[] {
   return ["| Step | Job | Baseline | This change | Change |", "| --- | --- | --- | --- | --- |", ...changed.map(rowOf)];
 }
 
+function listOfStepsOnlyOneRan({ onlyInBaseline, onlyInChange }: TimingComparison): string[] {
+  if (onlyInBaseline.length + onlyInChange.length === 0) {
+    return [];
+  }
+  const itemOf = (where: string) => (step: SummarisedStep) =>
+    `- ${step.name} (${step.job}), ${seconds(step.durationMilliseconds)}, only in ${where}`;
+  return [
+    "",
+    "Run by only one of the two, so not compared:",
+    "",
+    ...onlyInBaseline.map(itemOf("the baseline")),
+    ...onlyInChange.map(itemOf("this change")),
+  ];
+}
+
 export function formatPerformanceChangeReport(comparison: TimingComparison): string {
   return [
     "## Performance-change report",
@@ -39,5 +55,6 @@ export function formatPerformanceChangeReport(comparison: TimingComparison): str
     `Step times compared with the baseline, the newest successful \`checks\` run on \`main\`, at \`${shortCommit(comparison.baselineCommit)}\`. ${neverFails}`,
     "",
     ...listOfChanges(comparison.steps),
+    ...listOfStepsOnlyOneRan(comparison),
   ].join("\n");
 }
