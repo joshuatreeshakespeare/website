@@ -40,4 +40,22 @@ describe("buildCiTimingRecord", () => {
       ],
     });
   });
+
+  test("marks a skipped step skipped", () => {
+    const run = runView([runViewStep("Run bun run typecheck", "skipped")]);
+
+    const record = buildCiTimingRecord(run, "Developer change");
+
+    expect(record.steps[0]?.outcome).toBe("skipped");
+  });
 });
+
+function runViewStep(name: string, conclusion: string): RunViewStep {
+  return {
+    name,
+    status: "completed",
+    conclusion,
+    startedAt: "2026-12-06T06:18:41Z",
+    completedAt: "2026-12-06T06:18:41Z",
+  };
+}
