@@ -1,9 +1,15 @@
+import { compareTimingRecords } from "../harness/timing-comparison.ts";
 import type { TimingRecord } from "../harness/timing-record.ts";
 import { timingSummary } from "../harness/timing-summary.ts";
 
-const path = process.argv[2];
+const [path, changePath] = process.argv.slice(2);
 if (path === undefined)
-  throw new Error("Name the Timing record to summarise, for example .timings/ci-47758957111.json");
+  throw new Error(
+    "Name the Timing record to summarise, for example .timings/ci-47758957111.json, and a second to compare it with",
+  );
 
-const record = (await Bun.file(path).json()) as TimingRecord;
-console.log(JSON.stringify(timingSummary(record), null, 2));
+const readRecord = async (file: string) => (await Bun.file(file).json()) as TimingRecord;
+const record = await readRecord(path);
+const output =
+  changePath === undefined ? timingSummary(record) : compareTimingRecords(record, await readRecord(changePath));
+console.log(JSON.stringify(output, null, 2));
