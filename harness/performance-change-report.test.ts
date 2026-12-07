@@ -29,4 +29,26 @@ describe("formatPerformanceChangeReport", () => {
       "| Run bun run build | fast | 30 s | 45 s | 15 s slower (50%) |",
     );
   });
+
+  test("names a step made faster past both thresholds", () => {
+    expect(formatPerformanceChangeReport(comparison([build(45000, 30000)]))).toContain(
+      "| Run bun run build | fast | 45 s | 30 s | 15 s faster (33%) |",
+    );
+  });
+
+  test("names a step changed by exactly 20% and 5 seconds", () => {
+    expect(formatPerformanceChangeReport(comparison([build(25000, 30000)]))).toContain("| Run bun run build |");
+  });
+
+  test("leaves out a step changed by 20% but under 5 seconds", () => {
+    expect(formatPerformanceChangeReport(comparison([build(10000, 14999)]))).not.toContain("| Run bun run build |");
+  });
+
+  test("leaves out a step changed by 5 seconds but under 20%", () => {
+    expect(formatPerformanceChangeReport(comparison([build(25001, 30001)]))).not.toContain("| Run bun run build |");
+  });
+
+  test("leaves out a step made faster by 5 seconds but under 20%", () => {
+    expect(formatPerformanceChangeReport(comparison([build(30001, 25001)]))).not.toContain("| Run bun run build |");
+  });
 });

@@ -1,5 +1,13 @@
 import type { StepComparison, TimingComparison } from "./timing-comparison.ts";
 
+const thresholdMilliseconds = 5000;
+const thresholdPercent = 20;
+
+function changedPastBothThresholds({ baselineMilliseconds, differenceMilliseconds }: StepComparison): boolean {
+  const change = Math.abs(differenceMilliseconds);
+  return change >= thresholdMilliseconds && change * 100 >= baselineMilliseconds * thresholdPercent;
+}
+
 function seconds(milliseconds: number): string {
   return `${milliseconds / 1000} s`;
 }
@@ -15,5 +23,5 @@ function rowOf(step: StepComparison): string {
 }
 
 export function formatPerformanceChangeReport(comparison: TimingComparison): string {
-  return comparison.steps.map(rowOf).join("\n");
+  return comparison.steps.filter(changedPastBothThresholds).map(rowOf).join("\n");
 }
