@@ -30,6 +30,18 @@ describe("timingSummary", () => {
     });
   });
 
+  test("leaves the classification out for an unclassified run", () => {
+    const record: TimingRecord = {
+      ranIn: "ci",
+      commit: "5c12dc10e0ec66f752861f0f75aab5e5de8e760a",
+      branch: "check-timings",
+      outcome: "success",
+      steps: [step("lint", 1200)],
+    };
+
+    expect(timingSummary(record)).not.toHaveProperty("classification");
+  });
+
   test("totals the durations of every step", () => {
     const record = preCommitRecord([step("lint", 1200), step("typecheck", 2300), step("test:unit", 500)]);
 
