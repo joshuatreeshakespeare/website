@@ -1,14 +1,8 @@
 import { mkdir } from "node:fs/promises";
-import { buildCiTimingRecord, type RunView } from "../harness/ci-timing-record.ts";
-import type { ChangeKind } from "../harness/classify-change.ts";
+import { buildCiTimingRecord, classificationArgument, type RunView } from "../harness/ci-timing-record.ts";
 import { gh } from "../harness/gh.ts";
 
-const changeKinds: ChangeKind[] = ["Content change", "Developer change"];
-const classificationArgument = process.argv[2] ?? "";
-const classification = changeKinds.find((kind) => kind === classificationArgument);
-if (classificationArgument !== "" && classification === undefined) {
-  throw new Error(`A CI Timing record's classification is a change kind or empty, not "${classificationArgument}"`);
-}
+const classification = classificationArgument(process.argv[2] ?? "");
 
 const runId = process.env.GITHUB_RUN_ID;
 if (runId === undefined) throw new Error("A CI Timing record reads the run GITHUB_RUN_ID names, and it isn't set");

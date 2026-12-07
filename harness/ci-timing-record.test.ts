@@ -1,5 +1,11 @@
 import { describe, expect, test } from "bun:test";
-import { buildCiTimingRecord, type RunView, type RunViewJob, type RunViewStep } from "./ci-timing-record.ts";
+import {
+  buildCiTimingRecord,
+  classificationArgument,
+  type RunView,
+  type RunViewJob,
+  type RunViewStep,
+} from "./ci-timing-record.ts";
 
 function runView(steps: RunViewStep[]): RunView {
   return runViewOfJobs([{ name: "fast", status: "completed", steps }]);
@@ -82,6 +88,26 @@ describe("buildCiTimingRecord", () => {
     const record = buildCiTimingRecord(run, undefined);
 
     expect(record).not.toHaveProperty("classification");
+  });
+});
+
+describe("classificationArgument", () => {
+  test("leaves a run unclassified when the argument is empty", () => {
+    const argument = "";
+    const classification = classificationArgument(argument);
+    expect(classification).toBeUndefined();
+  });
+
+  test("reads a change kind from the argument", () => {
+    const argument = "Content change";
+    const classification = classificationArgument(argument);
+    expect(classification).toBe("Content change");
+  });
+
+  test("rejects an argument that isn't a change kind", () => {
+    const argument = "Docs change";
+    const reading = () => classificationArgument(argument);
+    expect(reading).toThrow('A CI Timing record\'s classification is a change kind or empty, not "Docs change"');
   });
 });
 

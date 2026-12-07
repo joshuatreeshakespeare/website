@@ -7,6 +7,17 @@ export type RunViewJob = { name: string; status: string; steps: RunViewStep[] };
 
 export type RunView = { headSha: string; headBranch: string; jobs: RunViewJob[] };
 
+const changeKinds: ChangeKind[] = ["Content change", "Developer change"];
+
+export function classificationArgument(argument: string): ChangeKind | undefined {
+  if (argument === "") return undefined;
+  const classification = changeKinds.find((kind) => kind === argument);
+  if (classification === undefined) {
+    throw new Error(`A CI Timing record's classification is a change kind or empty, not "${argument}"`);
+  }
+  return classification;
+}
+
 export function buildCiTimingRecord(run: RunView, classification: ChangeKind | undefined): TimingRecord {
   const steps = run.jobs
     .filter((job) => job.status === "completed")
