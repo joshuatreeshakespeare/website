@@ -57,9 +57,9 @@ describe("readBaseline", () => {
     expect(baseline).toEqual(baselineRecord);
   });
 
-  test("is no baseline when the ref has no Baseline file", async () => {
+  test("finds no Baseline when the ref has no Baseline file", async () => {
     const baseline = await readBaseline(standInGit(""), "origin/main");
 
-    expect(baseline).toBe("no baseline");
+    expect(baseline).toBeUndefined();
   });
 });

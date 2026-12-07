@@ -52,9 +52,9 @@ function listOfStepsOnlyOneRan({ onlyInBaseline, onlyInChange }: TimingCompariso
   ];
 }
 
-export function formatPerformanceChangeReport(comparison: TimingComparison | "no baseline"): string {
+export function formatPerformanceChangeReport(comparison: TimingComparison | undefined): string {
   const heading = ["## Performance-change report", ""];
-  if (comparison === "no baseline") {
+  if (comparison === undefined) {
     return [
       ...heading,
       `No Baseline yet: \`main\` has no Baseline file to compare step times with. ${neverFails}`,

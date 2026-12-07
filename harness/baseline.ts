@@ -13,8 +13,8 @@ export function baselineBranchName(time: Date): string {
   return `baseline/${toTheSecond.replaceAll(":", "-")}`;
 }
 
-export async function readBaseline(git: Git, ref: string): Promise<TimingRecord | "no baseline"> {
+export async function readBaseline(git: Git, ref: string): Promise<TimingRecord | undefined> {
   const listing = await git(["ls-tree", "--name-only", ref, "--", baselinePath]);
-  if (listing.trim() === "") return "no baseline";
+  if (listing.trim() === "") return undefined;
   return JSON.parse(await git(["show", `${ref}:${baselinePath}`])) as TimingRecord;
 }

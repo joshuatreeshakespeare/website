@@ -14,7 +14,7 @@ if (mainRef === undefined) throw new Error("The Performance-change report reads 
 const change = (await Bun.file(`.timings/ci-${runId}.json`).json()) as TimingRecord;
 const baseline = await readBaseline(git, mainRef);
 const report = formatPerformanceChangeReport(
-  baseline === "no baseline" ? baseline : compareTimingRecords(baseline, change),
+  baseline === undefined ? undefined : compareTimingRecords(baseline, change),
 );
 console.log(report);
 await Bun.write("performance-change-report/performance-change-report.md", report);

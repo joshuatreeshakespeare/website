@@ -39,7 +39,7 @@ describe("formatPerformanceChangeReport", () => {
   });
 
   test("says plainly when main has no Baseline file", () => {
-    const noBaseline = "no baseline";
+    const noBaseline = undefined;
 
     const report = formatPerformanceChangeReport(noBaseline);
 
