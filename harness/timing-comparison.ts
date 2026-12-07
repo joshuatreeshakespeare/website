@@ -15,6 +15,8 @@ export type TimingComparison = {
   onlyInChange: SummarisedStep[];
 };
 
+type MatchableStep = TimingStep & { occurrence: number };
+
 export function compareTimingRecords(baseline: TimingRecord, change: TimingRecord): TimingComparison {
   const baselineSteps = stepsRun(baseline);
   const changeSteps = stepsRun(change);
@@ -29,12 +31,16 @@ export function compareTimingRecords(baseline: TimingRecord, change: TimingRecor
   };
 }
 
-function stepsRun(record: TimingRecord): TimingStep[] {
-  return record.steps.filter((each) => each.outcome !== "skipped");
+function stepsRun(record: TimingRecord): MatchableStep[] {
+  const run = record.steps.filter((each) => each.outcome !== "skipped");
+  return run.map((each, index) => ({
+    ...each,
+    occurrence: run.slice(0, index).filter((earlier) => earlier.job === each.job && earlier.name === each.name).length,
+  }));
 }
 
-function sameStep(one: TimingStep, other: TimingStep): boolean {
-  return one.job === other.job && one.name === other.name;
+function sameStep(one: MatchableStep, other: MatchableStep): boolean {
+  return one.job === other.job && one.name === other.name && one.occurrence === other.occurrence;
 }
 
 function stepComparison(baselineStep: TimingStep, changeStep: TimingStep): StepComparison {
@@ -47,6 +53,6 @@ function stepComparison(baselineStep: TimingStep, changeStep: TimingStep): StepC
   };
 }
 
-function stepsMissingFrom(others: TimingStep[], steps: TimingStep[]): SummarisedStep[] {
+function stepsMissingFrom(others: MatchableStep[], steps: MatchableStep[]): SummarisedStep[] {
   return steps.filter((each) => !others.some((other) => sameStep(other, each))).map(summarisedStep);
 }

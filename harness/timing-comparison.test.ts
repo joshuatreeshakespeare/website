@@ -29,6 +29,16 @@ describe("compareTimingRecords", () => {
     ]);
   });
 
+  test("matches steps that share a job and name in the order they ran", () => {
+    const cache = "Run actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9";
+    const baseline = ciRecord(mainCommit, [step(cache, 1000, "site-tests (1)"), step(cache, 9000, "site-tests (1)")]);
+    const change = ciRecord(changeCommit, [step(cache, 2000, "site-tests (1)"), step(cache, 8000, "site-tests (1)")]);
+
+    const differences = compareTimingRecords(baseline, change).steps.map((each) => each.differenceMilliseconds);
+
+    expect(differences).toEqual([1000, -1000]);
+  });
+
   test("lists a step only the change ran apart from the compared steps", () => {
     const baseline = ciRecord(mainCommit, []);
     const change = ciRecord(changeCommit, [step("Run bun run lint", 2000)]);
