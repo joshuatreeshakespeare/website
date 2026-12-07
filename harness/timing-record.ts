@@ -16,7 +16,7 @@ export type TimingRecord = {
   ranIn: "pre-commit" | "ci";
   commit: string;
   branch: string;
-  classification: ChangeKind;
+  classification?: ChangeKind;
   outcome: Outcome;
   steps: TimingStep[];
 };

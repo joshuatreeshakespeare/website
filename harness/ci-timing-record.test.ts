@@ -73,6 +73,14 @@ describe("buildCiTimingRecord", () => {
 
     expect(record.steps.map((each) => each.job)).toEqual(["fast"]);
   });
+
+  test("leaves out the classification when the change was never classified", () => {
+    const run = runView([runViewStep("Classify the change", "failure")]);
+
+    const record = buildCiTimingRecord(run, undefined);
+
+    expect(record).not.toHaveProperty("classification");
+  });
 });
 
 function runViewStep(name: string, conclusion: string): RunViewStep {
