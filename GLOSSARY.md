@@ -85,6 +85,20 @@ The Test site built from stand-in content, which tests the theme.
 The Test site built from the real `content/` folder.
 _Avoid_: Real site, real built site
 
+## Measures
+
+**Timing record**:
+How long each step of one run of the checks took, and its outcome, whether the run was pre-commit or CI.
+_Avoid_: Trace, telemetry, metrics
+
+**Lab measure**:
+How a page loads in a scripted browser on a throttled phone profile, on the Test site, a Change preview or the Production site.
+_Avoid_: Synthetic monitoring, Lighthouse score
+
+**Visitor measure**:
+How a page loads in real visitors' browsers, with no identity attached.
+_Avoid_: RUM, real user monitoring, analytics
+
 ## Growth
 
 **Feature class**:
