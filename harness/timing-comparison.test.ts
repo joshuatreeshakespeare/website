@@ -20,19 +20,29 @@ describe("compareTimingRecords", () => {
     expect(comparison).toMatchObject({ baselineCommit: mainCommit, changeCommit });
   });
 
-  test("gives each step's time in both records and the difference", () => {
+  test("gives each step's time in both records", () => {
     const baseline = ciRecord(mainCommit, [step("Run bun run build", 30000)]);
     const change = ciRecord(changeCommit, [step("Run bun run build", 45000)]);
 
-    expect(compareTimingRecords(baseline, change).steps).toEqual([
-      {
+    const comparison = compareTimingRecords(baseline, change);
+
+    expect(comparison.steps).toEqual([
+      expect.objectContaining({
         name: "Run bun run build",
         job: "fast",
         baselineMilliseconds: 30000,
         changeMilliseconds: 45000,
-        differenceMilliseconds: 15000,
-      },
+      }),
     ]);
+  });
+
+  test("gives each step's difference, positive when the change is slower", () => {
+    const baseline = ciRecord(mainCommit, [step("Run bun run build", 30000)]);
+    const change = ciRecord(changeCommit, [step("Run bun run build", 45000)]);
+
+    const comparison = compareTimingRecords(baseline, change);
+
+    expect(comparison.steps[0]?.differenceMilliseconds).toBe(15000);
   });
 
   test("matches steps that share a job and name in the order they ran", () => {
