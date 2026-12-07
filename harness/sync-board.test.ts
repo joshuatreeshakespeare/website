@@ -1,176 +1,252 @@
 import { describe, expect, test } from "bun:test";
-import { syncClosedIssue, syncPullRequest } from "./sync-board.ts";
+import { boardTickets, pullRequestTickets, reconcile, type IssueState } from "./sync-board.ts";
 
-function standInGh(answers: Record<string, string>) {
+const url = (number: number) => `https://github.com/joshuatreeshakespeare/website/issues/${number}`;
+
+function issue(number: number, overrides: Partial<IssueState> = {}): IssueState {
+  return {
+    url: url(number),
+    state: "OPEN",
+    stateReason: null,
+    parent: null,
+    labels: { nodes: [{ name: "ready-for-agent" }] },
+    subIssues: { nodes: [] },
+    closedByPullRequestsReferences: { nodes: [] },
+    projectItems: { nodes: [{ id: `PVTI_${number}`, project: { number: 1 }, fieldValueByName: { name: "Ready" } }] },
+    timelineItems: { nodes: [{ actor: { login: "github-project-automation" }, createdAt: "2026-12-07T01:37:27Z" }] },
+    ...overrides,
+  };
+}
+
+const onCard = (number: number, status: string) => ({
+  nodes: [{ id: `PVTI_${number}`, project: { number: 1 }, fieldValueByName: { name: status } }],
+});
+
+const draftPullRequest = { nodes: [{ number: 64, state: "OPEN" as const, isDraft: true }] };
+
+function standInGh(issues: IssueState[], files: Record<number, string[]> = {}, answers: Record<string, string> = {}) {
   const commands: string[] = [];
+  const responders: [RegExp, (number: number) => string][] = [
+    [/^gh api graphql -F number=(\d+)/, (number) => JSON.stringify(issues.find((each) => each.url === url(number)))],
+    [/pulls\/(\d+)\/files/, (number) => `${(files[number] ?? []).join("\n")}\n`],
+  ];
   const gh = async (args: string[]) => {
     const command = `gh ${args.join(" ")}`;
     commands.push(command);
+    for (const [pattern, respond] of responders) {
+      const match = pattern.exec(command);
+      if (match) {
+        return respond(Number(match[1]));
+      }
+    }
     return Object.entries(answers).find(([start]) => command.startsWith(start))?.[1] ?? "";
   };
-  const edits = () => commands.filter((command) => command.startsWith("gh project item-edit"));
-  return { gh, commands, edits };
+  const starting = (start: string) => commands.filter((command) => command.startsWith(start));
+  return { gh, commands, starting };
 }
-
-const issueUrl = (number: number) => `https://github.com/joshuatreeshakespeare/website/issues/${number}`;
 
 function moveTo(item: string, option: string) {
   return `gh project item-edit --project-id PVT_kwDOFcaLmc4Bu38y --field-id PVTSSF_lADOFcaLmc4Bu38yzhs6W00 --id ${item} --single-select-option-id ${option}`;
 }
 
-describe("syncPullRequest", () => {
-  test("asks GitHub for the pull request's state and the tickets it closes", async () => {
-    const { gh, commands } = standInGh({
-      "gh pr view": JSON.stringify({ state: "OPEN", isDraft: true, closingIssuesReferences: [] }),
-    });
+describe("reconcile", () => {
+  test("reads each ticket's state from GitHub", async () => {
+    const { gh, commands } = standInGh([issue(63)]);
 
-    await syncPullRequest(gh, 61);
+    await reconcile(gh, [63], false);
 
-    expect(commands).toEqual(["gh pr view 61 --json state,isDraft,closingIssuesReferences"]);
+    expect(commands[0]).toStartWith("gh api graphql -F number=63 -f query=");
   });
 
-  test("finds each closed ticket's card by adding the ticket to the board", async () => {
-    const { gh, commands } = standInGh({
-      "gh pr view": JSON.stringify({ state: "OPEN", isDraft: true, closingIssuesReferences: [{ url: issueUrl(62) }] }),
-    });
+  test("moves a card whose Status differs from the ticket's state", async () => {
+    const { gh, starting } = standInGh([issue(63, { closedByPullRequestsReferences: draftPullRequest })]);
 
-    await syncPullRequest(gh, 61);
+    await reconcile(gh, [63], false);
 
-    expect(commands[1]).toBe(
-      `gh project item-add 1 --owner joshuatreeshakespeare --url ${issueUrl(62)} --format json --jq .id`,
+    expect(starting("gh project item-edit")).toEqual([moveTo("PVTI_63", "4de943f8")]);
+  });
+
+  test("leaves a card whose Status already matches", async () => {
+    const { gh, starting } = standInGh([
+      issue(63, { closedByPullRequestsReferences: draftPullRequest, projectItems: onCard(63, "In progress") }),
+    ]);
+
+    await reconcile(gh, [63], false);
+
+    expect(starting("gh project item-edit")).toEqual([]);
+  });
+
+  test("moves a ticket without a ready label to Backlog", async () => {
+    const { gh, starting } = standInGh([issue(63, { labels: { nodes: [{ name: "needs-triage" }] } })]);
+
+    await reconcile(gh, [63], false);
+
+    expect(starting("gh project item-edit")).toEqual([moveTo("PVTI_63", "2712a902")]);
+  });
+
+  test("leaves a human ticket a person has set in progress", async () => {
+    const { gh, starting } = standInGh([issue(14, { projectItems: onCard(14, "In progress") })]);
+
+    await reconcile(gh, [14], false);
+
+    expect(starting("gh project item-edit")).toEqual([]);
+  });
+
+  test("lists each correction with who last changed the card", async () => {
+    const { gh } = standInGh([
+      issue(63, { closedByPullRequestsReferences: draftPullRequest, projectItems: onCard(63, "In review") }),
+    ]);
+
+    const { corrections } = await reconcile(gh, [63], false);
+
+    expect(corrections).toEqual([
+      {
+        url: url(63),
+        from: "In review",
+        to: "In progress",
+        lastChangedBy: "github-project-automation",
+        lastChangedAt: "2026-12-07T01:37:27Z",
+      },
+    ]);
+  });
+
+  test("adds a ticket that isn't on the board before moving its card", async () => {
+    const { gh, starting } = standInGh(
+      [issue(63, { closedByPullRequestsReferences: draftPullRequest, projectItems: { nodes: [] } })],
+      {},
+      { "gh project item-add": "PVTI_new\n" },
     );
+
+    await reconcile(gh, [63], false);
+
+    expect(starting("gh project item")).toEqual([
+      `gh project item-add 1 --owner joshuatreeshakespeare --url ${url(63)} --format json --jq .id`,
+      moveTo("PVTI_new", "4de943f8"),
+    ]);
   });
 
-  test("moves the cards of the tickets a draft closes to In progress", async () => {
-    const { gh, edits } = standInGh({
-      "gh pr view": JSON.stringify({
-        state: "OPEN",
-        isDraft: true,
-        closingIssuesReferences: [{ url: issueUrl(62) }, { url: issueUrl(63) }],
-      }),
-      [`gh project item-add 1 --owner joshuatreeshakespeare --url ${issueUrl(62)}`]: "PVTI_62\n",
-      [`gh project item-add 1 --owner joshuatreeshakespeare --url ${issueUrl(63)}`]: "PVTI_63\n",
-    });
-
-    await syncPullRequest(gh, 61);
-
-    expect(edits()).toEqual([moveTo("PVTI_62", "4de943f8"), moveTo("PVTI_63", "4de943f8")]);
-  });
-
-  test("moves the cards of the tickets a ready pull request closes to In review", async () => {
-    const { gh, edits } = standInGh({
-      "gh pr view": JSON.stringify({ state: "OPEN", isDraft: false, closingIssuesReferences: [{ url: issueUrl(62) }] }),
-      "gh project item-add": "PVTI_62\n",
-    });
-
-    await syncPullRequest(gh, 61);
-
-    expect(edits()).toEqual([moveTo("PVTI_62", "3beb01b0")]);
-  });
-
-  test("reports each ticket it moved", async () => {
-    const { gh } = standInGh({
-      "gh pr view": JSON.stringify({ state: "OPEN", isDraft: false, closingIssuesReferences: [{ url: issueUrl(62) }] }),
-      "gh project item-add": "PVTI_62\n",
-    });
-
-    const moved = await syncPullRequest(gh, 61);
-
-    expect(moved).toEqual([{ issue: issueUrl(62), status: "In review" }]);
-  });
-
-  test("moves the cards of the tickets a pull request closed without merging to Not done", async () => {
-    const { gh, edits } = standInGh({
-      "gh pr view": JSON.stringify({
+  test("reads the changed paths of merged pull requests only", async () => {
+    const { gh, starting } = standInGh([
+      issue(63, {
         state: "CLOSED",
-        isDraft: false,
-        closingIssuesReferences: [{ url: issueUrl(62) }],
+        stateReason: "COMPLETED",
+        closedByPullRequestsReferences: {
+          nodes: [
+            { number: 64, state: "CLOSED" as const, isDraft: false },
+            { number: 66, state: "MERGED" as const, isDraft: false },
+          ],
+        },
       }),
-      "gh project item-add": "PVTI_62\n",
-    });
+    ]);
 
-    await syncPullRequest(gh, 61);
+    await reconcile(gh, [63], false);
 
-    expect(edits()).toEqual([moveTo("PVTI_62", "745ee25b")]);
+    expect(starting("gh api --paginate")).toEqual([
+      "gh api --paginate repos/joshuatreeshakespeare/website/pulls/66/files --jq .[].filename",
+    ]);
   });
 
-  test("leaves the cards alone once the pull request is merged", async () => {
-    const { gh, edits } = standInGh({
-      "gh pr view": JSON.stringify({
-        state: "MERGED",
-        isDraft: false,
-        closingIssuesReferences: [{ url: issueUrl(62) }],
-      }),
-      "gh project item-add": "PVTI_62\n",
+  test("decides between Ready for release and Done by the merge's changed paths", async () => {
+    const { gh, starting } = standInGh(
+      [
+        issue(63, {
+          state: "CLOSED",
+          stateReason: "COMPLETED",
+          closedByPullRequestsReferences: { nodes: [{ number: 66, state: "MERGED" as const, isDraft: false }] },
+        }),
+      ],
+      { 66: ["content/_index.md"] },
+    );
+
+    await reconcile(gh, [63], false);
+
+    expect(starting("gh project item-edit")).toEqual([moveTo("PVTI_63", "455a1c68")]);
+  });
+
+  test("reopens a closed ticket with an open sub-issue, naming the sub-issue", async () => {
+    const { gh, starting } = standInGh([
+      issue(62, { state: "CLOSED", stateReason: "COMPLETED", subIssues: { nodes: [{ number: 65, state: "OPEN" }] } }),
+      issue(65),
+    ]);
+
+    await reconcile(gh, [62], false);
+
+    expect(starting("gh issue reopen")).toEqual([
+      "gh issue reopen 62 --comment Revived by #65, which fixes a defect this ticket left. The fix's pull request closes both.",
+    ]);
+  });
+
+  test("follows a sub-issue's Status as this run settles it", async () => {
+    const { gh, starting } = standInGh([
+      issue(62, { subIssues: { nodes: [{ number: 65, state: "OPEN" }] } }),
+      issue(65, { closedByPullRequestsReferences: draftPullRequest }),
+    ]);
+
+    await reconcile(gh, [62], false);
+
+    expect(starting("gh project item-edit")).toEqual([moveTo("PVTI_65", "4de943f8"), moveTo("PVTI_62", "4de943f8")]);
+  });
+
+  test("reconciles a ticket's parent after it", async () => {
+    const { gh, starting } = standInGh([
+      issue(65, { parent: { number: 62 } }),
+      issue(62, { subIssues: { nodes: [{ number: 65, state: "OPEN" }] } }),
+    ]);
+
+    await reconcile(gh, [65], false);
+
+    expect(starting("gh api graphql").map((command) => command.slice(0, 29))).toEqual([
+      "gh api graphql -F number=65 -",
+      "gh api graphql -F number=62 -",
+    ]);
+  });
+
+  test("changes nothing in a dry run", async () => {
+    const { gh, commands } = standInGh([
+      issue(62, { state: "CLOSED", stateReason: "COMPLETED", subIssues: { nodes: [{ number: 65, state: "OPEN" }] } }),
+      issue(65, { closedByPullRequestsReferences: draftPullRequest }),
+    ]);
+
+    await reconcile(gh, [62], true);
+
+    expect(commands.filter((command) => /reopen|item-edit|item-add/.test(command))).toEqual([]);
+  });
+
+  test("still reports what a dry run would change", async () => {
+    const { gh } = standInGh([
+      issue(62, { state: "CLOSED", stateReason: "COMPLETED", subIssues: { nodes: [{ number: 65, state: "OPEN" }] } }),
+      issue(65, { closedByPullRequestsReferences: draftPullRequest }),
+    ]);
+
+    const { revived, corrections } = await reconcile(gh, [62], true);
+
+    expect({ revived, moved: corrections.map((each) => `${each.url} → ${each.to}`) }).toEqual({
+      revived: [url(62)],
+      moved: [`${url(65)} → In progress`, `${url(62)} → In progress`],
     });
-
-    await syncPullRequest(gh, 61);
-
-    expect(edits()).toEqual([]);
   });
 });
 
-describe("syncClosedIssue", () => {
-  test("asks GitHub why the issue closed and which pull requests closed it", async () => {
-    const { gh, commands } = standInGh({
-      "gh issue view": JSON.stringify({
-        url: issueUrl(62),
-        stateReason: "NOT_PLANNED",
-        closedByPullRequestsReferences: [],
-      }),
-    });
+describe("pullRequestTickets", () => {
+  test("names the tickets a pull request closes", async () => {
+    const { gh } = standInGh(
+      [],
+      {},
+      { "gh pr view 64": JSON.stringify({ closingIssuesReferences: [{ number: 63 }] }) },
+    );
 
-    await syncClosedIssue(gh, 62);
+    const tickets = await pullRequestTickets(gh, 64);
 
-    expect(commands[0]).toBe("gh issue view 62 --json url,stateReason,closedByPullRequestsReferences");
+    expect(tickets).toEqual([63]);
   });
+});
 
-  test("reads the changed paths of a merged pull request that closed it", async () => {
-    const { gh, commands } = standInGh({
-      "gh issue view": JSON.stringify({
-        url: issueUrl(62),
-        stateReason: "COMPLETED",
-        closedByPullRequestsReferences: [{ number: 61 }],
-      }),
-      "gh pr view 61": JSON.stringify({ state: "MERGED" }),
-    });
+describe("boardTickets", () => {
+  test("names every issue on the board", async () => {
+    const { gh } = standInGh([], {}, { "gh project item-list": "[1,22,63]\n" });
 
-    await syncClosedIssue(gh, 62);
+    const tickets = await boardTickets(gh);
 
-    expect(commands).toContain("gh api --paginate repos/{owner}/{repo}/pulls/61/files --jq .[].filename");
-  });
-
-  test("moves the card to Ready for release when the merge touched the site", async () => {
-    const { gh, edits } = standInGh({
-      "gh issue view": JSON.stringify({
-        url: issueUrl(62),
-        stateReason: "COMPLETED",
-        closedByPullRequestsReferences: [{ number: 61 }],
-      }),
-      "gh pr view 61": JSON.stringify({ state: "MERGED" }),
-      "gh api --paginate repos/{owner}/{repo}/pulls/61/files": "harness/gh.ts\ncontent/_index.md\n",
-      "gh project item-add": "PVTI_62\n",
-    });
-
-    await syncClosedIssue(gh, 62);
-
-    expect(edits()).toEqual([moveTo("PVTI_62", "455a1c68")]);
-  });
-
-  test("passes over a pull request that closes it but wasn't merged", async () => {
-    const { gh, edits } = standInGh({
-      "gh issue view": JSON.stringify({
-        url: issueUrl(62),
-        stateReason: "COMPLETED",
-        closedByPullRequestsReferences: [{ number: 61 }],
-      }),
-      "gh pr view 61": JSON.stringify({ state: "OPEN" }),
-      "gh api --paginate repos/{owner}/{repo}/pulls/61/files": "content/_index.md\n",
-      "gh project item-add": "PVTI_62\n",
-    });
-
-    await syncClosedIssue(gh, 62);
-
-    expect(edits()).toEqual([moveTo("PVTI_62", "200c43b9")]);
+    expect(tickets).toEqual([1, 22, 63]);
   });
 });
