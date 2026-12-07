@@ -64,6 +64,15 @@ describe("buildCiTimingRecord", () => {
 
     expect(record.outcome).toBe("failure");
   });
+
+  test("leaves out the job still running, which is the job reading the run", () => {
+    const run = runView([runViewStep("Run bun run lint", "success")]);
+    run.jobs.push({ name: "checks", status: "in_progress", steps: [runViewStep("Set up job", "success")] });
+
+    const record = buildCiTimingRecord(run, "Developer change");
+
+    expect(record.steps.map((each) => each.job)).toEqual(["fast"]);
+  });
 });
 
 function runViewStep(name: string, conclusion: string): RunViewStep {
