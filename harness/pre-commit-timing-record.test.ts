@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { buildPreCommitTimingRecord } from "./pre-commit-timing-record.ts";
+import { buildPreCommitTimingRecord, preCommitTimingRecordPath } from "./pre-commit-timing-record.ts";
 
 const run = { commit: "656fc5d", branch: "check-timings", classification: "Developer change" } as const;
 
@@ -53,6 +53,14 @@ describe("buildPreCommitTimingRecord", () => {
       durationMilliseconds: 2500,
       outcome: "failure",
     });
+  });
+});
+
+describe("preCommitTimingRecordPath", () => {
+  test("names a pre-commit Timing record by its time with dashes in place of colons", () => {
+    const time = new Date("2026-12-07T18:04:09.123Z");
+    const path = preCommitTimingRecordPath(time);
+    expect(path).toBe(".timings/pre-commit-2026-12-07T18-04-09.123Z.json");
   });
 });
 
