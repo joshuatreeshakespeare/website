@@ -55,7 +55,7 @@ As few as possible, preferably none. When one is needed, say briefly what the co
   - **Slow tier**, once a pull request is marked ready for review and on every push or description edit while it isn't a draft: the site tests (`test:site` on a Developer change, `test:content-site` on a Content change), split across two `site-tests` shards, and `report:visual-changes` in the `visual-changes` job, all in parallel. Lighthouse budgets join it later.
   - Locally, an agent runs act (`bun run act`) only on a change that touches a workflow, and says in its report that it did.
 - `checks`, the one check `main` requires, is the job that passes when no job of either tier failed. A draft can't merge, so the Slow tier always runs on the commit that merges.
-- `checks` also runs both tiers on every push to `main`. There the change is compared with itself, an empty Developer change, so its Timing record has every step: the newest successful one is the baseline a pull request's Timing record is compared with.
+- `checks` also runs both tiers on every push to `main`. There the change is compared with itself, an empty Developer change, so its Timing record has every step. After each successful run there, the `baseline` job, the only job that can write the repo's contents, pushes that Timing record as `baseline/timing-record.json` to a new `baseline/<UTC time>` branch, unless the push changed only that file. It opens no pull request: merging a Baseline is a person's choice. A pull request's Timing record is compared with the Baseline as it stands on `main`, never with the pull request's own copy.
 
 ## Commits
 

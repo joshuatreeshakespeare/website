@@ -96,7 +96,7 @@ Which steps of the checks got faster or slower than in the Baseline, and by how 
 _Avoid_: Timing diff, performance regression report
 
 **Baseline**:
-The Timing record of the newest successful run of the checks on main.
+The Timing record kept on main that a change's Timing record is compared with. Each comes from a successful run of the checks on main, and a person chooses when to adopt a new one.
 _Avoid_: Reference run, main timings
 
 **Lab measure**:
