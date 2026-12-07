@@ -16,15 +16,21 @@ export type TimingComparison = {
 };
 
 export function compareTimingRecords(baseline: TimingRecord, change: TimingRecord): TimingComparison {
-  const steps = change.steps.flatMap((changeStep) => {
-    const baselineStep = baseline.steps.find((each) => sameStep(each, changeStep));
+  const baselineSteps = stepsRun(baseline);
+  const changeSteps = stepsRun(change);
+  const steps = changeSteps.flatMap((changeStep) => {
+    const baselineStep = baselineSteps.find((each) => sameStep(each, changeStep));
     return baselineStep === undefined ? [] : [stepComparison(baselineStep, changeStep)];
   });
   return {
     steps,
-    onlyInBaseline: stepsMissingFrom(change.steps, baseline.steps),
-    onlyInChange: stepsMissingFrom(baseline.steps, change.steps),
+    onlyInBaseline: stepsMissingFrom(changeSteps, baselineSteps),
+    onlyInChange: stepsMissingFrom(baselineSteps, changeSteps),
   };
+}
+
+function stepsRun(record: TimingRecord): TimingStep[] {
+  return record.steps.filter((each) => each.outcome !== "skipped");
 }
 
 function sameStep(one: TimingStep, other: TimingStep): boolean {
