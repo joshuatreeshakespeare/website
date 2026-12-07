@@ -57,12 +57,12 @@ export function formatPerformanceChangeReport(comparison: TimingComparison | "no
   if (comparison === "no baseline") {
     return [
       ...heading,
-      `No baseline yet: \`main\` has no successful \`checks\` run to compare step times with. ${neverFails}`,
+      `No Baseline yet: \`main\` has no Baseline file to compare step times with. ${neverFails}`,
     ].join("\n");
   }
   return [
     ...heading,
-    `Step times compared with the baseline, the newest successful \`checks\` run on \`main\`, at \`${shortCommit(comparison.baselineCommit)}\`. ${neverFails}`,
+    `Step times compared with the Baseline on \`main\`, from \`${shortCommit(comparison.baselineCommit)}\`. ${neverFails}`,
     "",
     ...listOfChanges(comparison.steps),
     ...listOfStepsOnlyOneRan(comparison),

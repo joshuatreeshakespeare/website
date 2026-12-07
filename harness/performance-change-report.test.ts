@@ -30,13 +30,13 @@ describe("formatPerformanceChangeReport", () => {
 
   test("names the baseline's commit", () => {
     expect(formatPerformanceChangeReport(comparison([]))).toContain(
-      "Step times compared with the baseline, the newest successful `checks` run on `main`, at `656fc5d`.",
+      "Step times compared with the Baseline on `main`, from `656fc5d`.",
     );
   });
 
-  test("says plainly when there is no baseline", () => {
+  test("says plainly when main has no Baseline file", () => {
     expect(formatPerformanceChangeReport("no baseline")).toBe(
-      "## Performance-change report\n\nNo baseline yet: `main` has no successful `checks` run to compare step times with. This report never fails the checks.",
+      "## Performance-change report\n\nNo Baseline yet: `main` has no Baseline file to compare step times with. This report never fails the checks.",
     );
   });
 
