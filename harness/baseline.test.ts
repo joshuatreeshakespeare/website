@@ -4,15 +4,21 @@ import type { TimingRecord } from "./timing-record.ts";
 
 describe("makesBaselineBranch", () => {
   test("a push that changed only the Baseline makes no baseline branch", () => {
-    expect(makesBaselineBranch(["baseline/timing-record.json"])).toBe(false);
+    const changedPaths = ["baseline/timing-record.json"];
+    const makesBranch = makesBaselineBranch(changedPaths);
+    expect(makesBranch).toBe(false);
   });
 
   test("a push that changed another path makes a baseline branch", () => {
-    expect(makesBaselineBranch(["baseline/timing-record.json", "layouts/index.html"])).toBe(true);
+    const changedPaths = ["baseline/timing-record.json", "layouts/index.html"];
+    const makesBranch = makesBaselineBranch(changedPaths);
+    expect(makesBranch).toBe(true);
   });
 
   test("a push that changed no path makes a baseline branch", () => {
-    expect(makesBaselineBranch([])).toBe(true);
+    const changedPaths: string[] = [];
+    const makesBranch = makesBaselineBranch(changedPaths);
+    expect(makesBranch).toBe(true);
   });
 });
 

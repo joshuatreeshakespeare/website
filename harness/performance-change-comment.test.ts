@@ -5,7 +5,9 @@ const report = "## Performance-change report\n\nNo step changed by both 20% and 
 
 describe("performanceChangeComment", () => {
   test("marks the Performance-change report as this PR's one comment of its kind", () => {
-    expect(performanceChangeComment(report)).toBe(
+    const comment = performanceChangeComment(report);
+
+    expect(comment).toBe(
       "<!-- performance-change-report -->\n## Performance-change report\n\nNo step changed by both 20% and 5 seconds.",
     );
   });
@@ -13,10 +15,14 @@ describe("performanceChangeComment", () => {
 
 describe("isPerformanceChangeComment", () => {
   test("recognises a comment made from a Performance-change report", () => {
-    expect(isPerformanceChangeComment(performanceChangeComment(report))).toBe(true);
+    const comment = performanceChangeComment(report);
+    const recognised = isPerformanceChangeComment(comment);
+    expect(recognised).toBe(true);
   });
 
   test("passes over a comment that only quotes the report", () => {
-    expect(isPerformanceChangeComment(`> ${report}`)).toBe(false);
+    const quote = `> ${report}`;
+    const recognised = isPerformanceChangeComment(quote);
+    expect(recognised).toBe(false);
   });
 });

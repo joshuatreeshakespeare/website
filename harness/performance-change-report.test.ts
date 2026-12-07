@@ -23,98 +23,114 @@ function buildStepTimes(baselineMilliseconds: number, changeMilliseconds: number
   };
 }
 
+const lint = { name: "Run bun run lint", job: "fast", durationMilliseconds: 2000 };
+
 describe("formatPerformanceChangeReport", () => {
   test("opens with the report's heading", () => {
-    expect(formatPerformanceChangeReport(comparison([]))).toStartWith("## Performance-change report\n");
+    const noSteps = comparison([]);
+    const report = formatPerformanceChangeReport(noSteps);
+    expect(report).toStartWith("## Performance-change report\n");
   });
 
   test("names the baseline's commit", () => {
-    expect(formatPerformanceChangeReport(comparison([]))).toContain(
-      "Step times compared with the Baseline on `main`, from `656fc5d`.",
-    );
+    const noSteps = comparison([]);
+    const report = formatPerformanceChangeReport(noSteps);
+    expect(report).toContain("Step times compared with the Baseline on `main`, from `656fc5d`.");
   });
 
   test("says plainly when main has no Baseline file", () => {
-    expect(formatPerformanceChangeReport("no baseline")).toBe(
+    const noBaseline = "no baseline";
+
+    const report = formatPerformanceChangeReport(noBaseline);
+
+    expect(report).toBe(
       "## Performance-change report\n\nNo Baseline yet: `main` has no Baseline file to compare step times with. This report never fails the checks.",
     );
   });
 
   test("says it never fails the checks", () => {
-    expect(formatPerformanceChangeReport(comparison([]))).toContain("This report never fails the checks.");
+    const noSteps = comparison([]);
+    const report = formatPerformanceChangeReport(noSteps);
+    expect(report).toContain("This report never fails the checks.");
   });
 
   test("says so when no step changed past both thresholds", () => {
-    expect(formatPerformanceChangeReport(comparison([buildStepTimes(30000, 31000)]))).toContain(
-      "No step changed by both 20% and 5 seconds.",
-    );
+    const smallChange = comparison([buildStepTimes(30000, 31000)]);
+    const report = formatPerformanceChangeReport(smallChange);
+    expect(report).toContain("No step changed by both 20% and 5 seconds.");
   });
 
   test("heads the table of changed steps", () => {
-    expect(formatPerformanceChangeReport(comparison([buildStepTimes(30000, 45000)]))).toContain(
+    const slowerBuild = comparison([buildStepTimes(30000, 45000)]);
+
+    const report = formatPerformanceChangeReport(slowerBuild);
+
+    expect(report).toContain(
       "| Step | Job | Baseline | This change | Change |\n| --- | --- | --- | --- | --- |\n| Run bun run build |",
     );
   });
 
   test("names a step slowed past both thresholds", () => {
-    expect(formatPerformanceChangeReport(comparison([buildStepTimes(30000, 45000)]))).toContain(
-      "| Run bun run build | fast | 30 s | 45 s | 15 s slower (50%) |",
-    );
+    const slowerBuild = comparison([buildStepTimes(30000, 45000)]);
+    const report = formatPerformanceChangeReport(slowerBuild);
+    expect(report).toContain("| Run bun run build | fast | 30 s | 45 s | 15 s slower (50%) |");
   });
 
   test("lists a step only the baseline ran apart from the changes", () => {
-    const lint = { name: "Run bun run lint", job: "fast", durationMilliseconds: 2000 };
+    const lintOnlyInBaseline = comparison([], { onlyInBaseline: [lint] });
 
-    expect(formatPerformanceChangeReport(comparison([], { onlyInBaseline: [lint] }))).toContain(
+    const report = formatPerformanceChangeReport(lintOnlyInBaseline);
+
+    expect(report).toContain(
       "No step changed by both 20% and 5 seconds.\n\nRun by only one of the two, so not compared:\n\n- Run bun run lint (fast), 2 s, only in the baseline",
     );
   });
 
   test("lists a step only the change ran apart from the changes", () => {
-    const lint = { name: "Run bun run lint", job: "fast", durationMilliseconds: 2000 };
-
-    expect(formatPerformanceChangeReport(comparison([], { onlyInChange: [lint] }))).toContain(
-      "- Run bun run lint (fast), 2 s, only in this change",
-    );
+    const lintOnlyInChange = comparison([], { onlyInChange: [lint] });
+    const report = formatPerformanceChangeReport(lintOnlyInChange);
+    expect(report).toContain("- Run bun run lint (fast), 2 s, only in this change");
   });
 
   test("leaves out the list of steps only one ran when both ran the same steps", () => {
-    expect(formatPerformanceChangeReport(comparison([]))).not.toContain("Run by only one of the two");
+    const noSteps = comparison([]);
+    const report = formatPerformanceChangeReport(noSteps);
+    expect(report).not.toContain("Run by only one of the two");
   });
 
   test("names a step that took no time in the baseline without a percentage", () => {
-    expect(formatPerformanceChangeReport(comparison([buildStepTimes(0, 6000)]))).toContain(
-      "| 0 s | 6 s | 6 s slower |",
-    );
+    const buildFromNothing = comparison([buildStepTimes(0, 6000)]);
+    const report = formatPerformanceChangeReport(buildFromNothing);
+    expect(report).toContain("| 0 s | 6 s | 6 s slower |");
   });
 
   test("names a step made faster past both thresholds", () => {
-    expect(formatPerformanceChangeReport(comparison([buildStepTimes(45000, 30000)]))).toContain(
-      "| Run bun run build | fast | 45 s | 30 s | 15 s faster (33%) |",
-    );
+    const fasterBuild = comparison([buildStepTimes(45000, 30000)]);
+    const report = formatPerformanceChangeReport(fasterBuild);
+    expect(report).toContain("| Run bun run build | fast | 45 s | 30 s | 15 s faster (33%) |");
   });
 
   test("names a step changed by exactly 20% and 5 seconds", () => {
-    expect(formatPerformanceChangeReport(comparison([buildStepTimes(25000, 30000)]))).toContain(
-      "| Run bun run build |",
-    );
+    const changedAtBothThresholds = comparison([buildStepTimes(25000, 30000)]);
+    const report = formatPerformanceChangeReport(changedAtBothThresholds);
+    expect(report).toContain("| Run bun run build |");
   });
 
   test("leaves out a step changed by 20% but under 5 seconds", () => {
-    expect(formatPerformanceChangeReport(comparison([buildStepTimes(10000, 14999)]))).not.toContain(
-      "| Run bun run build |",
-    );
+    const underFiveSeconds = comparison([buildStepTimes(10000, 14999)]);
+    const report = formatPerformanceChangeReport(underFiveSeconds);
+    expect(report).not.toContain("| Run bun run build |");
   });
 
   test("leaves out a step changed by 5 seconds but under 20%", () => {
-    expect(formatPerformanceChangeReport(comparison([buildStepTimes(25001, 30001)]))).not.toContain(
-      "| Run bun run build |",
-    );
+    const underTwentyPercent = comparison([buildStepTimes(25001, 30001)]);
+    const report = formatPerformanceChangeReport(underTwentyPercent);
+    expect(report).not.toContain("| Run bun run build |");
   });
 
   test("leaves out a step made faster by 5 seconds but under 20%", () => {
-    expect(formatPerformanceChangeReport(comparison([buildStepTimes(30001, 25001)]))).not.toContain(
-      "| Run bun run build |",
-    );
+    const fasterUnderTwentyPercent = comparison([buildStepTimes(30001, 25001)]);
+    const report = formatPerformanceChangeReport(fasterUnderTwentyPercent);
+    expect(report).not.toContain("| Run bun run build |");
   });
 });

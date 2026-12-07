@@ -28,7 +28,9 @@ describe("chooseCommentRequest", () => {
   test("creates a comment on a PR that has none of its kind yet", () => {
     const comments = [{ id: 7, body: "Looks good." }];
 
-    expect(chooseCommentRequest(comments, 52, isReport)).toEqual({
+    const request = chooseCommentRequest(comments, 52, isReport);
+
+    expect(request).toEqual({
       method: "POST",
       path: "repos/{owner}/{repo}/issues/52/comments",
     });
@@ -40,7 +42,9 @@ describe("chooseCommentRequest", () => {
       { id: 9, body: "<!-- report -->\nAn earlier report." },
     ];
 
-    expect(chooseCommentRequest(comments, 52, isReport)).toEqual({
+    const request = chooseCommentRequest(comments, 52, isReport);
+
+    expect(request).toEqual({
       method: "PATCH",
       path: "repos/{owner}/{repo}/issues/comments/9",
     });
