@@ -1,7 +1,9 @@
+import { shortCommit } from "./short-commit.ts";
 import type { StepComparison, TimingComparison } from "./timing-comparison.ts";
 
 const thresholdMilliseconds = 5000;
 const thresholdPercent = 20;
+const neverFails = "This report never fails the checks.";
 
 function changedPastBothThresholds({ baselineMilliseconds, differenceMilliseconds }: StepComparison): boolean {
   const change = Math.abs(differenceMilliseconds);
@@ -22,6 +24,20 @@ function rowOf(step: StepComparison): string {
   return `| ${step.name} | ${step.job} | ${seconds(step.baselineMilliseconds)} | ${seconds(step.changeMilliseconds)} | ${sizeOfChange(step)} |`;
 }
 
+function listOfChanges(steps: StepComparison[]): string[] {
+  const changed = steps.filter(changedPastBothThresholds);
+  if (changed.length === 0) {
+    return [`No step changed by both ${thresholdPercent}% and ${thresholdMilliseconds / 1000} seconds.`];
+  }
+  return ["| Step | Job | Baseline | This change | Change |", "| --- | --- | --- | --- | --- |", ...changed.map(rowOf)];
+}
+
 export function formatPerformanceChangeReport(comparison: TimingComparison): string {
-  return comparison.steps.filter(changedPastBothThresholds).map(rowOf).join("\n");
+  return [
+    "## Performance-change report",
+    "",
+    `Step times compared with the baseline, the newest successful \`checks\` run on \`main\`, at \`${shortCommit(comparison.baselineCommit)}\`. ${neverFails}`,
+    "",
+    ...listOfChanges(comparison.steps),
+  ].join("\n");
 }

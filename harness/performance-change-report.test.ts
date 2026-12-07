@@ -24,6 +24,32 @@ function build(baselineMilliseconds: number, changeMilliseconds: number): StepCo
 }
 
 describe("formatPerformanceChangeReport", () => {
+  test("opens with the report's heading", () => {
+    expect(formatPerformanceChangeReport(comparison([]))).toStartWith("## Performance-change report\n");
+  });
+
+  test("names the baseline's commit", () => {
+    expect(formatPerformanceChangeReport(comparison([]))).toContain(
+      "Step times compared with the baseline, the newest successful `checks` run on `main`, at `656fc5d`.",
+    );
+  });
+
+  test("says it never fails the checks", () => {
+    expect(formatPerformanceChangeReport(comparison([]))).toContain("This report never fails the checks.");
+  });
+
+  test("says so when no step changed past both thresholds", () => {
+    expect(formatPerformanceChangeReport(comparison([build(30000, 31000)]))).toContain(
+      "No step changed by both 20% and 5 seconds.",
+    );
+  });
+
+  test("heads the table of changed steps", () => {
+    expect(formatPerformanceChangeReport(comparison([build(30000, 45000)]))).toContain(
+      "| Step | Job | Baseline | This change | Change |\n| --- | --- | --- | --- | --- |\n| Run bun run build |",
+    );
+  });
+
   test("names a step slowed past both thresholds", () => {
     expect(formatPerformanceChangeReport(comparison([build(30000, 45000)]))).toContain(
       "| Run bun run build | fast | 30 s | 45 s | 15 s slower (50%) |",
