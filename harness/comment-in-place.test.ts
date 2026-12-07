@@ -3,11 +3,15 @@ import { chooseCommentRequest, commentInPlace } from "./comment-in-place.ts";
 
 const isReport = (body: string) => body.startsWith("<!-- report -->");
 
+const pageSize = 30;
+
 function standInGh(comments: { id: number; body: string }[]) {
   const commands: string[] = [];
   const gh = async (args: string[]) => {
     commands.push(`gh ${args.join(" ")}`);
-    return args.includes("GET") ? JSON.stringify(comments) : "{}";
+    if (!args.includes("GET")) return "{}";
+    if (!args.includes("--paginate")) return JSON.stringify(comments.slice(0, pageSize));
+    return comments.map((comment) => `${JSON.stringify(comment)}\n`).join("");
   };
   return { gh, commands };
 }
@@ -21,6 +25,15 @@ describe("commentInPlace", () => {
     expect(commands.slice(-1)).toEqual([
       "gh api --method PATCH repos/{owner}/{repo}/issues/comments/9 -f body=<!-- report -->\nThis report.",
     ]);
+  });
+
+  test("finds the comment of its kind past the first page of comments", async () => {
+    const otherComments = Array.from({ length: 150 }, (_, index) => ({ id: index, body: "Looks good." }));
+    const { gh, commands } = standInGh([...otherComments, { id: 999, body: "<!-- report -->\nAn earlier report." }]);
+
+    await commentInPlace(gh, 52, "<!-- report -->\nThis report.", isReport);
+
+    expect(commands.at(-1)).toStartWith("gh api --method PATCH repos/{owner}/{repo}/issues/comments/999 ");
   });
 });
 

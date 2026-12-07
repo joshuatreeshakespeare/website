@@ -21,9 +21,19 @@ export async function commentInPlace(
   body: string,
   isEarlierComment: (body: string) => boolean,
 ): Promise<void> {
-  const comments = JSON.parse(
-    await gh(["api", "--method", "GET", `repos/{owner}/{repo}/issues/${pullRequestNumber}/comments?per_page=100`]),
-  ) as IssueComment[];
+  const output = await gh([
+    "api",
+    "--method",
+    "GET",
+    "--paginate",
+    `repos/{owner}/{repo}/issues/${pullRequestNumber}/comments?per_page=100`,
+    "--jq",
+    ".[] | {id, body}",
+  ]);
+  const comments = output
+    .split("\n")
+    .filter((line) => line !== "")
+    .map((line) => JSON.parse(line) as IssueComment);
   const { method, path } = chooseCommentRequest(comments, pullRequestNumber, isEarlierComment);
   await gh(["api", "--method", method, path, "-f", `body=${body}`]);
 }
