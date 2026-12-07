@@ -1,0 +1,20 @@
+import type { ChangeKind } from "./classify-change.ts";
+import type { Outcome, TimingRecord, TimingStep } from "./timing-record.ts";
+
+export type PreCommitRun = { commit: string; branch: string; classification: ChangeKind };
+
+export type TimedCommand = { name: string; startedAt: string; durationMilliseconds: number; exitCode: number };
+
+export function buildPreCommitTimingRecord(run: PreCommitRun, timedCommands: TimedCommand[]): TimingRecord {
+  const steps = timedCommands.map(step);
+  const outcome = steps.every((each) => each.outcome === "success") ? "success" : "failure";
+  return { ranIn: "pre-commit", ...run, outcome, steps };
+}
+
+function step({ name, startedAt, durationMilliseconds, exitCode }: TimedCommand): TimingStep {
+  return { name, job: "check:fast", startedAt, durationMilliseconds, outcome: commandOutcome(exitCode) };
+}
+
+function commandOutcome(exitCode: number): Outcome {
+  return exitCode === 0 ? "success" : "failure";
+}
