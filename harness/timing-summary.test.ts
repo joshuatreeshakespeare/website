@@ -1,0 +1,26 @@
+import { describe, expect, test } from "bun:test";
+import type { StepOutcome, TimingRecord, TimingStep } from "./timing-record.ts";
+import { timingSummary } from "./timing-summary.ts";
+
+function preCommitRecord(steps: TimingStep[]): TimingRecord {
+  return {
+    ranIn: "pre-commit",
+    commit: "358d3ea0c967d3d3197dbb953c58c30638103f4a",
+    branch: "check-timings",
+    classification: "Developer change",
+    outcome: steps.some((each) => each.outcome === "failure") ? "failure" : "success",
+    steps,
+  };
+}
+
+function step(name: string, durationMilliseconds: number, outcome: StepOutcome = "success"): TimingStep {
+  return { name, job: "check:fast", startedAt: "2026-12-07T05:43:05.711Z", durationMilliseconds, outcome };
+}
+
+describe("timingSummary", () => {
+  test("totals the time of every step", () => {
+    const record = preCommitRecord([step("lint", 1200), step("typecheck", 2300), step("test:unit", 500)]);
+
+    expect(timingSummary(record).totalMilliseconds).toBe(4000);
+  });
+});
