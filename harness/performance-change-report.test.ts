@@ -2,18 +2,18 @@ import { describe, expect, test } from "bun:test";
 import { formatPerformanceChangeReport } from "./performance-change-report.ts";
 import type { StepComparison, TimingComparison } from "./timing-comparison.ts";
 
-function comparison(steps: StepComparison[], others: Partial<TimingComparison> = {}): TimingComparison {
+function comparison(steps: StepComparison[], stepsOnlyOneRan: Partial<TimingComparison> = {}): TimingComparison {
   return {
     baselineCommit: "656fc5d0c967d3d3197dbb953c58c30638103f4a",
     changeCommit: "f6916ba10e0ec66f752861f0f75aab5e5de8e760",
     steps,
     onlyInBaseline: [],
     onlyInChange: [],
-    ...others,
+    ...stepsOnlyOneRan,
   };
 }
 
-function build(baselineMilliseconds: number, changeMilliseconds: number): StepComparison {
+function buildStepTimes(baselineMilliseconds: number, changeMilliseconds: number): StepComparison {
   return {
     name: "Run bun run build",
     job: "fast",
@@ -45,19 +45,19 @@ describe("formatPerformanceChangeReport", () => {
   });
 
   test("says so when no step changed past both thresholds", () => {
-    expect(formatPerformanceChangeReport(comparison([build(30000, 31000)]))).toContain(
+    expect(formatPerformanceChangeReport(comparison([buildStepTimes(30000, 31000)]))).toContain(
       "No step changed by both 20% and 5 seconds.",
     );
   });
 
   test("heads the table of changed steps", () => {
-    expect(formatPerformanceChangeReport(comparison([build(30000, 45000)]))).toContain(
+    expect(formatPerformanceChangeReport(comparison([buildStepTimes(30000, 45000)]))).toContain(
       "| Step | Job | Baseline | This change | Change |\n| --- | --- | --- | --- | --- |\n| Run bun run build |",
     );
   });
 
   test("names a step slowed past both thresholds", () => {
-    expect(formatPerformanceChangeReport(comparison([build(30000, 45000)]))).toContain(
+    expect(formatPerformanceChangeReport(comparison([buildStepTimes(30000, 45000)]))).toContain(
       "| Run bun run build | fast | 30 s | 45 s | 15 s slower (50%) |",
     );
   });
@@ -83,28 +83,38 @@ describe("formatPerformanceChangeReport", () => {
   });
 
   test("names a step that took no time in the baseline without a percentage", () => {
-    expect(formatPerformanceChangeReport(comparison([build(0, 6000)]))).toContain("| 0 s | 6 s | 6 s slower |");
+    expect(formatPerformanceChangeReport(comparison([buildStepTimes(0, 6000)]))).toContain(
+      "| 0 s | 6 s | 6 s slower |",
+    );
   });
 
   test("names a step made faster past both thresholds", () => {
-    expect(formatPerformanceChangeReport(comparison([build(45000, 30000)]))).toContain(
+    expect(formatPerformanceChangeReport(comparison([buildStepTimes(45000, 30000)]))).toContain(
       "| Run bun run build | fast | 45 s | 30 s | 15 s faster (33%) |",
     );
   });
 
   test("names a step changed by exactly 20% and 5 seconds", () => {
-    expect(formatPerformanceChangeReport(comparison([build(25000, 30000)]))).toContain("| Run bun run build |");
+    expect(formatPerformanceChangeReport(comparison([buildStepTimes(25000, 30000)]))).toContain(
+      "| Run bun run build |",
+    );
   });
 
   test("leaves out a step changed by 20% but under 5 seconds", () => {
-    expect(formatPerformanceChangeReport(comparison([build(10000, 14999)]))).not.toContain("| Run bun run build |");
+    expect(formatPerformanceChangeReport(comparison([buildStepTimes(10000, 14999)]))).not.toContain(
+      "| Run bun run build |",
+    );
   });
 
   test("leaves out a step changed by 5 seconds but under 20%", () => {
-    expect(formatPerformanceChangeReport(comparison([build(25001, 30001)]))).not.toContain("| Run bun run build |");
+    expect(formatPerformanceChangeReport(comparison([buildStepTimes(25001, 30001)]))).not.toContain(
+      "| Run bun run build |",
+    );
   });
 
   test("leaves out a step made faster by 5 seconds but under 20%", () => {
-    expect(formatPerformanceChangeReport(comparison([build(30001, 25001)]))).not.toContain("| Run bun run build |");
+    expect(formatPerformanceChangeReport(comparison([buildStepTimes(30001, 25001)]))).not.toContain(
+      "| Run bun run build |",
+    );
   });
 });
