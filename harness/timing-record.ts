@@ -12,6 +12,8 @@ export type TimingStep = {
   outcome: StepOutcome;
 };
 
+export type SummarisedStep = Pick<TimingStep, "name" | "job" | "durationMilliseconds">;
+
 export type TimingRecord = {
   ranIn: "pre-commit" | "ci";
   commit: string;
@@ -20,3 +22,7 @@ export type TimingRecord = {
   outcome: Outcome;
   steps: TimingStep[];
 };
+
+export function summarisedStep({ name, job, durationMilliseconds }: TimingStep): SummarisedStep {
+  return { name, job, durationMilliseconds };
+}

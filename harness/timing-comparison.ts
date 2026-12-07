@@ -1,5 +1,4 @@
-import type { TimingRecord, TimingStep } from "./timing-record.ts";
-import { summarisedStep, type SummarisedStep } from "./timing-summary.ts";
+import { summarisedStep, type SummarisedStep, type TimingRecord, type TimingStep } from "./timing-record.ts";
 
 export type StepComparison = {
   name: string;

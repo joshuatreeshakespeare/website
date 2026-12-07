@@ -1,6 +1,6 @@
 import { shortCommit } from "./short-commit.ts";
 import type { StepComparison, TimingComparison } from "./timing-comparison.ts";
-import type { SummarisedStep } from "./timing-summary.ts";
+import type { SummarisedStep } from "./timing-record.ts";
 
 const thresholdMilliseconds = 5000;
 const thresholdPercent = 20;

@@ -1,8 +1,6 @@
-import type { TimingRecord, TimingStep } from "./timing-record.ts";
+import { summarisedStep, type SummarisedStep, type TimingRecord } from "./timing-record.ts";
 
 const slowestStepCount = 5;
-
-export type SummarisedStep = Pick<TimingStep, "name" | "job" | "durationMilliseconds">;
 
 export type TimingSummary = Omit<TimingRecord, "steps"> & {
   totalStepMilliseconds: number;
@@ -18,8 +16,4 @@ export function timingSummary({ steps, ...identity }: TimingRecord): TimingSumma
     .map(summarisedStep);
   const failedSteps = steps.filter((each) => each.outcome === "failure").map(summarisedStep);
   return { ...identity, totalStepMilliseconds, slowestSteps, failedSteps };
-}
-
-export function summarisedStep({ name, job, durationMilliseconds }: TimingStep): SummarisedStep {
-  return { name, job, durationMilliseconds };
 }
