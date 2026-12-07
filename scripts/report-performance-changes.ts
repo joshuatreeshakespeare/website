@@ -1,5 +1,6 @@
 import { appendFile } from "node:fs/promises";
 import { readBaseline } from "../harness/baseline.ts";
+import { ciTimingRecordPath } from "../harness/ci-timing-record.ts";
 import { git } from "../harness/git.ts";
 import { formatPerformanceChangeReport } from "../harness/performance-change-report.ts";
 import { compareTimingRecords } from "../harness/timing-comparison.ts";
@@ -11,7 +12,7 @@ if (runId === undefined)
 const mainRef = process.argv[2];
 if (mainRef === undefined) throw new Error("The Performance-change report reads the Baseline from a ref of main");
 
-const change = (await Bun.file(`.timings/ci-${runId}.json`).json()) as TimingRecord;
+const change = (await Bun.file(ciTimingRecordPath(runId)).json()) as TimingRecord;
 const baseline = await readBaseline(git, mainRef);
 const report = formatPerformanceChangeReport(
   baseline === undefined ? undefined : compareTimingRecords(baseline, change),

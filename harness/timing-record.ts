@@ -1,5 +1,7 @@
 import type { ChangeKind } from "./classify-change.ts";
 
+export const timingRecordsFolder = ".timings";
+
 export type Outcome = "success" | "failure";
 
 export type StepOutcome = Outcome | "skipped";

@@ -1,11 +1,21 @@
 import type { ChangeKind } from "./classify-change.ts";
-import { runOutcome, type StepOutcome, type TimingRecord, type TimingStep } from "./timing-record.ts";
+import {
+  runOutcome,
+  timingRecordsFolder,
+  type StepOutcome,
+  type TimingRecord,
+  type TimingStep,
+} from "./timing-record.ts";
 
 export type RunViewStep = { name: string; status: string; conclusion: string; startedAt: string; completedAt: string };
 
 export type RunViewJob = { name: string; status: string; steps: RunViewStep[] };
 
 export type RunView = { headSha: string; headBranch: string; jobs: RunViewJob[] };
+
+export function ciTimingRecordPath(runId: string): string {
+  return `${timingRecordsFolder}/ci-${runId}.json`;
+}
 
 const changeKinds: ChangeKind[] = ["Content change", "Developer change"];
 

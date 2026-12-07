@@ -1,6 +1,7 @@
 import { mkdir } from "node:fs/promises";
 import { dirname } from "node:path";
 import { baselineBranchName, baselinePath, makesBaselineBranch } from "../harness/baseline.ts";
+import { ciTimingRecordPath } from "../harness/ci-timing-record.ts";
 import { readChangedPaths } from "../harness/changed-paths.ts";
 import { git } from "../harness/git.ts";
 
@@ -16,7 +17,7 @@ if (!makesBaselineBranch(await readChangedPaths(before, git))) {
 
 const branch = baselineBranchName(new Date());
 await mkdir(dirname(baselinePath), { recursive: true });
-await Bun.write(baselinePath, await Bun.file(`.timings/ci-${runId}.json`).text());
+await Bun.write(baselinePath, await Bun.file(ciTimingRecordPath(runId)).text());
 await git(["switch", "--create", branch]);
 await git(["add", baselinePath]);
 await git([

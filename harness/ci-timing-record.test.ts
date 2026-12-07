@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import {
   buildCiTimingRecord,
+  ciTimingRecordPath,
   classificationArgument,
   type RunView,
   type RunViewJob,
@@ -108,6 +109,14 @@ describe("classificationArgument", () => {
     const argument = "Docs change";
     const reading = () => classificationArgument(argument);
     expect(reading).toThrow('A CI Timing record\'s classification is a change kind or empty, not "Docs change"');
+  });
+});
+
+describe("ciTimingRecordPath", () => {
+  test("names a CI Timing record by its run in the Timing records folder", () => {
+    const runId = "47758957111";
+    const path = ciTimingRecordPath(runId);
+    expect(path).toBe(".timings/ci-47758957111.json");
   });
 });
 
