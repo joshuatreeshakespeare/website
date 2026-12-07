@@ -56,4 +56,11 @@ describe("timingSummary", () => {
 
     expect(timingSummary(record).failedSteps).toEqual([]);
   });
+
+  test("summarises a CI record as it does a pre-commit record", () => {
+    const preCommit = preCommitRecord([step("lint", 1000), step("typecheck", 2000, "failure")]);
+    const ci: TimingRecord = { ...preCommit, ranIn: "ci", commit: "5c12dc10e0ec66f752861f0f75aab5e5de8e760a" };
+
+    expect(timingSummary(ci)).toEqual(timingSummary(preCommit));
+  });
 });
