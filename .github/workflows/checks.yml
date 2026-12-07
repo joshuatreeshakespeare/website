@@ -152,3 +152,9 @@ jobs:
           path: .timings/
           include-hidden-files: true
           if-no-files-found: error
+      - name: Report performance changes
+        if: "!cancelled() && github.event_name == 'pull_request'"
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bun run report:performance-changes
