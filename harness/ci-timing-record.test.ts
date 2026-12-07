@@ -1,12 +1,12 @@
 import { describe, expect, test } from "bun:test";
-import { buildCiTimingRecord, type RunView, type RunViewStep } from "./ci-timing-record.ts";
+import { buildCiTimingRecord, type RunView, type RunViewJob, type RunViewStep } from "./ci-timing-record.ts";
 
 function runView(steps: RunViewStep[]): RunView {
-  return {
-    headSha: "f64e107d0c967d3d3197dbb953c58c30638103f4",
-    headBranch: "check-timings",
-    jobs: [{ name: "fast", status: "completed", steps }],
-  };
+  return runViewOfJobs([{ name: "fast", status: "completed", steps }]);
+}
+
+function runViewOfJobs(jobs: RunViewJob[]): RunView {
+  return { headSha: "f64e107d0c967d3d3197dbb953c58c30638103f4", headBranch: "check-timings", jobs };
 }
 
 describe("buildCiTimingRecord", () => {
@@ -66,8 +66,10 @@ describe("buildCiTimingRecord", () => {
   });
 
   test("leaves out the job still running, which is the job reading the run", () => {
-    const run = runView([runViewStep("Run bun run lint", "success")]);
-    run.jobs.push({ name: "checks", status: "in_progress", steps: [runViewStep("Set up job", "success")] });
+    const run = runViewOfJobs([
+      { name: "fast", status: "completed", steps: [runViewStep("Run bun run lint", "success")] },
+      { name: "checks", status: "in_progress", steps: [runViewStep("Set up job", "success")] },
+    ]);
 
     const record = buildCiTimingRecord(run, "Developer change");
 
