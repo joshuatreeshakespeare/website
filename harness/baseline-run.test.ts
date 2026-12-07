@@ -1,5 +1,24 @@
 import { describe, expect, test } from "bun:test";
-import { chooseBaselineRun } from "./baseline-run.ts";
+import { chooseBaselineRun, readBaselineRun } from "./baseline-run.ts";
+
+const mainRunsResponse = JSON.stringify([
+  { conclusion: "", createdAt: "2026-12-06T10:00:00Z", databaseId: 103 },
+  { conclusion: "success", createdAt: "2026-12-05T10:00:00Z", databaseId: 102 },
+]);
+
+function standInGh(args: string[]) {
+  const mainRuns = "run list --workflow checks.yml --branch main --event push --json databaseId,conclusion,createdAt";
+  if (args.join(" ") !== mainRuns) throw new Error(`gh ${args.join(" ")}`);
+  return Promise.resolve(mainRunsResponse);
+}
+
+describe("readBaselineRun", () => {
+  test("reads the newest successful checks run pushed to main", async () => {
+    const baseline = await readBaselineRun(standInGh);
+
+    expect(baseline).toBe(102);
+  });
+});
 
 describe("chooseBaselineRun", () => {
   test("chooses the newest successful run", () => {
