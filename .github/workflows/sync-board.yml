@@ -1,24 +1,32 @@
 name: sync-board
 
-# Keeps each ticket's card on the Website project in step with the pull request that closes it. The job holds the board
-# App's key, so it runs only the base branch's code, and skips pull requests from forks, which get no secrets.
+# Works out each card's Status on the Website project from GitHub's state and corrects whatever differs, so the board
+# stays true however GitHub's built-in project rules are set. Projects send no events to Actions, so a run checks again
+# 30 seconds after an event, and a sweep checks every card every 15 minutes. The job holds the board App's key, so it
+# runs only the base branch's code, and skips pull requests from forks, which get no secrets.
 on:
   pull_request:
     types: [opened, reopened, ready_for_review, converted_to_draft, edited, closed]
   issues:
-    types: [closed]
+    types: [opened, closed, reopened, labeled, unlabeled]
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
 
 permissions: {}
 
 concurrency:
-  group: sync-board-${{ github.event.pull_request.number || github.event.issue.number }}
+  group: sync-board-${{ github.event.pull_request.number || github.event.issue.number || 'sweep' }}
 
 jobs:
   sync-board:
-    if: github.event_name == 'issues' || github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     permissions:
       contents: read
+    env:
+      SUBJECT: ${{ github.event_name == 'pull_request' && 'pull-request' || github.event_name == 'issues' && 'issue' || 'all' }}
+      NUMBER: ${{ github.event.pull_request.number || github.event.issue.number }}
     steps:
       - name: Check out the base branch
         env:
@@ -48,12 +56,18 @@ jobs:
           owner: joshuatreeshakespeare
           repositories: website
           permission-organization-projects: write
-          permission-issues: read
+          permission-issues: write
           permission-pull-requests: read
-      - name: Move the cards
+      - name: Correct the cards
         env:
           GH_TOKEN: ${{ steps.token.outputs.token }}
           GH_REPO: ${{ github.repository }}
-          SUBJECT: ${{ github.event_name == 'issues' && 'closed-issue' || 'pull-request' }}
-          NUMBER: ${{ github.event.pull_request.number || github.event.issue.number }}
-        run: bun run --silent sync:board "$SUBJECT" "$NUMBER"
+        run: bun run --silent sync:board "$SUBJECT" $NUMBER
+      - name: Correct them again after any built-in rule has run
+        if: env.SUBJECT != 'all'
+        env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          sleep 30
+          bun run --silent sync:board "$SUBJECT" "$NUMBER"
