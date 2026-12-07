@@ -18,10 +18,10 @@ function step(name: string, durationMilliseconds: number, outcome: StepOutcome =
 }
 
 describe("timingSummary", () => {
-  test("totals the time of every step", () => {
+  test("totals the durations of every step", () => {
     const record = preCommitRecord([step("lint", 1200), step("typecheck", 2300), step("test:unit", 500)]);
 
-    expect(timingSummary(record).totalMilliseconds).toBe(4000);
+    expect(timingSummary(record).totalStepMilliseconds).toBe(4000);
   });
 
   test("lists the five slowest steps, slowest first", () => {
