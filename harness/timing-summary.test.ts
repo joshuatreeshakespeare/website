@@ -23,4 +23,23 @@ describe("timingSummary", () => {
 
     expect(timingSummary(record).totalMilliseconds).toBe(4000);
   });
+
+  test("lists the five slowest steps, slowest first", () => {
+    const record = preCommitRecord([
+      step("check:bun", 100),
+      step("format:check", 900),
+      step("lint", 1200),
+      step("lint:css", 300),
+      step("typecheck", 2300),
+      step("test:unit", 500),
+    ]);
+
+    expect(timingSummary(record).slowestSteps).toEqual([
+      { name: "typecheck", job: "check:fast", durationMilliseconds: 2300 },
+      { name: "lint", job: "check:fast", durationMilliseconds: 1200 },
+      { name: "format:check", job: "check:fast", durationMilliseconds: 900 },
+      { name: "test:unit", job: "check:fast", durationMilliseconds: 500 },
+      { name: "lint:css", job: "check:fast", durationMilliseconds: 300 },
+    ]);
+  });
 });
