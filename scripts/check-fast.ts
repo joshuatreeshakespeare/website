@@ -33,7 +33,10 @@ const record = buildPreCommitTimingRecord(
   timedCommands,
 );
 await mkdir(".timings", { recursive: true });
-await Bun.write(`.timings/pre-commit-${new Date().toISOString()}.json`, JSON.stringify(record, null, 2));
+await Bun.write(
+  `.timings/pre-commit-${new Date().toISOString().replaceAll(":", "-")}.json`,
+  JSON.stringify(record, null, 2),
+);
 
 process.exit(timedCommands.at(-1)?.exitCode ?? 0);
 
