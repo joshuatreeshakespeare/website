@@ -82,9 +82,25 @@ describe("timingSummary", () => {
   });
 
   test("summarises a CI record as it does a pre-commit record", () => {
-    const preCommit = preCommitRecord([step("lint", 1000), step("typecheck", 2000, "failure")]);
-    const ci: TimingRecord = { ...preCommit, ranIn: "ci" };
+    const ci: TimingRecord = {
+      ...preCommitRecord([step("lint", 1000), step("typecheck", 2000, "failure")]),
+      ranIn: "ci",
+    };
 
-    expect({ ...timingSummary(ci), ranIn: "pre-commit" }).toEqual(timingSummary(preCommit));
+    const summary = timingSummary(ci);
+
+    expect(summary).toEqual({
+      ranIn: "ci",
+      commit: "358d3ea0c967d3d3197dbb953c58c30638103f4a",
+      branch: "check-timings",
+      classification: "Developer change",
+      outcome: "failure",
+      totalStepMilliseconds: 3000,
+      slowestSteps: [
+        { name: "typecheck", job: "check:fast", durationMilliseconds: 2000 },
+        { name: "lint", job: "check:fast", durationMilliseconds: 1000 },
+      ],
+      failedSteps: [{ name: "typecheck", job: "check:fast", durationMilliseconds: 2000 }],
+    });
   });
 });
