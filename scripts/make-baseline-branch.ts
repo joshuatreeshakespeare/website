@@ -4,11 +4,11 @@ import { baselineBranchName, baselinePath, makesBaselineBranch } from "../harnes
 import { ciTimingRecordPath } from "../harness/ci-timing-record.ts";
 import { readChangedPaths } from "../harness/changed-paths.ts";
 import { git } from "../harness/git.ts";
+import { requiredEnvironment } from "../harness/required-environment.ts";
 
 const before = process.argv[2];
 if (before === undefined) throw new Error("A baseline branch reads the commit main was at before the push");
-const runId = process.env.GITHUB_RUN_ID;
-if (runId === undefined) throw new Error("A baseline branch holds the Timing record of the run GITHUB_RUN_ID names");
+const runId = requiredEnvironment(process.env, "GITHUB_RUN_ID", "A baseline branch");
 
 if (!makesBaselineBranch(await readChangedPaths(before, git))) {
   console.log(`The push changed only ${baselinePath}, so it makes no baseline branch.`);

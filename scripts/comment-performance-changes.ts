@@ -5,12 +5,9 @@ import { commentInPlace } from "../harness/comment-in-place.ts";
 import { gh } from "../harness/gh.ts";
 import { isPerformanceChangeComment, performanceChangeComment } from "../harness/performance-change-comment.ts";
 import { readPullRequestOfRun } from "../harness/pull-request-of-run.ts";
+import { requiredEnvironment } from "../harness/required-environment.ts";
 
-function environment(name: string): string {
-  const value = process.env[name];
-  if (value === undefined) throw new Error(`Commenting the Performance-change report needs ${name}, and it isn't set`);
-  return value;
-}
+const neededBy = "Commenting the Performance-change report";
 
 async function downloadReport(checksRun: string): Promise<string> {
   const folder = await mkdtemp(join(tmpdir(), "performance-change-report-"));
@@ -18,11 +15,11 @@ async function downloadReport(checksRun: string): Promise<string> {
   return Bun.file(join(folder, "performance-change-report.md")).text();
 }
 
-const checksRun = environment("CHECKS_RUN_ID");
+const checksRun = requiredEnvironment(process.env, "CHECKS_RUN_ID", neededBy);
 const pullRequestNumber = await readPullRequestOfRun(gh, {
-  owner: environment("HEAD_OWNER"),
-  branch: environment("HEAD_BRANCH"),
-  commit: environment("HEAD_COMMIT"),
+  owner: requiredEnvironment(process.env, "HEAD_OWNER", neededBy),
+  branch: requiredEnvironment(process.env, "HEAD_BRANCH", neededBy),
+  commit: requiredEnvironment(process.env, "HEAD_COMMIT", neededBy),
 });
 if (pullRequestNumber === undefined) {
   console.log(

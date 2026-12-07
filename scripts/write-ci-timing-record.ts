@@ -7,11 +7,11 @@ import {
   type RunView,
 } from "../harness/ci-timing-record.ts";
 import { gh } from "../harness/gh.ts";
+import { requiredEnvironment } from "../harness/required-environment.ts";
 
 const classification = classificationArgument(process.argv[2] ?? "");
 
-const runId = process.env.GITHUB_RUN_ID;
-if (runId === undefined) throw new Error("A CI Timing record reads the run GITHUB_RUN_ID names, and it isn't set");
+const runId = requiredEnvironment(process.env, "GITHUB_RUN_ID", "A CI Timing record");
 
 const run = JSON.parse(await gh(["run", "view", runId, "--json", "headSha,headBranch,jobs"])) as RunView;
 const path = ciTimingRecordPath(runId);

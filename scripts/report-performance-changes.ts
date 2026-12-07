@@ -4,11 +4,10 @@ import { ciTimingRecordPath } from "../harness/ci-timing-record.ts";
 import { git } from "../harness/git.ts";
 import { formatPerformanceChangeReport } from "../harness/performance-change-report.ts";
 import { readTimingRecord } from "../harness/read-timing-record.ts";
+import { requiredEnvironment } from "../harness/required-environment.ts";
 import { compareTimingRecords } from "../harness/timing-comparison.ts";
 
-const runId = process.env.GITHUB_RUN_ID;
-if (runId === undefined)
-  throw new Error("The Performance-change report compares the run GITHUB_RUN_ID names, and it isn't set");
+const runId = requiredEnvironment(process.env, "GITHUB_RUN_ID", "The Performance-change report");
 const mainRef = process.argv[2];
 if (mainRef === undefined) throw new Error("The Performance-change report reads the Baseline from a ref of main");
 
