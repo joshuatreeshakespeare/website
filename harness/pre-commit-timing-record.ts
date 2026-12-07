@@ -1,5 +1,5 @@
 import type { ChangeKind } from "./classify-change.ts";
-import type { Outcome, TimingRecord, TimingStep } from "./timing-record.ts";
+import { runOutcome, type Outcome, type TimingRecord, type TimingStep } from "./timing-record.ts";
 
 export type PreCommitRun = { commit: string; branch: string; classification: ChangeKind };
 
@@ -7,8 +7,7 @@ export type TimedCommand = { name: string; startedAt: string; durationMillisecon
 
 export function buildPreCommitTimingRecord(run: PreCommitRun, timedCommands: TimedCommand[]): TimingRecord {
   const steps = timedCommands.map(step);
-  const outcome = steps.every((each) => each.outcome === "success") ? "success" : "failure";
-  return { ranIn: "pre-commit", ...run, outcome, steps };
+  return { ranIn: "pre-commit", ...run, outcome: runOutcome(steps), steps };
 }
 
 function step({ name, startedAt, durationMilliseconds, exitCode }: TimedCommand): TimingStep {

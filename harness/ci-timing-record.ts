@@ -1,5 +1,5 @@
 import type { ChangeKind } from "./classify-change.ts";
-import type { StepOutcome, TimingRecord, TimingStep } from "./timing-record.ts";
+import { runOutcome, type StepOutcome, type TimingRecord, type TimingStep } from "./timing-record.ts";
 
 export type RunViewStep = { name: string; status: string; conclusion: string; startedAt: string; completedAt: string };
 
@@ -11,8 +11,13 @@ export function buildCiTimingRecord(run: RunView, classification: ChangeKind | u
   const steps = run.jobs
     .filter((job) => job.status === "completed")
     .flatMap((job) => job.steps.map((each) => step(job.name, each)));
-  const outcome = steps.some((each) => each.outcome === "failure") ? "failure" : "success";
-  const record: TimingRecord = { ranIn: "ci", commit: run.headSha, branch: run.headBranch, outcome, steps };
+  const record: TimingRecord = {
+    ranIn: "ci",
+    commit: run.headSha,
+    branch: run.headBranch,
+    outcome: runOutcome(steps),
+    steps,
+  };
   return classification === undefined ? record : { ...record, classification };
 }
 

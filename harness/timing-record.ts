@@ -26,3 +26,7 @@ export type TimingRecord = {
 export function summarisedStep({ name, job, durationMilliseconds }: TimingStep): SummarisedStep {
   return { name, job, durationMilliseconds };
 }
+
+export function runOutcome(steps: readonly TimingStep[]): Outcome {
+  return steps.some((each) => each.outcome === "failure") ? "failure" : "success";
+}
