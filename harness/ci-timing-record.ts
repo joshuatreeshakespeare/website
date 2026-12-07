@@ -9,7 +9,8 @@ export type RunView = { headSha: string; headBranch: string; jobs: RunViewJob[] 
 
 export function buildCiTimingRecord(run: RunView, classification: ChangeKind): TimingRecord {
   const steps = run.jobs.flatMap((job) => job.steps.map((each) => step(job.name, each)));
-  return { ranIn: "ci", commit: run.headSha, branch: run.headBranch, classification, outcome: "success", steps };
+  const outcome = steps.some((each) => each.outcome === "failure") ? "failure" : "success";
+  return { ranIn: "ci", commit: run.headSha, branch: run.headBranch, classification, outcome, steps };
 }
 
 function step(job: string, { name, conclusion, startedAt, completedAt }: RunViewStep): TimingStep {
@@ -18,5 +19,6 @@ function step(job: string, { name, conclusion, startedAt, completedAt }: RunView
 }
 
 function stepOutcome(conclusion: string): StepOutcome {
-  return conclusion === "skipped" ? "skipped" : "success";
+  if (conclusion === "success" || conclusion === "skipped") return conclusion;
+  return "failure";
 }

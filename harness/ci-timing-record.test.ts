@@ -48,6 +48,22 @@ describe("buildCiTimingRecord", () => {
 
     expect(record.steps[0]?.outcome).toBe("skipped");
   });
+
+  test("marks a failed step failed", () => {
+    const run = runView([runViewStep("Run bun run lint", "failure")]);
+
+    const record = buildCiTimingRecord(run, "Developer change");
+
+    expect(record.steps[0]?.outcome).toBe("failure");
+  });
+
+  test("a run with a failed step has a failed outcome", () => {
+    const run = runView([runViewStep("Run bun run lint", "failure"), runViewStep("Run bun test", "skipped")]);
+
+    const record = buildCiTimingRecord(run, "Developer change");
+
+    expect(record.outcome).toBe("failure");
+  });
 });
 
 function runViewStep(name: string, conclusion: string): RunViewStep {
