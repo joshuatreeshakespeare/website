@@ -42,4 +42,18 @@ describe("timingSummary", () => {
       { name: "lint:css", job: "check:fast", durationMilliseconds: 300 },
     ]);
   });
+
+  test("lists the failed step of a failing run", () => {
+    const record = preCommitRecord([step("format:check", 900), step("lint", 1200, "failure")]);
+
+    expect(timingSummary(record).failedSteps).toEqual([
+      { name: "lint", job: "check:fast", durationMilliseconds: 1200 },
+    ]);
+  });
+
+  test("lists no failed step for a passing run", () => {
+    const record = preCommitRecord([step("format:check", 900), step("lint", 1200)]);
+
+    expect(timingSummary(record).failedSteps).toEqual([]);
+  });
 });

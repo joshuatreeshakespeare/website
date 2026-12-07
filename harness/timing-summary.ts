@@ -7,6 +7,7 @@ export type SummarisedStep = Pick<TimingStep, "name" | "job" | "durationMillisec
 export type TimingSummary = {
   totalMilliseconds: number;
   slowestSteps: SummarisedStep[];
+  failedSteps: SummarisedStep[];
 };
 
 export function timingSummary(record: TimingRecord): TimingSummary {
@@ -14,6 +15,11 @@ export function timingSummary(record: TimingRecord): TimingSummary {
   const slowestSteps = record.steps
     .toSorted((first, second) => second.durationMilliseconds - first.durationMilliseconds)
     .slice(0, slowestStepCount)
-    .map(({ name, job, durationMilliseconds }) => ({ name, job, durationMilliseconds }));
-  return { totalMilliseconds, slowestSteps };
+    .map(summarisedStep);
+  const failedSteps = record.steps.filter((each) => each.outcome === "failure").map(summarisedStep);
+  return { totalMilliseconds, slowestSteps, failedSteps };
+}
+
+function summarisedStep({ name, job, durationMilliseconds }: TimingStep): SummarisedStep {
+  return { name, job, durationMilliseconds };
 }
