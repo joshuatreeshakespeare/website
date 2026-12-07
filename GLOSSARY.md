@@ -91,6 +91,14 @@ _Avoid_: Real site, real built site
 How long each step of one run of the checks took, and its outcome, whether the run was pre-commit or CI.
 _Avoid_: Trace, telemetry, metrics
 
+**Performance-change report**:
+Which steps of the checks got faster or slower than in the Baseline, and by how much. It never fails the checks.
+_Avoid_: Timing diff, performance regression report
+
+**Baseline**:
+The Timing record of the newest successful run of the checks on main.
+_Avoid_: Reference run, main timings
+
 **Lab measure**:
 How a page loads in a scripted browser on a throttled phone profile, on the Test site, a Change preview or the Production site.
 _Avoid_: Synthetic monitoring, Lighthouse score
