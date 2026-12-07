@@ -30,6 +30,7 @@
     "check:vendors": "bun scripts/check-vendors.ts",
     "check:fast": "bun scripts/check-fast.ts",
     "write:ci-timing-record": "bun scripts/write-ci-timing-record.ts",
+    "summarise:timing-record": "bun scripts/summarise-timing-record.ts",
     "check": "bun run check:fast && bun run build && bun run check:links && bunx playwright install chromium && bun run test:site",
     "classify:change": "bun scripts/classify-change.ts",
     "bump:pins": "bun scripts/bump-pins.ts",
