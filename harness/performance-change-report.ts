@@ -52,10 +52,16 @@ function listOfStepsOnlyOneRan({ onlyInBaseline, onlyInChange }: TimingCompariso
   ];
 }
 
-export function formatPerformanceChangeReport(comparison: TimingComparison): string {
+export function formatPerformanceChangeReport(comparison: TimingComparison | "no baseline"): string {
+  const heading = ["## Performance-change report", ""];
+  if (comparison === "no baseline") {
+    return [
+      ...heading,
+      `No baseline yet: \`main\` has no successful \`checks\` run to compare step times with. ${neverFails}`,
+    ].join("\n");
+  }
   return [
-    "## Performance-change report",
-    "",
+    ...heading,
     `Step times compared with the baseline, the newest successful \`checks\` run on \`main\`, at \`${shortCommit(comparison.baselineCommit)}\`. ${neverFails}`,
     "",
     ...listOfChanges(comparison.steps),

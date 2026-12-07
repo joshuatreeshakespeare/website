@@ -34,6 +34,12 @@ describe("formatPerformanceChangeReport", () => {
     );
   });
 
+  test("says plainly when there is no baseline", () => {
+    expect(formatPerformanceChangeReport("no baseline")).toBe(
+      "## Performance-change report\n\nNo baseline yet: `main` has no successful `checks` run to compare step times with. This report never fails the checks.",
+    );
+  });
+
   test("says it never fails the checks", () => {
     expect(formatPerformanceChangeReport(comparison([]))).toContain("This report never fails the checks.");
   });
