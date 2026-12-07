@@ -1,0 +1,59 @@
+name: sync-board
+
+# Keeps each ticket's card on the Website project in step with the pull request that closes it. The job holds the board
+# App's key, so it runs only the base branch's code, and skips pull requests from forks, which get no secrets.
+on:
+  pull_request:
+    types: [opened, reopened, ready_for_review, converted_to_draft, edited]
+  issues:
+    types: [closed]
+
+permissions: {}
+
+concurrency:
+  group: sync-board-${{ github.event.pull_request.number || github.event.issue.number }}
+
+jobs:
+  sync-board:
+    if: github.event_name == 'issues' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the base branch
+        env:
+          COMMIT: ${{ github.event.pull_request.base.sha || github.sha }}
+        run: |
+          git init --quiet
+          git fetch --quiet --depth 1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "$COMMIT"
+          git checkout --quiet --detach FETCH_HEAD
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: .bun-version
+      - name: Check the board App is set up
+        env:
+          CLIENT_ID: ${{ vars.BOARD_APP_CLIENT_ID }}
+          PRIVATE_KEY: ${{ secrets.BOARD_APP_PRIVATE_KEY }}
+        run: |
+          if [ -z "$CLIENT_ID" ] || [ -z "$PRIVATE_KEY" ]; then
+            echo "::error::The BOARD_APP_CLIENT_ID variable or the BOARD_APP_PRIVATE_KEY secret isn't set, so no card can move. Setting them up is https://github.com/joshuatreeshakespeare/website/issues/62"
+            exit 1
+          fi
+      - name: Mint a token for the board
+        id: token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.BOARD_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BOARD_APP_PRIVATE_KEY }}
+          owner: joshuatreeshakespeare
+          repositories: website
+          permission-organization-projects: write
+          permission-issues: read
+          permission-pull-requests: read
+      - name: Move the cards
+        env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+          GH_REPO: ${{ github.repository }}
+          SUBJECT: ${{ github.event_name == 'issues' && 'closed-issue' || 'pull-request' }}
+          NUMBER: ${{ github.event.pull_request.number || github.event.issue.number }}
+        run: bun run --silent sync:board "$SUBJECT" "$NUMBER"
