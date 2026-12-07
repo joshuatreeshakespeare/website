@@ -153,8 +153,16 @@ jobs:
           include-hidden-files: true
           if-no-files-found: error
       - name: Report performance changes
+        id: performance-changes
         if: "!cancelled() && github.event_name == 'pull_request'"
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
         run: bun run report:performance-changes
+      - if: "!cancelled() && steps.performance-changes.outcome == 'success'"
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: performance-change-report
+          path: performance-change-report/
+          if-no-files-found: error

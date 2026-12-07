@@ -25,6 +25,7 @@ const comparison: TimingComparison | "no baseline" =
   baselineRun === undefined ? "no baseline" : compareTimingRecords(await downloadBaselineRecord(baselineRun), change);
 const report = formatPerformanceChangeReport(comparison);
 console.log(report);
+await Bun.write("performance-change-report/performance-change-report.md", report);
 if (process.env.GITHUB_STEP_SUMMARY !== undefined) {
   await appendFile(process.env.GITHUB_STEP_SUMMARY, `${report}\n`);
 }
