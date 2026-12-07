@@ -117,6 +117,9 @@ jobs:
     needs: [fast, site-tests, visual-changes]
     if: always()
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
     steps:
       - name: Pass unless a job before it failed
         env:
@@ -126,3 +129,24 @@ jobs:
           case " $RESULTS " in
             *" failure "* | *" cancelled "*) exit 1 ;;
           esac
+      - if: "!cancelled()"
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - if: "!cancelled()"
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: .bun-version
+      - name: Write the run's Timing record
+        if: "!cancelled()"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHANGE_KIND: ${{ needs.fast.outputs.kind }}
+        run: bun run write:ci-timing-record "$CHANGE_KIND"
+      - if: "!cancelled()"
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: timings
+          path: .timings/
+          include-hidden-files: true
+          if-no-files-found: error
