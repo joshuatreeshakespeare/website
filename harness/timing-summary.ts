@@ -20,6 +20,6 @@ export function timingSummary({ steps, ...identity }: TimingRecord): TimingSumma
   return { ...identity, totalStepMilliseconds, slowestSteps, failedSteps };
 }
 
-function summarisedStep({ name, job, durationMilliseconds }: TimingStep): SummarisedStep {
+export function summarisedStep({ name, job, durationMilliseconds }: TimingStep): SummarisedStep {
   return { name, job, durationMilliseconds };
 }

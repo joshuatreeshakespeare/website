@@ -28,4 +28,24 @@ describe("compareTimingRecords", () => {
       },
     ]);
   });
+
+  test("lists a step only the change ran apart from the compared steps", () => {
+    const baseline = ciRecord(mainCommit, []);
+    const change = ciRecord(changeCommit, [step("Run bun run lint", 2000)]);
+
+    expect(compareTimingRecords(baseline, change)).toMatchObject({
+      steps: [],
+      onlyInChange: [{ name: "Run bun run lint", job: "fast", durationMilliseconds: 2000 }],
+    });
+  });
+
+  test("lists a step only the baseline ran apart from the compared steps", () => {
+    const baseline = ciRecord(mainCommit, [step("Run bun run lint", 2000)]);
+    const change = ciRecord(changeCommit, []);
+
+    expect(compareTimingRecords(baseline, change)).toMatchObject({
+      steps: [],
+      onlyInBaseline: [{ name: "Run bun run lint", job: "fast", durationMilliseconds: 2000 }],
+    });
+  });
 });

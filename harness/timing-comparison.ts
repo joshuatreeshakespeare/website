@@ -1,4 +1,5 @@
 import type { TimingRecord, TimingStep } from "./timing-record.ts";
+import { summarisedStep, type SummarisedStep } from "./timing-summary.ts";
 
 export type StepComparison = {
   name: string;
@@ -8,14 +9,22 @@ export type StepComparison = {
   differenceMilliseconds: number;
 };
 
-export type TimingComparison = { steps: StepComparison[] };
+export type TimingComparison = {
+  steps: StepComparison[];
+  onlyInBaseline: SummarisedStep[];
+  onlyInChange: SummarisedStep[];
+};
 
 export function compareTimingRecords(baseline: TimingRecord, change: TimingRecord): TimingComparison {
   const steps = change.steps.flatMap((changeStep) => {
     const baselineStep = baseline.steps.find((each) => sameStep(each, changeStep));
     return baselineStep === undefined ? [] : [stepComparison(baselineStep, changeStep)];
   });
-  return { steps };
+  return {
+    steps,
+    onlyInBaseline: stepsMissingFrom(change.steps, baseline.steps),
+    onlyInChange: stepsMissingFrom(baseline.steps, change.steps),
+  };
 }
 
 function sameStep(one: TimingStep, other: TimingStep): boolean {
@@ -30,4 +39,8 @@ function stepComparison(baselineStep: TimingStep, changeStep: TimingStep): StepC
     changeMilliseconds: changeStep.durationMilliseconds,
     differenceMilliseconds: changeStep.durationMilliseconds - baselineStep.durationMilliseconds,
   };
+}
+
+function stepsMissingFrom(others: TimingStep[], steps: TimingStep[]): SummarisedStep[] {
+  return steps.filter((each) => !others.some((other) => sameStep(other, each))).map(summarisedStep);
 }
