@@ -142,11 +142,13 @@ jobs:
           bun-version-file: .bun-version
       - name: Write the run's Timing record
         if: "!cancelled()"
+        continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
           CHANGE_KIND: ${{ needs.fast.outputs.kind }}
         run: bun run write:ci-timing-record "$CHANGE_KIND"
       - if: "!cancelled()"
+        continue-on-error: true
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: timings
