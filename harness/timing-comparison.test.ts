@@ -14,6 +14,12 @@ const mainCommit = "656fc5d0c967d3d3197dbb953c58c30638103f4a";
 const changeCommit = "f6916ba10e0ec66f752861f0f75aab5e5de8e760";
 
 describe("compareTimingRecords", () => {
+  test("carries the commits of the baseline and the change", () => {
+    const comparison = compareTimingRecords(ciRecord(mainCommit, []), ciRecord(changeCommit, []));
+
+    expect(comparison).toMatchObject({ baselineCommit: mainCommit, changeCommit });
+  });
+
   test("gives each step's time in both records and the difference", () => {
     const baseline = ciRecord(mainCommit, [step("Run bun run build", 30000)]);
     const change = ciRecord(changeCommit, [step("Run bun run build", 45000)]);

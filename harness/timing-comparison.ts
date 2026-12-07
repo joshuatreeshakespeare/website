@@ -10,6 +10,8 @@ export type StepComparison = {
 };
 
 export type TimingComparison = {
+  baselineCommit: string;
+  changeCommit: string;
   steps: StepComparison[];
   onlyInBaseline: SummarisedStep[];
   onlyInChange: SummarisedStep[];
@@ -25,6 +27,8 @@ export function compareTimingRecords(baseline: TimingRecord, change: TimingRecor
     return baselineStep === undefined ? [] : [stepComparison(baselineStep, changeStep)];
   });
   return {
+    baselineCommit: baseline.commit,
+    changeCommit: change.commit,
     steps,
     onlyInBaseline: stepsMissingFrom(changeSteps, baselineSteps),
     onlyInChange: stepsMissingFrom(baselineSteps, changeSteps),
