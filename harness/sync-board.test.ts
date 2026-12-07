@@ -79,9 +79,28 @@ describe("syncPullRequest", () => {
     expect(moved).toEqual([{ issue: issueUrl(62), status: "In review" }]);
   });
 
-  test.each(["MERGED", "CLOSED"])("leaves the cards alone once the pull request is %s", async (state) => {
+  test("moves the cards of the tickets a pull request closed without merging to Not done", async () => {
     const { gh, edits } = standInGh({
-      "gh pr view": JSON.stringify({ state, isDraft: false, closingIssuesReferences: [{ url: issueUrl(62) }] }),
+      "gh pr view": JSON.stringify({
+        state: "CLOSED",
+        isDraft: false,
+        closingIssuesReferences: [{ url: issueUrl(62) }],
+      }),
+      "gh project item-add": "PVTI_62\n",
+    });
+
+    await syncPullRequest(gh, 61);
+
+    expect(edits()).toEqual([moveTo("PVTI_62", "745ee25b")]);
+  });
+
+  test("leaves the cards alone once the pull request is merged", async () => {
+    const { gh, edits } = standInGh({
+      "gh pr view": JSON.stringify({
+        state: "MERGED",
+        isDraft: false,
+        closingIssuesReferences: [{ url: issueUrl(62) }],
+      }),
       "gh project item-add": "PVTI_62\n",
     });
 

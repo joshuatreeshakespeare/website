@@ -1,10 +1,18 @@
-export type BoardStatus = "In progress" | "In review" | "Ready for release" | "Done";
+export type BoardStatus = "In progress" | "In review" | "Not done" | "Ready for release" | "Done";
+
+export type PullRequestState = "OPEN" | "CLOSED" | "MERGED";
 
 export type CloseReason = "COMPLETED" | "NOT_PLANNED" | "DUPLICATE";
 
 const sitePaths = ["content/", "layouts/", "assets/", "static/"];
 
-export function pullRequestStatus(pullRequest: { draft: boolean }): BoardStatus {
+export function pullRequestStatus(pullRequest: { state: PullRequestState; draft: boolean }): BoardStatus | undefined {
+  if (pullRequest.state === "MERGED") {
+    return undefined;
+  }
+  if (pullRequest.state === "CLOSED") {
+    return "Not done";
+  }
   return pullRequest.draft ? "In progress" : "In review";
 }
 

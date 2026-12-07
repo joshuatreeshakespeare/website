@@ -4,7 +4,7 @@ name: sync-board
 # App's key, so it runs only the base branch's code, and skips pull requests from forks, which get no secrets.
 on:
   pull_request:
-    types: [opened, reopened, ready_for_review, converted_to_draft, edited]
+    types: [opened, reopened, ready_for_review, converted_to_draft, edited, closed]
   issues:
     types: [closed]
 

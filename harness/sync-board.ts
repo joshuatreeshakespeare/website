@@ -1,4 +1,10 @@
-import { closedIssueStatus, pullRequestStatus, type BoardStatus, type CloseReason } from "./board-status.ts";
+import {
+  closedIssueStatus,
+  pullRequestStatus,
+  type BoardStatus,
+  type CloseReason,
+  type PullRequestState,
+} from "./board-status.ts";
 import type { Gh } from "./gh.ts";
 
 export type Move = { issue: string; status: BoardStatus };
@@ -13,6 +19,7 @@ const board = {
 const statusOptions: Record<BoardStatus, string> = {
   "In progress": "4de943f8",
   "In review": "3beb01b0",
+  "Not done": "745ee25b",
   "Ready for release": "455a1c68",
   Done: "200c43b9",
 };
@@ -20,12 +27,12 @@ const statusOptions: Record<BoardStatus, string> = {
 export async function syncPullRequest(gh: Gh, number: number): Promise<Move[]> {
   const pullRequest = JSON.parse(
     await gh(["pr", "view", String(number), "--json", "state,isDraft,closingIssuesReferences"]),
-  ) as { state: string; isDraft: boolean; closingIssuesReferences: { url: string }[] };
+  ) as { state: PullRequestState; isDraft: boolean; closingIssuesReferences: { url: string }[] };
+  const status = pullRequestStatus({ state: pullRequest.state, draft: pullRequest.isDraft });
   const moves: Move[] = [];
-  if (pullRequest.state !== "OPEN") {
+  if (status === undefined) {
     return moves;
   }
-  const status = pullRequestStatus({ draft: pullRequest.isDraft });
   for (const issue of pullRequest.closingIssuesReferences) {
     moves.push(await moveCard(gh, issue.url, status));
   }

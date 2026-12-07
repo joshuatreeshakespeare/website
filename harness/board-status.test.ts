@@ -3,15 +3,27 @@ import { closedIssueStatus, pullRequestStatus, touchesSite } from "./board-statu
 
 describe("pullRequestStatus", () => {
   test("puts a draft's tickets in progress", () => {
-    const status = pullRequestStatus({ draft: true });
+    const status = pullRequestStatus({ state: "OPEN", draft: true });
 
     expect(status).toBe("In progress");
   });
 
   test("puts a ready pull request's tickets in review", () => {
-    const status = pullRequestStatus({ draft: false });
+    const status = pullRequestStatus({ state: "OPEN", draft: false });
 
     expect(status).toBe("In review");
+  });
+
+  test("marks the tickets of a pull request closed without merging as not done", () => {
+    const status = pullRequestStatus({ state: "CLOSED", draft: false });
+
+    expect(status).toBe("Not done");
+  });
+
+  test("leaves a merged pull request's tickets to the close of each issue", () => {
+    const status = pullRequestStatus({ state: "MERGED", draft: false });
+
+    expect(status).toBeUndefined();
   });
 });
 
