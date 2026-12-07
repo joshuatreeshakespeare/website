@@ -4,9 +4,10 @@ import type { ChangeKind } from "../harness/classify-change.ts";
 import { gh } from "../harness/gh.ts";
 
 const changeKinds: ChangeKind[] = ["Content change", "Developer change"];
-const classification = changeKinds.find((kind) => kind === process.argv[2]);
-if (classification === undefined) {
-  throw new Error(`A CI Timing record needs the change's classification, not "${process.argv[2] ?? ""}"`);
+const classificationArgument = process.argv[2] ?? "";
+const classification = changeKinds.find((kind) => kind === classificationArgument);
+if (classificationArgument !== "" && classification === undefined) {
+  throw new Error(`A CI Timing record's classification is a change kind or empty, not "${classificationArgument}"`);
 }
 
 const runId = process.env.GITHUB_RUN_ID;
