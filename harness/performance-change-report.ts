@@ -37,19 +37,48 @@ function listOfChanges(steps: StepComparison[]): string[] {
   return ["| Step | Job | Baseline | This change | Change |", "| --- | --- | --- | --- | --- |", ...changed.map(rowOf)];
 }
 
-function listOfStepsOnlyOneRan({ onlyInBaseline, onlyInChange }: TimingComparison): string[] {
+function listOfStepsOnlyOneRan(comparison: TimingComparison): string[] {
+  const { onlyInBaseline, onlyInChange } = comparison;
   if (onlyInBaseline.length + onlyInChange.length === 0) {
     return [];
   }
-  const itemOf = (where: string) => (step: SummarisedStep) =>
-    `- ${step.name} (${step.job}), ${seconds(step.durationMilliseconds)}, only in ${where}`;
+  const jobsBothRan = new Set(comparison.steps.map((step) => step.job));
   return [
     "",
     "Run by only one of the two, so not compared:",
     "",
-    ...onlyInBaseline.map(itemOf("the baseline")),
-    ...onlyInChange.map(itemOf("this change")),
+    ...itemsOnlyInOne(
+      onlyInBaseline,
+      new Set([...jobsBothRan, ...onlyInChange.map((step) => step.job)]),
+      "the baseline",
+    ),
+    ...itemsOnlyInOne(
+      onlyInChange,
+      new Set([...jobsBothRan, ...onlyInBaseline.map((step) => step.job)]),
+      "this change",
+    ),
   ];
+}
+
+function itemsOnlyInOne(steps: SummarisedStep[], jobsTheOtherRan: Set<string>, where: string): string[] {
+  const jobsOnlyInOne = [...new Set(steps.map((step) => step.job))].filter((job) => !jobsTheOtherRan.has(job));
+  const jobItems = jobsOnlyInOne.map((job) =>
+    jobItem(
+      job,
+      steps.filter((step) => step.job === job),
+      where,
+    ),
+  );
+  const stepItems = steps
+    .filter((step) => jobsTheOtherRan.has(step.job))
+    .map((step) => `- ${step.name} (${step.job}), ${seconds(step.durationMilliseconds)}, only in ${where}`);
+  return [...jobItems, ...stepItems];
+}
+
+function jobItem(job: string, steps: SummarisedStep[], where: string): string {
+  const count = steps.length === 1 ? "1 step" : `${steps.length} steps`;
+  const total = steps.reduce((sum, step) => sum + step.durationMilliseconds, 0);
+  return `- ${job}: ${count}, ${seconds(total)}, only in ${where}`;
 }
 
 export function formatPerformanceChangeReport(comparison: TimingComparison | undefined): string {

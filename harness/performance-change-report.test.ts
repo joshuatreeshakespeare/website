@@ -24,6 +24,11 @@ function buildStepTimes(baselineMilliseconds: number, changeMilliseconds: number
 }
 
 const lint = { name: "Run bun run lint", job: "fast", durationMilliseconds: 2000 };
+const buildRunByBoth = buildStepTimes(30000, 31000);
+
+function siteTestsStep(name: string, durationMilliseconds: number) {
+  return { name, job: "site-tests (1)", durationMilliseconds };
+}
 
 describe("formatPerformanceChangeReport", () => {
   test("opens with the report's heading", () => {
@@ -77,7 +82,7 @@ describe("formatPerformanceChangeReport", () => {
   });
 
   test("lists a step only the baseline ran apart from the changes", () => {
-    const lintOnlyInBaseline = comparison([], { onlyInBaseline: [lint] });
+    const lintOnlyInBaseline = comparison([buildRunByBoth], { onlyInBaseline: [lint] });
 
     const report = formatPerformanceChangeReport(lintOnlyInBaseline);
 
@@ -87,7 +92,7 @@ describe("formatPerformanceChangeReport", () => {
   });
 
   test("lists a step only the change ran apart from the changes", () => {
-    const lintOnlyInChange = comparison([], { onlyInChange: [lint] });
+    const lintOnlyInChange = comparison([buildRunByBoth], { onlyInChange: [lint] });
     const report = formatPerformanceChangeReport(lintOnlyInChange);
     expect(report).toContain("- Run bun run lint (fast), 2 s, only in this change");
   });
@@ -132,5 +137,21 @@ describe("formatPerformanceChangeReport", () => {
     const fasterUnderTwentyPercent = comparison([buildStepTimes(30001, 25001)]);
     const report = formatPerformanceChangeReport(fasterUnderTwentyPercent);
     expect(report).not.toContain("| Run bun run build |");
+  });
+
+  test("sums up in one line a job only the baseline ran", () => {
+    const siteTestsOnlyInBaseline = comparison([], {
+      onlyInBaseline: [siteTestsStep("Run bun run test:site", 40000), siteTestsStep("Run bun run build", 2500)],
+    });
+
+    const report = formatPerformanceChangeReport(siteTestsOnlyInBaseline);
+
+    expect(report).toEndWith("\n\n- site-tests (1): 2 steps, 42.5 s, only in the baseline");
+  });
+
+  test("sums up in one line a job only the change ran", () => {
+    const siteTestsOnlyInChange = comparison([], { onlyInChange: [siteTestsStep("Run bun run test:site", 40000)] });
+    const report = formatPerformanceChangeReport(siteTestsOnlyInChange);
+    expect(report).toEndWith("\n\n- site-tests (1): 1 step, 40 s, only in this change");
   });
 });
