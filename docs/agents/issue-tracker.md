@@ -40,7 +40,7 @@ A PR touches the site when it changes `content/`, `layouts/`, `assets/`, `static
 
 - Drag an open ticket to Not done and the sync closes it as not planned. Drag it out of Not done, or reopen a ticket closed as not planned or duplicate, and the sync revives it: it reopens the ticket, adds the `revived` label and comments "Revived by @you". Don't add `revived` by hand. A reopen revives only when it came after the sync last set the card.
 - Drag a `ready-for-agent` or `ready-for-human` ticket to In progress before a PR exists to claim it. An unlabelled ticket dragged there goes back to Backlog.
-- Label a ticket `moves-manually` and the rules leave it alone. Its card and its issue status follow whichever you changed last, and a close by a merged PR or commit moves no card, so you can check the work before moving it to Done.
+- Label a ticket `moves-manually` and the rules leave it alone. Its card and its issue status follow whichever you changed last, and a close by a merged PR or commit moves no card and doesn't reopen the ticket, so you can check the work before moving it to Done.
 - A draft card is Backlog; one dragged to Not done is archived. The board holds none today.
 
 **Issue status.** Each open ticket's issue status follows its card: Backlog, Ready (Todo), In progress, In review. Changing the issue status moves the card the same way. Done and Ready for release both show Done, Not done shows Not planned (Duplicate counts as Not done), and a closed ticket's issue status is left to GitHub.
