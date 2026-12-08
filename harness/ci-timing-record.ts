@@ -43,8 +43,15 @@ export function buildCiTimingRecord(run: RunView, classification: ChangeKind | u
 }
 
 function step(job: string, { name, conclusion, startedAt, completedAt }: RunViewStep): TimingStep {
-  const durationMilliseconds = Date.parse(completedAt) - Date.parse(startedAt);
+  const durationMilliseconds =
+    isSet(startedAt) && isSet(completedAt) ? Date.parse(completedAt) - Date.parse(startedAt) : 0;
   return { name, job, startedAt, durationMilliseconds, outcome: stepOutcome(conclusion) };
+}
+
+const unsetTime = "0001-01-01T00:00:00Z";
+
+function isSet(time: string): boolean {
+  return time !== "" && time !== unsetTime;
 }
 
 function stepOutcome(conclusion: string): StepOutcome {

@@ -90,6 +90,21 @@ describe("buildCiTimingRecord", () => {
 
     expect(record).not.toHaveProperty("classification");
   });
+
+  test("gives a step that never started no duration", () => {
+    const neverStarted = { ...runViewStep("Run bun run test:site", "skipped"), startedAt: "", completedAt: "" };
+    const record = buildCiTimingRecord(runView([neverStarted]), "Developer change");
+    expect(record.steps[0]?.durationMilliseconds).toBe(0);
+  });
+
+  test("gives a step that started but has gh's unset completion time no duration", () => {
+    const neverCompleted = {
+      ...runViewStep("Run bun run test:site", "cancelled"),
+      completedAt: "0001-01-01T00:00:00Z",
+    };
+    const record = buildCiTimingRecord(runView([neverCompleted]), "Developer change");
+    expect(record.steps[0]?.durationMilliseconds).toBe(0);
+  });
 });
 
 describe("classificationArgument", () => {
