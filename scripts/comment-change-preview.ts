@@ -1,5 +1,10 @@
-import { changePreviewComment, forkComment, removedComment } from "../harness/change-preview-comment.ts";
-import { commentChangePreview } from "../harness/comment-change-preview.ts";
+import {
+  changePreviewComment,
+  forkComment,
+  isChangePreviewComment,
+  removedComment,
+} from "../harness/change-preview-comment.ts";
+import { commentInPlace } from "../harness/comment-in-place.ts";
 import { gh } from "../harness/gh.ts";
 
 const pullRequestNumber = Number(process.argv[2]);
@@ -23,4 +28,4 @@ const comments: Record<string, () => string> = {
 
 const body = comments[subject]?.() ?? changePreviewComment(pullRequestNumber, subject);
 console.log(body);
-await commentChangePreview(gh, pullRequestNumber, body);
+await commentInPlace(gh, pullRequestNumber, body, isChangePreviewComment);

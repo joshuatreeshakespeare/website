@@ -42,7 +42,7 @@ The checks that run on every push to a pull request, draft or not: quick, with n
 _Avoid_: Quick checks, PR checks
 
 **Slow tier**:
-The checks that run once a pull request is ready for review, and again on each push while it isn't a draft: the site tests and the Visual change report, in parallel.
+The checks that run once a pull request is ready for review, again on each push while it isn't a draft, and on every push to main: the site tests and the Visual change report, in parallel.
 _Avoid_: Merge checks, full checks, nightly
 
 ## Sites
@@ -90,6 +90,14 @@ _Avoid_: Real site, real built site
 **Timing record**:
 How long each step of one run of the checks took, and its outcome, whether the run was pre-commit or CI.
 _Avoid_: Trace, telemetry, metrics
+
+**Performance-change report**:
+Which steps of the checks got faster or slower than in the Baseline, and by how much. It never fails the checks.
+_Avoid_: Timing diff, performance regression report
+
+**Baseline**:
+The Timing record kept on main that a change's Timing record is compared with. Each comes from a successful run of the checks on main, and a person chooses when to adopt a new one.
+_Avoid_: Reference run, main timings
 
 **Lab measure**:
 How a page loads in a scripted browser on a throttled phone profile, on the Test site, a Change preview or the Production site.

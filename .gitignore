@@ -7,3 +7,5 @@ site-tests/built/
 test-results/
 playwright-report/
 visual-changes/
+.timings/
+performance-change-report/
