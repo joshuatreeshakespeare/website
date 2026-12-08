@@ -1,11 +1,21 @@
+import { readChangedPaths } from "./changed-paths.ts";
 import type { Git } from "./git.ts";
 import type { TimingRecord } from "./timing-record.ts";
 
 export const baselinePath = "baseline/timing-record.json";
 
-export function makesBaselineBranch(changedPaths: readonly string[]): boolean {
-  const onlyTheBaseline = changedPaths.length > 0 && changedPaths.every((path) => path === baselinePath);
+export function makesBaselineBranch(pushedPaths: readonly string[] | undefined): boolean {
+  if (pushedPaths === undefined) return true;
+  const onlyTheBaseline = pushedPaths.length > 0 && pushedPaths.every((path) => path === baselinePath);
   return !onlyTheBaseline;
+}
+
+export async function readPushedPaths(before: string, git: Git): Promise<string[] | undefined> {
+  const beforeIsKnown = await git(["cat-file", "-e", `${before}^{commit}`]).then(
+    () => true,
+    () => false,
+  );
+  return beforeIsKnown ? readChangedPaths(before, git) : undefined;
 }
 
 export function baselineBranchName(time: Date): string {
