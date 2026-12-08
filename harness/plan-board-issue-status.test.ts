@@ -326,6 +326,36 @@ describe("planBoard moves-manually", () => {
     expect(kindsOf(changes)).not.toContain("setStatus");
   });
 
+  test("leaves a ticket a merged pull request closed closed while its card stays put", () => {
+    const issue = manual({
+      state: "CLOSED",
+      stateReason: "COMPLETED",
+      closedAt: "2026-12-07T02:00:00Z",
+      pullRequests: [mergedPullRequest(["content/_index.md"])],
+      card: onCard(63, "In progress", { actor: person, at: "2026-12-07T01:00:00Z" }),
+      issueStatus: status("Done", undefined),
+    });
+
+    const changes = plan(issue);
+
+    expect(changes).toEqual([]);
+  });
+
+  test("reopens a ticket a merged pull request closed once a person moves its card", () => {
+    const issue = manual({
+      state: "CLOSED",
+      stateReason: "COMPLETED",
+      closedAt: "2026-12-07T02:00:00Z",
+      pullRequests: [mergedPullRequest(["content/_index.md"])],
+      card: onCard(63, "In review", { actor: person, at: laterThanCard }),
+      issueStatus: status("Done", undefined),
+    });
+
+    const changes = plan(issue);
+
+    expect(changes).toEqual([setIssueStatus("Done", "In review")]);
+  });
+
   test("doesn't reopen a ticket closed as completed that has open sub-issues", () => {
     const issue = manual({
       state: "CLOSED",

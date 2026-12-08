@@ -1,5 +1,6 @@
 import { movesManually } from "./board-constants.ts";
 import type { BoardStatus, IssueSnapshot, IssueStatus } from "./board-snapshot.ts";
+import { byPerson } from "./board-status.ts";
 import type { PlannedChange } from "./plan-board.ts";
 
 const statusForColumn: Record<BoardStatus, IssueStatus> = {
@@ -58,7 +59,19 @@ export function issueStatusChanges(issue: IssueSnapshot, column: BoardStatus | u
 }
 
 function followsCard(issue: IssueSnapshot, column: BoardStatus): boolean {
-  return issue.labels.includes(movesManually) || (issue.state === "OPEN" && openColumns.includes(column));
+  if (issue.labels.includes(movesManually)) {
+    return !isClosedWithoutAChoice(issue);
+  }
+  return issue.state === "OPEN" && openColumns.includes(column);
+}
+
+function isClosedWithoutAChoice(issue: IssueSnapshot): boolean {
+  return issue.state === "CLOSED" && issue.issueStatus?.changedAt === undefined && !cardMovedAfterClose(issue);
+}
+
+function cardMovedAfterClose(issue: IssueSnapshot): boolean {
+  const lastChange = issue.card?.lastChange;
+  return byPerson(lastChange?.actor) && (issue.closedAt === null || lastChange.at > issue.closedAt);
 }
 
 function setIssueStatus(issue: IssueSnapshot, from: IssueStatus | undefined, column: BoardStatus): PlannedChange {
