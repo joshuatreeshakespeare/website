@@ -1,9 +1,13 @@
 import type { IssueSnapshot, Reopening, StatusChange } from "./board-snapshot.ts";
-import { revivedLabel } from "./board-constants.ts";
+import { movesManually, revivedLabel } from "./board-constants.ts";
 import { byPerson, closedAsNotDone, closedPullRequests, dragOf, openSubIssues } from "./board-status.ts";
 import type { PlannedChange } from "./plan-board.ts";
 
 export function issueChanges(issue: IssueSnapshot): { issue: IssueSnapshot; changes: PlannedChange[] } {
+  return issue.labels.includes(movesManually) ? { issue, changes: [] } : ruledChanges(issue);
+}
+
+function ruledChanges(issue: IssueSnapshot): { issue: IssueSnapshot; changes: PlannedChange[] } {
   if (revivedBySubIssues(issue)) {
     return reviveForSubIssues(issue);
   }
@@ -99,9 +103,13 @@ function revive(issue: IssueSnapshot, reviver: Reviver): { issue: IssueSnapshot;
       ...(issue.state === "CLOSED" ? [{ kind: "reopen" as const, number, url }] : []),
       ...(issue.labels.includes(revivedLabel) ? [{ kind: "unlabel" as const, number, url, label: revivedLabel }] : []),
       { kind: "label", number, url, label: revivedLabel },
-      { kind: "comment", number, url, body: `Revived by @${reviver.by}` },
+      { kind: "comment", number, url, body: revivedComment(reviver) },
     ],
   };
+}
+
+function revivedComment(reviver: Reviver): string {
+  return reviver.by === undefined ? "Revived from its issue status" : `Revived by @${reviver.by}`;
 }
 
 function after(time: string, than: string | null): boolean {

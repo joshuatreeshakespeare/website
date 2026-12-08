@@ -50,9 +50,6 @@ function standInGh(issues: Raw[], files: Record<number, string[]> = {}, answers:
     if (read) {
       return JSON.stringify(issues.find((each) => each.number === Number(read[1])));
     }
-    if (command.startsWith("gh api graphql -f query=query{repository")) {
-      return "null";
-    }
     return paths ? `${(files[Number(paths[1])] ?? []).join("\n")}\n` : undefined;
   };
   const gh = async (args: string[]) => {
@@ -64,8 +61,16 @@ function standInGh(issues: Raw[], files: Record<number, string[]> = {}, answers:
   return { gh, commands, starting };
 }
 
+const planningStatusesRead = "gh api graphql -f query=query{repository";
+
 const answerTo = (command: string, answers: Record<string, string>) =>
-  Object.entries(answers).find(([start]) => command.startsWith(start))?.[1] ?? "";
+  Object.entries(answers).find(([start]) => command.startsWith(start))?.[1] ??
+  (command.startsWith(planningStatusesRead) ? "null" : "");
+
+const issueStatusNames = ["Backlog", "Todo", "In progress", "In review", "Done", "Not planned", "Duplicate"];
+const withIssueStatuses = {
+  [planningStatusesRead]: JSON.stringify({ nodes: issueStatusNames.map((name) => ({ id: `IS_${name}`, name })) }),
+};
 
 const issueTarget = (number: number) => ({ kind: "issue" as const, number });
 
@@ -153,6 +158,26 @@ describe("syncBoard reading", () => {
 });
 
 describe("syncBoard applying", () => {
+  test("sets an open ticket's issue status to match its card", async () => {
+    const { gh, starting } = standInGh([rawIssue(63, { status: { name: "Backlog" } })], {}, withIssueStatuses);
+
+    await syncBoard(gh, issueTarget(63), false);
+
+    expect(starting("gh api graphql -f query=mutation")).toEqual([
+      expect.stringMatching(
+        /setIssueStatus\(input:\{issueId:\$issueId,statusId:\$statusId\}\).* -f issueId=I_63 -f statusId=IS_Todo$/s,
+      ),
+    ]);
+  });
+
+  test("leaves issue statuses alone in a repo that has none", async () => {
+    const { gh, starting } = standInGh([rawIssue(63, { status: { name: "Backlog" } })]);
+
+    await syncBoard(gh, issueTarget(63), false);
+
+    expect(starting("gh api graphql -f query=mutation")).toEqual([]);
+  });
+
   test("closes as not planned a ticket whose card a person dragged to Not done", async () => {
     const dragged = { actor: { login: "IanDCarroll" }, createdAt: "2026-12-07T03:00:00Z", project: { number: 1 } };
     const { gh, starting } = standInGh([

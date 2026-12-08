@@ -41,6 +41,24 @@ describe("boardSummary", () => {
     expect(summary.split("\n")[1]).toBe(`- Did remove the revived label from ${url}`);
   });
 
+  test("lists each issue status set", () => {
+    const summary = boardSummary(
+      [{ kind: "setIssueStatus", number: 63, url, issueId: "I_63", from: "Backlog", to: "Todo" }],
+      false,
+    );
+
+    expect(summary.split("\n")[1]).toBe(`- Did set the issue status of ${url}: Backlog → Todo`);
+  });
+
+  test("says when an issue had no status", () => {
+    const summary = boardSummary(
+      [{ kind: "setIssueStatus", number: 63, url, issueId: "I_63", from: undefined, to: "Todo" }],
+      false,
+    );
+
+    expect(summary.split("\n")[1]).toBe(`- Did set the issue status of ${url}: no status → Todo`);
+  });
+
   test("lists each ticket closed again", () => {
     const summary = boardSummary([{ kind: "close", number: 63, url, reason: "completed" }], true);
 

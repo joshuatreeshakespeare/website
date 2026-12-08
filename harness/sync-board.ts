@@ -11,7 +11,7 @@ export async function syncBoard(gh: Gh, target: SyncTarget, dryRun: boolean): Pr
   const issueStatusIds = await readIssueStatusIds(gh);
   const changes = planBoard({ issues: await readIssues(gh, issues, issueStatusIds), drafts });
   if (!dryRun) {
-    await applyChanges(gh, changes);
+    await applyChanges(gh, issueStatusIds, changes);
   }
   return boardSummary(changes, dryRun);
 }

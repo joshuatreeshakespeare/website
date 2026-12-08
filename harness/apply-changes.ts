@@ -1,16 +1,22 @@
 import { board, repository, repositorySlug, statusOptions } from "./board-constants.ts";
 import type { Gh } from "./gh.ts";
+import type { IssueStatusIds } from "./read-board.ts";
 import type { CardRef, PlannedChange } from "./plan-board.ts";
 
-export async function applyChanges(gh: Gh, changes: PlannedChange[]): Promise<void> {
+export async function applyChanges(
+  gh: Gh,
+  issueStatusIds: IssueStatusIds | undefined,
+  changes: PlannedChange[],
+): Promise<void> {
   for (const change of changes) {
-    await apply(gh, change);
+    await apply(gh, issueStatusIds, change);
   }
 }
 
 type Applier<Kind extends PlannedChange["kind"]> = (
   gh: Gh,
   change: Extract<PlannedChange, { kind: Kind }>,
+  issueStatusIds: IssueStatusIds | undefined,
 ) => Promise<unknown>;
 
 const appliers: { [Kind in PlannedChange["kind"]]: Applier<Kind> } = {
@@ -22,10 +28,35 @@ const appliers: { [Kind in PlannedChange["kind"]]: Applier<Kind> } = {
   unlabel: (gh, change) => gh(issueCommand("edit", change.number, "--remove-label", change.label)),
   comment: (gh, change) => gh(issueCommand("comment", change.number, "--body", change.body)),
   setStatus,
+  setIssueStatus,
 };
 
-async function apply(gh: Gh, change: PlannedChange): Promise<void> {
-  await (appliers[change.kind] as Applier<PlannedChange["kind"]>)(gh, change);
+async function apply(gh: Gh, issueStatusIds: IssueStatusIds | undefined, change: PlannedChange): Promise<void> {
+  await (appliers[change.kind] as Applier<PlannedChange["kind"]>)(gh, change, issueStatusIds);
+}
+
+const setIssueStatusMutation =
+  "mutation($issueId:ID!,$statusId:ID!){setIssueStatus(input:{issueId:$issueId,statusId:$statusId}){issue{number}}}";
+
+async function setIssueStatus(
+  gh: Gh,
+  change: Extract<PlannedChange, { kind: "setIssueStatus" }>,
+  issueStatusIds: IssueStatusIds | undefined,
+): Promise<void> {
+  const statusId = issueStatusIds?.[change.to];
+  if (statusId === undefined) {
+    throw new Error(`The repo has no ${change.to} issue status to set on ${change.url}`);
+  }
+  await gh([
+    "api",
+    "graphql",
+    "-f",
+    `query=${setIssueStatusMutation}`,
+    "-f",
+    `issueId=${change.issueId}`,
+    "-f",
+    `statusId=${statusId}`,
+  ]);
 }
 
 async function setStatus(gh: Gh, change: Extract<PlannedChange, { kind: "setStatus" }>): Promise<void> {

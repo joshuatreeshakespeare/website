@@ -1,6 +1,15 @@
-import type { BoardStatus, Card, DraftCard, IssueSnapshot, Snapshot, StatusChange } from "./board-snapshot.ts";
+import type {
+  BoardStatus,
+  Card,
+  DraftCard,
+  IssueSnapshot,
+  IssueStatus,
+  Snapshot,
+  StatusChange,
+} from "./board-snapshot.ts";
 import { boardStatus } from "./board-status.ts";
 import { issueChanges } from "./issue-changes.ts";
+import { issueStatusChanges } from "./issue-status.ts";
 
 export type IssueRef = { number: number; url: string };
 
@@ -21,7 +30,8 @@ export type PlannedChange =
   | ({ kind: "reopen" } & IssueRef)
   | ({ kind: "label"; label: string } & IssueRef)
   | ({ kind: "unlabel"; label: string } & IssueRef)
-  | ({ kind: "comment"; body: string } & IssueRef);
+  | ({ kind: "comment"; body: string } & IssueRef)
+  | ({ kind: "setIssueStatus"; issueId: string; from: IssueStatus | undefined; to: IssueStatus } & IssueRef);
 
 export function planBoard(snapshot: Snapshot): PlannedChange[] {
   const settled = new Map<number, BoardStatus | undefined>();
@@ -40,10 +50,11 @@ export function planBoard(snapshot: Snapshot): PlannedChange[] {
     return issue && (settle(issue) ?? issue.card?.status);
   };
 
-  const planIssue = (issue: IssueSnapshot): PlannedChange[] => [
-    ...(changed.get(issue.number)?.changes ?? []),
-    ...moveCard(issue, statusOf(issue.number)),
-  ];
+  const planIssue = (issue: IssueSnapshot): PlannedChange[] => {
+    const { issue: after, changes } = changed.get(issue.number) ?? { issue, changes: [] };
+    const column = statusOf(issue.number);
+    return [...changes, ...moveCard(issue, column), ...issueStatusOf(after, column)];
+  };
 
   return [...snapshot.issues.flatMap(planIssue), ...snapshot.drafts.flatMap(planDraft)];
 }
@@ -58,6 +69,10 @@ function planDraft(draft: DraftCard): PlannedChange[] {
 
 function isAddedOnlyForFamily(issue: IssueSnapshot): boolean {
   return issue.card === undefined && issue.readForFamily;
+}
+
+function issueStatusOf(issue: IssueSnapshot, column: BoardStatus | undefined): PlannedChange[] {
+  return isAddedOnlyForFamily(issue) ? [] : issueStatusChanges(issue, column);
 }
 
 function moveCard(issue: IssueSnapshot, to: BoardStatus | undefined): PlannedChange[] {

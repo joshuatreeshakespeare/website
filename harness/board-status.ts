@@ -1,5 +1,6 @@
-import { boardApp, readyLabels } from "./board-constants.ts";
+import { boardApp, movesManually, readyLabels } from "./board-constants.ts";
 import { boardStatuses, type BoardStatus, type IssueSnapshot, type LinkedPullRequest } from "./board-snapshot.ts";
+import { issueStatusMove } from "./issue-status.ts";
 
 export type SubIssueStatus = (number: number) => BoardStatus | undefined;
 
@@ -12,6 +13,11 @@ export function byPerson(actor: string | undefined): actor is string {
 export type Drag = { to: BoardStatus | undefined; at: string; by: string | undefined };
 
 export function dragOf(issue: IssueSnapshot): Drag | undefined {
+  const statusMove = issueStatusMove(issue);
+  return statusMove === undefined ? cardDragOf(issue) : { ...statusMove, by: undefined };
+}
+
+function cardDragOf(issue: IssueSnapshot): Drag | undefined {
   const lastChange = issue.card?.lastChange;
   return lastChange !== undefined && byPerson(lastChange.actor)
     ? { to: issue.card?.status, at: lastChange.at, by: lastChange.actor }
@@ -30,7 +36,10 @@ export function closedAsNotDone(stateReason: string | null): boolean {
   return stateReason === "NOT_PLANNED" || stateReason === "DUPLICATE";
 }
 
-export function boardStatus(issue: IssueSnapshot, subIssueStatus: SubIssueStatus): BoardStatus {
+export function boardStatus(issue: IssueSnapshot, subIssueStatus: SubIssueStatus): BoardStatus | undefined {
+  if (issue.labels.includes(movesManually)) {
+    return issueStatusMove(issue)?.to;
+  }
   return issue.state === "CLOSED" ? closedStatus(issue) : openStatus(issue, subIssueStatus);
 }
 
@@ -72,9 +81,17 @@ function triagedStatus(issue: IssueSnapshot): BoardStatus {
   if (!issue.labels.some((label) => readyLabels.includes(label))) {
     return "Backlog";
   }
-  return dragOf(issue)?.to === "In progress" ? "In progress" : "Ready";
+  return isClaimed(issue) ? "In progress" : "Ready";
 }
 
 function leastAdvancedOf(statuses: (BoardStatus | undefined)[]): BoardStatus | undefined {
   return boardStatuses.find((status) => statuses.includes(status));
+}
+
+function isClaimed(issue: IssueSnapshot): boolean {
+  return dragOf(issue)?.to === "In progress" || isSyncedToIssueStatus(issue);
+}
+
+function isSyncedToIssueStatus(issue: IssueSnapshot): boolean {
+  return issue.card?.status === "In progress" && issue.issueStatus?.name === "In progress";
 }
