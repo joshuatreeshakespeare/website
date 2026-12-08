@@ -7,9 +7,15 @@ type Raw = Record<string, unknown>;
 function rawIssue(number: number, overrides: Raw = {}): Raw {
   return {
     number,
+    id: `I_${number}`,
     url: issueUrl(number),
+    updatedAt: "2026-12-07T01:00:00Z",
+    lastEditedAt: null,
+    status: null,
+    timeline: { updatedAt: "2026-12-07T01:00:00Z" },
     state: "OPEN",
     stateReason: null,
+    closedAt: null,
     parent: null,
     labels: { nodes: [{ name: "ready-for-agent" }] },
     subIssues: { nodes: [] },
@@ -21,6 +27,7 @@ function rawIssue(number: number, overrides: Raw = {}): Raw {
       ],
     },
     stateChanges: { nodes: [] },
+    labelEvents: { nodes: [] },
     ...overrides,
   };
 }
@@ -31,7 +38,7 @@ const rawCard = (number: number, status: string) => ({
   fieldValueByName: { name: status },
 });
 
-const draftPullRequest = { nodes: [{ number: 64, state: "OPEN", isDraft: true }] };
+const draftPullRequest = { nodes: [{ number: 64, state: "OPEN", isDraft: true, closedAt: null }] };
 
 const issueRead = /^gh api graphql -F number=(\d+)/;
 
@@ -54,8 +61,16 @@ function standInGh(issues: Raw[], files: Record<number, string[]> = {}, answers:
   return { gh, commands, starting };
 }
 
+const planningStatusesRead = "gh api graphql -f query=query{repository";
+
 const answerTo = (command: string, answers: Record<string, string>) =>
-  Object.entries(answers).find(([start]) => command.startsWith(start))?.[1] ?? "";
+  Object.entries(answers).find(([start]) => command.startsWith(start))?.[1] ??
+  (command.startsWith(planningStatusesRead) ? "null" : "");
+
+const issueStatusNames = ["Backlog", "Todo", "In progress", "In review", "Done", "Not planned", "Duplicate"];
+const withIssueStatuses = {
+  [planningStatusesRead]: JSON.stringify({ nodes: issueStatusNames.map((name) => ({ id: `IS_${name}`, name })) }),
+};
 
 const issueTarget = (number: number) => ({ kind: "issue" as const, number });
 
@@ -69,7 +84,7 @@ describe("syncBoard reading", () => {
 
     await syncBoard(gh, issueTarget(63), false);
 
-    expect(commands[0]).toStartWith("gh api graphql -F number=63 -f query=");
+    expect(commands).toContainEqual(expect.stringContaining("gh api graphql -F number=63 -f query="));
   });
 
   test("reads each ticket once", async () => {
@@ -78,7 +93,7 @@ describe("syncBoard reading", () => {
 
     await syncBoard(gh, issueTarget(65), false);
 
-    expect(starting("gh api graphql").map((command) => issueRead.exec(command)?.[1])).toEqual(["65", "62"]);
+    expect(starting("gh api graphql -F").map((command) => issueRead.exec(command)?.[1])).toEqual(["65", "62"]);
   });
 
   test("reads the changed paths of merged pull requests only", async () => {
@@ -88,8 +103,8 @@ describe("syncBoard reading", () => {
         stateReason: "COMPLETED",
         closedByPullRequestsReferences: {
           nodes: [
-            { number: 64, state: "CLOSED", isDraft: false },
-            { number: 66, state: "MERGED", isDraft: false },
+            { number: 64, state: "CLOSED", isDraft: false, closedAt: null },
+            { number: 66, state: "MERGED", isDraft: false, closedAt: null },
           ],
         },
       }),
@@ -121,7 +136,7 @@ describe("syncBoard reading", () => {
 
     await syncBoard(gh, { kind: "all" }, true);
 
-    expect(starting("gh api graphql").map((command) => issueRead.exec(command)?.[1])).toEqual(["1"]);
+    expect(starting("gh api graphql -F").map((command) => issueRead.exec(command)?.[1])).toEqual(["1"]);
   });
 
   test("reads the tickets a pull request closes", async () => {
@@ -130,7 +145,7 @@ describe("syncBoard reading", () => {
 
     await syncBoard(gh, { kind: "pull-request", number: 64 }, true);
 
-    expect(starting("gh api graphql").map((command) => issueRead.exec(command)?.[1])).toEqual(["63"]);
+    expect(starting("gh api graphql -F").map((command) => issueRead.exec(command)?.[1])).toEqual(["63"]);
   });
 
   test("fails loudly when GitHub sends a ticket in a shape it doesn't know", async () => {
@@ -143,6 +158,96 @@ describe("syncBoard reading", () => {
 });
 
 describe("syncBoard applying", () => {
+  test("sets an open ticket's issue status to match its card", async () => {
+    const { gh, starting } = standInGh([rawIssue(63, { status: { name: "Backlog" } })], {}, withIssueStatuses);
+
+    await syncBoard(gh, issueTarget(63), false);
+
+    expect(starting("gh api graphql -f query=mutation")).toEqual([
+      expect.stringMatching(
+        /setIssueStatus\(input:\{issueId:\$issueId,statusId:\$statusId\}\).* -f issueId=I_63 -f statusId=IS_Todo$/s,
+      ),
+    ]);
+  });
+
+  test("leaves issue statuses alone in a repo that has none", async () => {
+    const { gh, starting } = standInGh([rawIssue(63, { status: { name: "Backlog" } })]);
+
+    await syncBoard(gh, issueTarget(63), false);
+
+    expect(starting("gh api graphql -f query=mutation")).toEqual([]);
+  });
+
+  test("closes as not planned a ticket whose card a person dragged to Not done", async () => {
+    const dragged = { actor: { login: "IanDCarroll" }, createdAt: "2026-12-07T03:00:00Z", project: { number: 1 } };
+    const { gh, starting } = standInGh([
+      rawIssue(63, {
+        projectItems: { nodes: [rawCard(63, "Not done")] },
+        statusChanges: { nodes: [dragged] },
+      }),
+    ]);
+
+    await syncBoard(gh, issueTarget(63), false);
+
+    expect(starting("gh issue close")).toEqual([
+      "gh issue close 63 --repo joshuatreeshakespeare/website --reason not planned",
+    ]);
+  });
+
+  test("revives a closed ticket whose card a person dragged out of Not done", async () => {
+    const dragged = { actor: { login: "IanDCarroll" }, createdAt: "2026-12-07T03:00:00Z", project: { number: 1 } };
+    const { gh, starting } = standInGh([
+      rawIssue(63, {
+        state: "CLOSED",
+        stateReason: "NOT_PLANNED",
+        closedAt: "2026-12-07T01:00:00Z",
+        projectItems: { nodes: [rawCard(63, "Ready")] },
+        statusChanges: { nodes: [dragged] },
+      }),
+    ]);
+
+    await syncBoard(gh, issueTarget(63), false);
+
+    expect(starting("gh issue")).toEqual([
+      "gh issue reopen 63 --repo joshuatreeshakespeare/website",
+      "gh issue edit 63 --repo joshuatreeshakespeare/website --add-label revived",
+      "gh issue comment 63 --repo joshuatreeshakespeare/website --body Revived by @IanDCarroll",
+    ]);
+  });
+
+  test("takes the revived label off a ticket before adding it again", async () => {
+    const dragged = { actor: { login: "IanDCarroll" }, createdAt: "2026-12-07T03:00:00Z", project: { number: 1 } };
+    const { gh, starting } = standInGh([
+      rawIssue(63, {
+        state: "CLOSED",
+        stateReason: "NOT_PLANNED",
+        closedAt: "2026-12-07T01:00:00Z",
+        labels: { nodes: [{ name: "ready-for-agent" }, { name: "revived" }] },
+        labelEvents: { nodes: [{ createdAt: "2026-12-06T00:00:00Z", label: { name: "revived" } }] },
+        projectItems: { nodes: [rawCard(63, "Ready")] },
+        statusChanges: { nodes: [dragged] },
+      }),
+    ]);
+
+    await syncBoard(gh, issueTarget(63), false);
+
+    expect(starting("gh issue edit")).toEqual([
+      "gh issue edit 63 --repo joshuatreeshakespeare/website --remove-label revived",
+      "gh issue edit 63 --repo joshuatreeshakespeare/website --add-label revived",
+    ]);
+  });
+
+  test("archives a draft card a person dragged to Not done", async () => {
+    const items = { items: [{ id: "PVTI_9", status: "Not done", content: { type: "DraftIssue", title: "Idea" } }] };
+    const { gh, starting } = standInGh([], {}, { "gh project item-list": JSON.stringify(items) });
+
+    await syncBoard(gh, { kind: "all" }, false);
+
+    expect(starting("gh project item-archive")).toEqual([
+      "gh project item-archive 1 --owner joshuatreeshakespeare --id PVTI_9",
+    ]);
+  });
+
   test("moves a card whose Status differs from the ticket's state", async () => {
     const { gh, starting } = standInGh([rawIssue(63, { closedByPullRequestsReferences: draftPullRequest })]);
 
@@ -180,7 +285,7 @@ describe("syncBoard applying", () => {
         rawIssue(63, {
           state: "CLOSED",
           stateReason: "COMPLETED",
-          closedByPullRequestsReferences: { nodes: [{ number: 66, state: "MERGED", isDraft: false }] },
+          closedByPullRequestsReferences: { nodes: [{ number: 66, state: "MERGED", isDraft: false, closedAt: null }] },
         }),
       ],
       { 66: ["content/_index.md"] },

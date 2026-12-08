@@ -9,9 +9,13 @@ export function boardSummary(changes: PlannedChange[], dryRun: boolean): string 
 type Move = Extract<PlannedChange, { kind: "setStatus" }>;
 
 const describers: { [Kind in PlannedChange["kind"]]: (change: Extract<PlannedChange, { kind: Kind }>) => string } = {
+  archive: (change) => `archive draft "${change.subject.draft}"`,
   reopen: (change) => `reopen ${change.url}`,
   close: (change) => `close ${change.url} as ${change.reason}`,
+  label: (change) => `label ${change.url} ${change.label}`,
+  unlabel: (change) => `remove the ${change.label} label from ${change.url}`,
   comment: (change) => `comment on ${change.url}: ${change.body}`,
+  setIssueStatus: (change) => `set the issue status of ${change.url}: ${change.from ?? "no status"} → ${change.to}`,
   setStatus: (change) => `move ${nameOf(change.subject)}: ${movedFrom(change)} → ${change.to}${lastSet(change)}`,
 };
 

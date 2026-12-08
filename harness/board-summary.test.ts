@@ -23,6 +23,42 @@ describe("boardSummary", () => {
     expect(summary.split("\n")[1]).toBe(`- Did reopen ${url}`);
   });
 
+  test("lists each archived draft", () => {
+    const summary = boardSummary([{ kind: "archive", subject: { draft: "Idea", itemId: "PVTI_9" } }], true);
+
+    expect(summary.split("\n")[1]).toBe('- Would archive draft "Idea"');
+  });
+
+  test("lists each label added", () => {
+    const summary = boardSummary([{ kind: "label", number: 63, url, label: "revived" }], false);
+
+    expect(summary.split("\n")[1]).toBe(`- Did label ${url} revived`);
+  });
+
+  test("lists each label taken off", () => {
+    const summary = boardSummary([{ kind: "unlabel", number: 63, url, label: "revived" }], false);
+
+    expect(summary.split("\n")[1]).toBe(`- Did remove the revived label from ${url}`);
+  });
+
+  test("lists each issue status set", () => {
+    const summary = boardSummary(
+      [{ kind: "setIssueStatus", number: 63, url, issueId: "I_63", from: "Backlog", to: "Todo" }],
+      false,
+    );
+
+    expect(summary.split("\n")[1]).toBe(`- Did set the issue status of ${url}: Backlog → Todo`);
+  });
+
+  test("says when an issue had no status", () => {
+    const summary = boardSummary(
+      [{ kind: "setIssueStatus", number: 63, url, issueId: "I_63", from: undefined, to: "Todo" }],
+      false,
+    );
+
+    expect(summary.split("\n")[1]).toBe(`- Did set the issue status of ${url}: no status → Todo`);
+  });
+
   test("lists each ticket closed again", () => {
     const summary = boardSummary([{ kind: "close", number: 63, url, reason: "completed" }], true);
 

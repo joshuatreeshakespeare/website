@@ -1,16 +1,18 @@
 import { z } from "zod";
-import { board, repository, repositorySlug } from "./board-constants.ts";
+import { board, repository, repositorySlug, revivedLabel } from "./board-constants.ts";
 import {
   boardStatuses,
+  issueStatuses,
   type BoardStatus,
   type Card,
   type DraftCard,
   type IssueSnapshot,
+  type IssueStatus,
   type LinkedPullRequest,
   type Reopening,
   type StatusChange,
 } from "./board-snapshot.ts";
-import { openSubIssues } from "./board-status.ts";
+import { byPerson, openSubIssues } from "./board-status.ts";
 import type { Gh } from "./gh.ts";
 
 const ItemListSchema = z.object({
@@ -54,7 +56,7 @@ export async function readBoardItems(gh: Gh): Promise<{ issues: number[]; drafts
       .filter((item) => item.content.type === "DraftIssue")
       .map((item) => ({
         title: item.content.title ?? "",
-        card: { itemId: item.id, status: asStatus(item.status), lastChange: undefined },
+        card: { itemId: item.id, status: asStatus(item.status), lastChange: undefined, lastSyncAt: undefined },
       })),
   };
 }
@@ -70,16 +72,29 @@ export async function readPullRequestIssues(gh: Gh, number: number): Promise<num
 
 const IssueSchema = z.object({
   number: z.number(),
+  id: z.string(),
   url: z.string(),
+  updatedAt: z.string(),
+  lastEditedAt: z.string().nullable(),
+  status: z.object({ name: z.string() }).nullable(),
+  timeline: z.object({ updatedAt: z.string() }),
   state: z.enum(["OPEN", "CLOSED"]),
   stateReason: z.string().nullable(),
+  closedAt: z.string().nullable(),
   parent: z.object({ number: z.number() }).nullable(),
   labels: z.object({ nodes: z.array(z.object({ name: z.string() })) }),
   subIssues: z.object({
     nodes: z.array(z.object({ number: z.number(), state: z.enum(["OPEN", "CLOSED"]) })),
   }),
   closedByPullRequestsReferences: z.object({
-    nodes: z.array(z.object({ number: z.number(), state: z.enum(["OPEN", "CLOSED", "MERGED"]), isDraft: z.boolean() })),
+    nodes: z.array(
+      z.object({
+        number: z.number(),
+        state: z.enum(["OPEN", "CLOSED", "MERGED"]),
+        isDraft: z.boolean(),
+        closedAt: z.string().nullable(),
+      }),
+    ),
   }),
   projectItems: z.object({
     nodes: z.array(
@@ -102,7 +117,12 @@ const IssueSchema = z.object({
   stateChanges: z.object({
     nodes: z.array(
       z.discriminatedUnion("__typename", [
-        z.object({ __typename: z.literal("ClosedEvent"), createdAt: z.string(), stateReason: z.string().nullable() }),
+        z.object({
+          __typename: z.literal("ClosedEvent"),
+          createdAt: z.string(),
+          stateReason: z.string().nullable(),
+          closer: z.object({ __typename: z.string() }).nullable().optional(),
+        }),
         z.object({
           __typename: z.literal("ReopenedEvent"),
           createdAt: z.string(),
@@ -111,21 +131,30 @@ const IssueSchema = z.object({
       ]),
     ),
   }),
+  labelEvents: z.object({
+    nodes: z.array(z.object({ createdAt: z.string(), label: z.object({ name: z.string() }) })),
+  }),
 });
 
 type RawIssue = z.infer<typeof IssueSchema>;
 
 const issueQuery = `query($number:Int!){repository(owner:"${repository.owner}",name:"${repository.name}"){issue(number:$number){
-  number url state stateReason parent{number} labels(first:50){nodes{name}}
+  number id url updatedAt lastEditedAt status{name} timeline:timelineItems(last:1){updatedAt}
+  state stateReason closedAt parent{number} labels(first:50){nodes{name}}
   subIssues(first:100){nodes{number state}}
-  closedByPullRequestsReferences(first:50,includeClosedPrs:true){nodes{number state isDraft}}
+  closedByPullRequestsReferences(first:50,includeClosedPrs:true){nodes{number state isDraft closedAt}}
   projectItems(first:20){nodes{id project{number} fieldValueByName(name:"Status"){... on ProjectV2ItemFieldSingleSelectValue{name}}}}
   statusChanges:timelineItems(last:50,itemTypes:[PROJECT_V2_ITEM_STATUS_CHANGED_EVENT]){nodes{... on ProjectV2ItemStatusChangedEvent{actor{login} createdAt project{number}}}}
   stateChanges:timelineItems(last:20,itemTypes:[CLOSED_EVENT,REOPENED_EVENT]){nodes{__typename
-    ... on ClosedEvent{createdAt stateReason} ... on ReopenedEvent{createdAt actor{login}}}}
+    ... on ClosedEvent{createdAt stateReason closer{__typename}} ... on ReopenedEvent{createdAt actor{login}}}}
+  labelEvents:timelineItems(last:100,itemTypes:[LABELED_EVENT]){nodes{... on LabeledEvent{createdAt label{name}}}}
 }}}`;
 
-export async function readIssues(gh: Gh, numbers: number[]): Promise<IssueSnapshot[]> {
+export async function readIssues(
+  gh: Gh,
+  numbers: number[],
+  issueStatusIds: IssueStatusIds | undefined,
+): Promise<IssueSnapshot[]> {
   const read = new Map<number, IssueSnapshot>();
   const readFrom = async (start: number[], readForFamily: boolean, next: (issue: IssueSnapshot) => number[]) => {
     const queue = [...start];
@@ -133,7 +162,7 @@ export async function readIssues(gh: Gh, numbers: number[]): Promise<IssueSnapsh
       if (read.has(number)) {
         continue;
       }
-      const issue = await snapshotOf(gh, await readIssue(gh, number), readForFamily);
+      const issue = await snapshotOf(gh, await readIssue(gh, number), readForFamily, issueStatusIds !== undefined);
       read.set(number, issue);
       queue.push(...next(issue));
     }
@@ -160,8 +189,23 @@ async function readIssue(gh: Gh, number: number): Promise<RawIssue> {
   );
 }
 
-async function snapshotOf(gh: Gh, issue: RawIssue, readForFamily: boolean): Promise<IssueSnapshot> {
+async function snapshotOf(
+  gh: Gh,
+  issue: RawIssue,
+  readForFamily: boolean,
+  hasIssueStatuses: boolean,
+): Promise<IssueSnapshot> {
+  const lastReopen = lastReopenOf(issue);
   return {
+    id: issue.id,
+    closedAt: issue.closedAt,
+    revivedAt: revivedAtOf(issue),
+    issueStatus: hasIssueStatuses
+      ? {
+          name: issueStatuses.find((status) => status === issue.status?.name),
+          changedAt: issueStatusChangedAt(issue, lastReopen),
+        }
+      : undefined,
     number: issue.number,
     url: issue.url,
     state: issue.state,
@@ -170,7 +214,7 @@ async function snapshotOf(gh: Gh, issue: RawIssue, readForFamily: boolean): Prom
     parent: issue.parent?.number ?? null,
     subIssues: issue.subIssues.nodes,
     pullRequests: await linkedPullRequests(gh, issue),
-    lastReopen: lastReopenOf(issue),
+    lastReopen,
     readForFamily,
     card: cardOf(issue),
   };
@@ -178,8 +222,14 @@ async function snapshotOf(gh: Gh, issue: RawIssue, readForFamily: boolean): Prom
 
 async function linkedPullRequests(gh: Gh, issue: RawIssue): Promise<LinkedPullRequest[]> {
   const pullRequests: LinkedPullRequest[] = [];
-  for (const { number, state, isDraft } of issue.closedByPullRequestsReferences.nodes) {
-    pullRequests.push({ number, state, isDraft, paths: state === "MERGED" ? await changedPaths(gh, number) : [] });
+  for (const { number, state, isDraft, closedAt } of issue.closedByPullRequestsReferences.nodes) {
+    pullRequests.push({
+      number,
+      state,
+      isDraft,
+      closedAt,
+      paths: state === "MERGED" ? await changedPaths(gh, number) : [],
+    });
   }
   return pullRequests;
 }
@@ -217,9 +267,71 @@ function cardOf(issue: RawIssue): Card | undefined {
   const changes: StatusChange[] = issue.statusChanges.nodes
     .filter((event) => event.project?.number === board.number)
     .map((event) => ({ actor: event.actor?.login, at: event.createdAt }));
-  return { itemId: item.id, status: asStatus(item.fieldValueByName?.name), lastChange: changes.at(-1) };
+  return {
+    itemId: item.id,
+    status: asStatus(item.fieldValueByName?.name),
+    lastChange: changes.at(-1),
+    lastSyncAt: changes.findLast((change) => change.actor !== undefined && !byPerson(change.actor))?.at,
+  };
+}
+
+function revivedAtOf(issue: RawIssue): string | null {
+  return issue.labelEvents.nodes.findLast((event) => event.label.name === revivedLabel)?.createdAt ?? null;
+}
+
+function issueStatusChangedAt(issue: RawIssue, lastReopen: Reopening | undefined): string | undefined {
+  const times = [setAloneAt(issue), stateChangedAt(issue, lastReopen)];
+  return times
+    .filter((time) => time !== undefined)
+    .sort()
+    .at(-1);
+}
+
+function setAloneAt(issue: RawIssue): string | undefined {
+  const later = [issue.timeline.updatedAt, issue.lastEditedAt].every((time) => time === null || issue.updatedAt > time);
+  return later ? issue.updatedAt : undefined;
+}
+
+function stateChangedAt(issue: RawIssue, lastReopen: Reopening | undefined): string | undefined {
+  if (issue.state === "OPEN") {
+    return lastReopen?.at;
+  }
+  return closedByHand(issue) ? (issue.closedAt ?? undefined) : undefined;
+}
+
+function closedByHand(issue: RawIssue): boolean {
+  const closing = issue.stateChanges.nodes.findLast((event) => event.__typename === "ClosedEvent");
+  const closer = closing?.__typename === "ClosedEvent" ? closing.closer?.__typename : undefined;
+  return closer !== "PullRequest" && closer !== "Commit";
 }
 
 function asStatus(name: string | undefined): BoardStatus | undefined {
   return boardStatuses.find((status) => status === name);
+}
+
+export type IssueStatusIds = Record<IssueStatus, string>;
+
+const PlanningStatusesSchema = z.object({ nodes: z.array(z.object({ id: z.string(), name: z.string() })) }).nullable();
+
+const planningStatusesQuery = `query{repository(owner:"${repository.owner}",name:"${repository.name}"){
+  planningStatuses(first:20){nodes{id name}}
+}}`;
+
+export async function readIssueStatusIds(gh: Gh): Promise<IssueStatusIds | undefined> {
+  const statuses = PlanningStatusesSchema.parse(
+    JSON.parse(
+      await gh(["api", "graphql", "-f", `query=${planningStatusesQuery}`, "--jq", ".data.repository.planningStatuses"]),
+    ),
+  );
+  if (statuses === null || statuses.nodes.length === 0) {
+    return undefined;
+  }
+  const idOf = (status: IssueStatus) => {
+    const found = statuses.nodes.find((each) => each.name === status);
+    if (found === undefined) {
+      throw new Error(`The repo has no ${status} issue status`);
+    }
+    return found.id;
+  };
+  return Object.fromEntries(issueStatuses.map((status) => [status, idOf(status)])) as IssueStatusIds;
 }

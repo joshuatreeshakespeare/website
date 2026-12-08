@@ -121,7 +121,7 @@ describe("boardStatus of an open ticket", () => {
     const status = statusOf({
       ...open,
       pullRequests: [mergedPullRequest(["content/_index.md"])],
-      card: { itemId: "PVTI_63", status: "Ready", lastChange: undefined },
+      card: { itemId: "PVTI_63", status: "Ready", lastChange: undefined, lastSyncAt: undefined },
     });
 
     expect(status).toBe("Backlog");
@@ -137,7 +137,7 @@ describe("boardStatus of an open ticket", () => {
     const status = statusOf({
       ...open,
       labels: ["needs-triage"],
-      card: { itemId: "PVTI_63", status: "Ready", lastChange: undefined },
+      card: { itemId: "PVTI_63", status: "Ready", lastChange: undefined, lastSyncAt: undefined },
     });
 
     expect(status).toBe("Backlog");
@@ -149,14 +149,19 @@ describe("boardStatus of an open ticket", () => {
     expect(status).toBe("Ready");
   });
 
-  test("stays in progress while a person works on it without a pull request", () => {
+  test("stays in progress when a person claims it before a pull request", () => {
     const status = statusOf({
       ...open,
       labels: ["ready-for-human"],
-      card: { itemId: "PVTI_63", status: "In progress", lastChange: undefined },
+      card: {
+        itemId: "PVTI_63",
+        status: "In progress",
+        lastChange: { actor: "IanDCarroll", at: "2026-12-07T03:00:00Z" },
+        lastSyncAt: undefined,
+      },
     });
 
-    expect(status).toBeUndefined();
+    expect(status).toBe("In progress");
   });
 });
 

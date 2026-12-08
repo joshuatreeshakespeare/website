@@ -1,13 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import type { Card } from "./board-snapshot.ts";
-import { draftPullRequest, issueSnapshot, issueUrl } from "./board-snapshot-fixtures.ts";
+import { app, draftPullRequest, issueSnapshot, issueUrl, onCard, person } from "./board-snapshot-fixtures.ts";
 import { planBoard } from "./plan-board.ts";
-
-const onCard = (number: number, status: Card["status"], lastChange?: Card["lastChange"]): Card => ({
-  itemId: `PVTI_${number}`,
-  status,
-  lastChange,
-});
 
 const ready = ["ready-for-agent"];
 
@@ -53,8 +46,11 @@ describe("planBoard moves", () => {
     expect(change).toMatchObject({ subject: { number: 63, itemId: undefined }, from: undefined, to: "Ready" });
   });
 
-  test("leaves a card at its Status when the rules leave the ticket alone", () => {
-    const issue = issueSnapshot(14, { labels: ready, card: onCard(14, "In progress") });
+  test("leaves a ready ticket's card where a person dragged it to In progress", () => {
+    const issue = issueSnapshot(14, {
+      labels: ready,
+      card: onCard(14, "In progress", { actor: person, at: "2026-12-07T03:00:00Z" }),
+    });
 
     const changes = planBoard({ issues: [issue], drafts: [] });
 
@@ -120,6 +116,22 @@ describe("planBoard drafts", () => {
     ]);
   });
 
+  test.each(["Ready", "In progress", "In review"] as const)("leaves a draft a person put in %s", (status) => {
+    const draft = { title: "Idea", card: onCard(1, status) };
+
+    const changes = planBoard({ issues: [], drafts: [draft] });
+
+    expect(changes).toEqual([]);
+  });
+
+  test("archives a draft a person dragged to Not done", () => {
+    const draft = { title: "Idea", card: onCard(1, "Not done") };
+
+    const changes = planBoard({ issues: [], drafts: [draft] });
+
+    expect(changes).toEqual([{ kind: "archive", subject: { draft: "Idea", itemId: "PVTI_1" } }]);
+  });
+
   test("leaves a draft card already in the Backlog", () => {
     const draft = { title: "Idea", card: onCard(1, "Backlog") };
 
@@ -129,8 +141,6 @@ describe("planBoard drafts", () => {
   });
 });
 
-const person = "IanDCarroll";
-const app = "jtsc-website-board";
 const completedWithOpenSubIssue = {
   state: "CLOSED" as const,
   stateReason: "COMPLETED",
