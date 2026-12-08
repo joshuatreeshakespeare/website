@@ -1,0 +1,450 @@
+{
+  "ranIn": "ci",
+  "commit": "28108ee0881e7832587115ebd384e8d30f7484f1",
+  "branch": "main",
+  "outcome": "success",
+  "steps": [
+    {
+      "name": "Set up job",
+      "job": "fast",
+      "startedAt": "2026-12-08T05:51:07Z",
+      "durationMilliseconds": 1000,
+      "outcome": "success"
+    },
+    {
+      "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "job": "fast",
+      "startedAt": "2026-12-08T05:51:08Z",
+      "durationMilliseconds": 1000,
+      "outcome": "success"
+    },
+    {
+      "name": "Run oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6",
+      "job": "fast",
+      "startedAt": "2026-12-08T05:51:09Z",
+      "durationMilliseconds": 1000,
+      "outcome": "success"
+    },
+    {
+      "name": "Run bun install --frozen-lockfile",
+      "job": "fast",
+      "startedAt": "2026-12-08T05:51:10Z",
+      "durationMilliseconds": 0,
+      "outcome": "success"
+    },
+    {
+      "name": "Classify the change",
+      "job": "fast",
+      "startedAt": "2026-12-08T05:51:10Z",
+      "durationMilliseconds": 0,
+      "outcome": "success"
+    },
+    {
+      "name": "Run bun run check:front-matter",
+      "job": "fast",
+      "startedAt": "2026-12-08T05:51:10Z",
+      "durationMilliseconds": 0,
+      "outcome": "success"
+    },
+    {
+      "name": "Run bun run check:bars",
+      "job": "fast",
+      "startedAt": "2026-12-08T05:51:10Z",
+      "durationMilliseconds": 0,
+      "outcome": "success"
+    },
+    {
+      "name": "Run bun run check:vendors",
+      "job": "fast",
+      "startedAt": "2026-12-08T05:51:10Z",
+      "durationMilliseconds": 0,
+      "outcome": "success"
+    },
+    {
+      "name": "Run bun run format:check",
+      "job": "fast",
+      "startedAt": "2026-12-08T05:51:10Z",
+      "durationMilliseconds": 3000,
+      "outcome": "success"
+    },
+    {
+      "name": "Run bun run lint",
+      "job": "fast",
+      "startedAt": "2026-12-08T05:51:13Z",
+      "durationMilliseconds": 2000,
+      "outcome": "success"
+    },
+    {
+      "name": "Run bun run lint:css",
+      "job": "fast",
+      "startedAt": "2026-12-08T05:51:15Z",
+      "durationMilliseconds": 1000,
+      "outcome": "success"
+    },
+    {
+      "name": "Run bun run typecheck",
+      "job": "fast",
+      "startedAt": "2026-12-08T05:51:16Z",
+      "durationMilliseconds": 2000,
+      "outcome": "success"
+    },
+    {
+      "name": "Run bun run test:unit",
+      "job": "fast",
+      "startedAt": "2026-12-08T05:51:18Z",
+      "durationMilliseconds": 1000,
+      "outcome": "success"
+    },
+    {
+      "name": "Run actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
+      "job": "fast",
+      "startedAt": "2026-12-08T05:51:19Z",
+      "durationMilliseconds": 0,
+      "outcome": "success"
+    },
+    {
+      "name": "Run bun run setup",
+      "job": "fast",
+      "startedAt": "2026-12-08T05:51:19Z",
+      "durationMilliseconds": 1000,
+      "outcome": "success"
+    },
+    {
+      "name": "Run bun run build",
+      "job": "fast",
+      "startedAt": "2026-12-08T05:51:20Z",
+      "durationMilliseconds": 6000,
+      "outcome": "success"
+    },
+    {
+      "name": "Run bun run check:links",
+      "job": "fast",
+      "startedAt": "2026-12-08T05:51:26Z",
+      "durationMilliseconds": 0,
+      "outcome": "success"
+    },
+    {
+      "name": "Post Run actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
+      "job": "fast",
+      "startedAt": "2026-12-08T05:51:26Z",
+      "durationMilliseconds": 0,
+      "outcome": "success"
+    },
+    {
+      "name": "Post Run oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6",
+      "job": "fast",
+      "startedAt": "2026-12-08T05:51:26Z",
+      "durationMilliseconds": 0,
+      "outcome": "success"
+    },
+    {
+      "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "job": "fast",
+      "startedAt": "2026-12-08T05:51:26Z",
+      "durationMilliseconds": 1000,
+      "outcome": "success"
+    },
+    {
+      "name": "Complete job",
+      "job": "fast",
+      "startedAt": "2026-12-08T05:51:27Z",
+      "durationMilliseconds": 0,
+      "outcome": "success"
+    },
+    {
+      "name": "Set up job",
+      "job": "visual-changes",
+      "startedAt": "2026-12-08T05:51:08Z",
+      "durationMilliseconds": 1000,
+      "outcome": "success"
+    },
+    {
+      "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "job": "visual-changes",
+      "startedAt": "2026-12-08T05:51:09Z",
+      "durationMilliseconds": 1000,
+      "outcome": "success"
+    },
+    {
+      "name": "Run oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6",
+      "job": "visual-changes",
+      "startedAt": "2026-12-08T05:51:10Z",
+      "durationMilliseconds": 3000,
+      "outcome": "success"
+    },
+    {
+      "name": "Run bun install --frozen-lockfile",
+      "job": "visual-changes",
+      "startedAt": "2026-12-08T05:51:13Z",
+      "durationMilliseconds": 0,
+      "outcome": "success"
+    },
+    {
+      "name": "Run actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
+      "job": "visual-changes",
+      "startedAt": "2026-12-08T05:51:13Z",
+      "durationMilliseconds": 2000,
+      "outcome": "success"
+    },
+    {
+      "name": "Run actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
+      "job": "visual-changes",
+      "startedAt": "2026-12-08T05:51:15Z",
+      "durationMilliseconds": 4000,
+      "outcome": "success"
+    },
+    {
+      "name": "Run bunx playwright install --with-deps chromium",
+      "job": "visual-changes",
+      "startedAt": "2026-12-08T05:51:19Z",
+      "durationMilliseconds": 12000,
+      "outcome": "success"
+    },
+    {
+      "name": "Report Visual changes",
+      "job": "visual-changes",
+      "startedAt": "2026-12-08T05:51:31Z",
+      "durationMilliseconds": 49000,
+      "outcome": "success"
+    },
+    {
+      "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+      "job": "visual-changes",
+      "startedAt": "2026-12-08T05:52:20Z",
+      "durationMilliseconds": 1000,
+      "outcome": "success"
+    },
+    {
+      "name": "Post Run actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
+      "job": "visual-changes",
+      "startedAt": "2026-12-08T05:52:21Z",
+      "durationMilliseconds": 1000,
+      "outcome": "success"
+    },
+    {
+      "name": "Post Run actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
+      "job": "visual-changes",
+      "startedAt": "2026-12-08T05:52:22Z",
+      "durationMilliseconds": 0,
+      "outcome": "success"
+    },
+    {
+      "name": "Post Run oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6",
+      "job": "visual-changes",
+      "startedAt": "2026-12-08T05:52:22Z",
+      "durationMilliseconds": 0,
+      "outcome": "success"
+    },
+    {
+      "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "job": "visual-changes",
+      "startedAt": "2026-12-08T05:52:22Z",
+      "durationMilliseconds": 0,
+      "outcome": "success"
+    },
+    {
+      "name": "Complete job",
+      "job": "visual-changes",
+      "startedAt": "2026-12-08T05:52:22Z",
+      "durationMilliseconds": 0,
+      "outcome": "success"
+    },
+    {
+      "name": "Set up job",
+      "job": "site-tests (2)",
+      "startedAt": "2026-12-08T05:51:31Z",
+      "durationMilliseconds": 1000,
+      "outcome": "success"
+    },
+    {
+      "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "job": "site-tests (2)",
+      "startedAt": "2026-12-08T05:51:32Z",
+      "durationMilliseconds": 2000,
+      "outcome": "success"
+    },
+    {
+      "name": "Run oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6",
+      "job": "site-tests (2)",
+      "startedAt": "2026-12-08T05:51:34Z",
+      "durationMilliseconds": 2000,
+      "outcome": "success"
+    },
+    {
+      "name": "Run bun install --frozen-lockfile",
+      "job": "site-tests (2)",
+      "startedAt": "2026-12-08T05:51:36Z",
+      "durationMilliseconds": 1000,
+      "outcome": "success"
+    },
+    {
+      "name": "Run actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
+      "job": "site-tests (2)",
+      "startedAt": "2026-12-08T05:51:37Z",
+      "durationMilliseconds": 2000,
+      "outcome": "success"
+    },
+    {
+      "name": "Run actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
+      "job": "site-tests (2)",
+      "startedAt": "2026-12-08T05:51:39Z",
+      "durationMilliseconds": 4000,
+      "outcome": "success"
+    },
+    {
+      "name": "Run bunx playwright install --with-deps chromium",
+      "job": "site-tests (2)",
+      "startedAt": "2026-12-08T05:51:43Z",
+      "durationMilliseconds": 22000,
+      "outcome": "success"
+    },
+    {
+      "name": "Run bun run test:content-site --shard=2/2",
+      "job": "site-tests (2)",
+      "startedAt": "2026-12-08T05:52:05Z",
+      "durationMilliseconds": 0,
+      "outcome": "skipped"
+    },
+    {
+      "name": "Run bun run test:site --shard=2/2",
+      "job": "site-tests (2)",
+      "startedAt": "2026-12-08T05:52:05Z",
+      "durationMilliseconds": 23000,
+      "outcome": "success"
+    },
+    {
+      "name": "Post Run actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
+      "job": "site-tests (2)",
+      "startedAt": "2026-12-08T05:52:28Z",
+      "durationMilliseconds": 0,
+      "outcome": "success"
+    },
+    {
+      "name": "Post Run actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
+      "job": "site-tests (2)",
+      "startedAt": "2026-12-08T05:52:28Z",
+      "durationMilliseconds": 0,
+      "outcome": "success"
+    },
+    {
+      "name": "Post Run oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6",
+      "job": "site-tests (2)",
+      "startedAt": "2026-12-08T05:52:28Z",
+      "durationMilliseconds": 1000,
+      "outcome": "success"
+    },
+    {
+      "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "job": "site-tests (2)",
+      "startedAt": "2026-12-08T05:52:29Z",
+      "durationMilliseconds": 0,
+      "outcome": "success"
+    },
+    {
+      "name": "Complete job",
+      "job": "site-tests (2)",
+      "startedAt": "2026-12-08T05:52:29Z",
+      "durationMilliseconds": 0,
+      "outcome": "success"
+    },
+    {
+      "name": "Set up job",
+      "job": "site-tests (1)",
+      "startedAt": "2026-12-08T05:51:31Z",
+      "durationMilliseconds": 1000,
+      "outcome": "success"
+    },
+    {
+      "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "job": "site-tests (1)",
+      "startedAt": "2026-12-08T05:51:32Z",
+      "durationMilliseconds": 2000,
+      "outcome": "success"
+    },
+    {
+      "name": "Run oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6",
+      "job": "site-tests (1)",
+      "startedAt": "2026-12-08T05:51:34Z",
+      "durationMilliseconds": 3000,
+      "outcome": "success"
+    },
+    {
+      "name": "Run bun install --frozen-lockfile",
+      "job": "site-tests (1)",
+      "startedAt": "2026-12-08T05:51:37Z",
+      "durationMilliseconds": 1000,
+      "outcome": "success"
+    },
+    {
+      "name": "Run actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
+      "job": "site-tests (1)",
+      "startedAt": "2026-12-08T05:51:38Z",
+      "durationMilliseconds": 2000,
+      "outcome": "success"
+    },
+    {
+      "name": "Run actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
+      "job": "site-tests (1)",
+      "startedAt": "2026-12-08T05:51:40Z",
+      "durationMilliseconds": 5000,
+      "outcome": "success"
+    },
+    {
+      "name": "Run bunx playwright install --with-deps chromium",
+      "job": "site-tests (1)",
+      "startedAt": "2026-12-08T05:51:45Z",
+      "durationMilliseconds": 11000,
+      "outcome": "success"
+    },
+    {
+      "name": "Run bun run test:content-site --shard=1/2",
+      "job": "site-tests (1)",
+      "startedAt": "2026-12-08T05:51:56Z",
+      "durationMilliseconds": 0,
+      "outcome": "skipped"
+    },
+    {
+      "name": "Run bun run test:site --shard=1/2",
+      "job": "site-tests (1)",
+      "startedAt": "2026-12-08T05:51:56Z",
+      "durationMilliseconds": 23000,
+      "outcome": "success"
+    },
+    {
+      "name": "Post Run actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
+      "job": "site-tests (1)",
+      "startedAt": "2026-12-08T05:52:19Z",
+      "durationMilliseconds": 0,
+      "outcome": "success"
+    },
+    {
+      "name": "Post Run actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
+      "job": "site-tests (1)",
+      "startedAt": "2026-12-08T05:52:19Z",
+      "durationMilliseconds": 0,
+      "outcome": "success"
+    },
+    {
+      "name": "Post Run oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6",
+      "job": "site-tests (1)",
+      "startedAt": "2026-12-08T05:52:19Z",
+      "durationMilliseconds": 0,
+      "outcome": "success"
+    },
+    {
+      "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "job": "site-tests (1)",
+      "startedAt": "2026-12-08T05:52:19Z",
+      "durationMilliseconds": 0,
+      "outcome": "success"
+    },
+    {
+      "name": "Complete job",
+      "job": "site-tests (1)",
+      "startedAt": "2026-12-08T05:52:19Z",
+      "durationMilliseconds": 0,
+      "outcome": "success"
+    }
+  ],
+  "classification": "Developer change"
+}
