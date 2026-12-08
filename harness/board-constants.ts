@@ -24,3 +24,6 @@ export const statusOptions: Record<BoardStatus, string> = {
 export const boardApp = "jtsc-website-board";
 
 export const readyLabels = ["ready-for-agent", "ready-for-human"];
+
+export const movesManually = "moves-manually";
+export const revivedLabel = "revived";

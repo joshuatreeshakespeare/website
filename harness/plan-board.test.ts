@@ -3,10 +3,14 @@ import type { Card } from "./board-snapshot.ts";
 import { draftPullRequest, issueSnapshot, issueUrl } from "./board-snapshot-fixtures.ts";
 import { planBoard } from "./plan-board.ts";
 
+const person = "IanDCarroll";
+const app = "jtsc-website-board";
+
 const onCard = (number: number, status: Card["status"], lastChange?: Card["lastChange"]): Card => ({
   itemId: `PVTI_${number}`,
   status,
   lastChange,
+  lastSyncAt: lastChange?.actor === app ? lastChange.at : undefined,
 });
 
 const ready = ["ready-for-agent"];
@@ -129,8 +133,6 @@ describe("planBoard drafts", () => {
   });
 });
 
-const person = "IanDCarroll";
-const app = "jtsc-website-board";
 const completedWithOpenSubIssue = {
   state: "CLOSED" as const,
   stateReason: "COMPLETED",

@@ -7,9 +7,15 @@ type Raw = Record<string, unknown>;
 function rawIssue(number: number, overrides: Raw = {}): Raw {
   return {
     number,
+    id: `I_${number}`,
     url: issueUrl(number),
+    updatedAt: "2026-12-07T01:00:00Z",
+    lastEditedAt: null,
+    status: null,
+    timeline: { updatedAt: "2026-12-07T01:00:00Z" },
     state: "OPEN",
     stateReason: null,
+    closedAt: null,
     parent: null,
     labels: { nodes: [{ name: "ready-for-agent" }] },
     subIssues: { nodes: [] },
@@ -21,6 +27,7 @@ function rawIssue(number: number, overrides: Raw = {}): Raw {
       ],
     },
     stateChanges: { nodes: [] },
+    labelEvents: { nodes: [] },
     ...overrides,
   };
 }
@@ -31,7 +38,7 @@ const rawCard = (number: number, status: string) => ({
   fieldValueByName: { name: status },
 });
 
-const draftPullRequest = { nodes: [{ number: 64, state: "OPEN", isDraft: true }] };
+const draftPullRequest = { nodes: [{ number: 64, state: "OPEN", isDraft: true, closedAt: null }] };
 
 const issueRead = /^gh api graphql -F number=(\d+)/;
 
@@ -42,6 +49,9 @@ function standInGh(issues: Raw[], files: Record<number, string[]> = {}, answers:
     const paths = /pulls\/(\d+)\/files/.exec(command);
     if (read) {
       return JSON.stringify(issues.find((each) => each.number === Number(read[1])));
+    }
+    if (command.startsWith("gh api graphql -f query=query{repository")) {
+      return "null";
     }
     return paths ? `${(files[Number(paths[1])] ?? []).join("\n")}\n` : undefined;
   };
@@ -69,7 +79,7 @@ describe("syncBoard reading", () => {
 
     await syncBoard(gh, issueTarget(63), false);
 
-    expect(commands[0]).toStartWith("gh api graphql -F number=63 -f query=");
+    expect(commands).toContainEqual(expect.stringContaining("gh api graphql -F number=63 -f query="));
   });
 
   test("reads each ticket once", async () => {
@@ -78,7 +88,7 @@ describe("syncBoard reading", () => {
 
     await syncBoard(gh, issueTarget(65), false);
 
-    expect(starting("gh api graphql").map((command) => issueRead.exec(command)?.[1])).toEqual(["65", "62"]);
+    expect(starting("gh api graphql -F").map((command) => issueRead.exec(command)?.[1])).toEqual(["65", "62"]);
   });
 
   test("reads the changed paths of merged pull requests only", async () => {
@@ -88,8 +98,8 @@ describe("syncBoard reading", () => {
         stateReason: "COMPLETED",
         closedByPullRequestsReferences: {
           nodes: [
-            { number: 64, state: "CLOSED", isDraft: false },
-            { number: 66, state: "MERGED", isDraft: false },
+            { number: 64, state: "CLOSED", isDraft: false, closedAt: null },
+            { number: 66, state: "MERGED", isDraft: false, closedAt: null },
           ],
         },
       }),
@@ -121,7 +131,7 @@ describe("syncBoard reading", () => {
 
     await syncBoard(gh, { kind: "all" }, true);
 
-    expect(starting("gh api graphql").map((command) => issueRead.exec(command)?.[1])).toEqual(["1"]);
+    expect(starting("gh api graphql -F").map((command) => issueRead.exec(command)?.[1])).toEqual(["1"]);
   });
 
   test("reads the tickets a pull request closes", async () => {
@@ -130,7 +140,7 @@ describe("syncBoard reading", () => {
 
     await syncBoard(gh, { kind: "pull-request", number: 64 }, true);
 
-    expect(starting("gh api graphql").map((command) => issueRead.exec(command)?.[1])).toEqual(["63"]);
+    expect(starting("gh api graphql -F").map((command) => issueRead.exec(command)?.[1])).toEqual(["63"]);
   });
 
   test("fails loudly when GitHub sends a ticket in a shape it doesn't know", async () => {
@@ -180,7 +190,7 @@ describe("syncBoard applying", () => {
         rawIssue(63, {
           state: "CLOSED",
           stateReason: "COMPLETED",
-          closedByPullRequestsReferences: { nodes: [{ number: 66, state: "MERGED", isDraft: false }] },
+          closedByPullRequestsReferences: { nodes: [{ number: 66, state: "MERGED", isDraft: false, closedAt: null }] },
         }),
       ],
       { 66: ["content/_index.md"] },
