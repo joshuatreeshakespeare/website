@@ -117,3 +117,33 @@ VENDORS.md, the list of every Vendor that the checks read.
 **Channel**:
 A way people reach the site that the company controls, such as the board email or the supporter newsletter. Visits are counted by Channel, never by person.
 _Avoid_: Source, segment, campaign
+
+## Work tracking
+
+**Project board**:
+The org's public Website project, where every issue in this repo has a Card. Not the company's board of directors.
+_Avoid_: Kanban, the board (unqualified)
+
+**Card**:
+A ticket's place on the Project board.
+_Avoid_: Item, tile
+
+**Status**:
+How far along a ticket's work is, shown by its Card's column: Not done, Backlog, Ready, In progress, In review, Ready for release or Done.
+_Avoid_: Column, state, stage
+
+**Drag**:
+A person moving a Card to another Status, or changing the ticket's issue status. It is a request where the rules allow it, and otherwise the Card is put back.
+_Avoid_: Manual move, override
+
+**Claim**:
+A person's Drag of a ready ticket to In progress before it has a pull request, to show who is working on it.
+_Avoid_: Assign, pick up
+
+**Revival**:
+A ticket coming back to life after it was closed or dropped, by a Drag out of Not done, a reopen, or a sub-issue that is still open. A revived ticket carries the `revived` label.
+_Avoid_: Reopen, resurrect
+
+**Sweep**:
+A periodic check of every Card on the Project board that corrects whatever a missed event left behind.
+_Avoid_: Poll, cron run
