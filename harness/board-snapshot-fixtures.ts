@@ -1,4 +1,4 @@
-import type { IssueSnapshot, LinkedPullRequest } from "./board-snapshot.ts";
+import type { Card, IssueSnapshot, LinkedPullRequest } from "./board-snapshot.ts";
 
 export const issueUrl = (number: number) => `https://github.com/joshuatreeshakespeare/website/issues/${number}`;
 
@@ -51,3 +51,13 @@ export const closedPullRequest: LinkedPullRequest = {
   closedAt: "2026-12-01T00:00:00Z",
   paths: [],
 };
+
+export const person = "IanDCarroll";
+export const app = "jtsc-website-board";
+
+export const onCard = (number: number, status: Card["status"], lastChange?: Card["lastChange"]): Card => ({
+  itemId: `PVTI_${number}`,
+  status,
+  lastChange,
+  lastSyncAt: lastChange?.actor === app ? lastChange.at : undefined,
+});

@@ -29,6 +29,18 @@ describe("boardSummary", () => {
     expect(summary.split("\n")[1]).toBe('- Would archive draft "Idea"');
   });
 
+  test("lists each label added", () => {
+    const summary = boardSummary([{ kind: "label", number: 63, url, label: "revived" }], false);
+
+    expect(summary.split("\n")[1]).toBe(`- Did label ${url} revived`);
+  });
+
+  test("lists each label taken off", () => {
+    const summary = boardSummary([{ kind: "unlabel", number: 63, url, label: "revived" }], false);
+
+    expect(summary.split("\n")[1]).toBe(`- Did remove the revived label from ${url}`);
+  });
+
   test("lists each ticket closed again", () => {
     const summary = boardSummary([{ kind: "close", number: 63, url, reason: "completed" }], true);
 

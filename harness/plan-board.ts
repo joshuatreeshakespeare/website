@@ -19,6 +19,8 @@ export type PlannedChange =
   | { kind: "archive"; subject: DraftRef }
   | ({ kind: "close"; reason: "completed" | "not planned" } & IssueRef)
   | ({ kind: "reopen" } & IssueRef)
+  | ({ kind: "label"; label: string } & IssueRef)
+  | ({ kind: "unlabel"; label: string } & IssueRef)
   | ({ kind: "comment"; body: string } & IssueRef);
 
 export function planBoard(snapshot: Snapshot): PlannedChange[] {

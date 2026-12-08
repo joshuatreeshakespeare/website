@@ -1,17 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import type { Card } from "./board-snapshot.ts";
-import { draftPullRequest, issueSnapshot, issueUrl } from "./board-snapshot-fixtures.ts";
+import { app, draftPullRequest, issueSnapshot, issueUrl, onCard, person } from "./board-snapshot-fixtures.ts";
 import { planBoard } from "./plan-board.ts";
-
-const person = "IanDCarroll";
-const app = "jtsc-website-board";
-
-const onCard = (number: number, status: Card["status"], lastChange?: Card["lastChange"]): Card => ({
-  itemId: `PVTI_${number}`,
-  status,
-  lastChange,
-  lastSyncAt: lastChange?.actor === app ? lastChange.at : undefined,
-});
 
 const ready = ["ready-for-agent"];
 
@@ -57,8 +46,11 @@ describe("planBoard moves", () => {
     expect(change).toMatchObject({ subject: { number: 63, itemId: undefined }, from: undefined, to: "Ready" });
   });
 
-  test("leaves a card at its Status when the rules leave the ticket alone", () => {
-    const issue = issueSnapshot(14, { labels: ready, card: onCard(14, "In progress") });
+  test("leaves a ready ticket's card where a person dragged it to In progress", () => {
+    const issue = issueSnapshot(14, {
+      labels: ready,
+      card: onCard(14, "In progress", { actor: person, at: "2026-12-07T03:00:00Z" }),
+    });
 
     const changes = planBoard({ issues: [issue], drafts: [] });
 

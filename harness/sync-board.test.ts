@@ -153,6 +153,65 @@ describe("syncBoard reading", () => {
 });
 
 describe("syncBoard applying", () => {
+  test("closes as not planned a ticket whose card a person dragged to Not done", async () => {
+    const dragged = { actor: { login: "IanDCarroll" }, createdAt: "2026-12-07T03:00:00Z", project: { number: 1 } };
+    const { gh, starting } = standInGh([
+      rawIssue(63, {
+        projectItems: { nodes: [rawCard(63, "Not done")] },
+        statusChanges: { nodes: [dragged] },
+      }),
+    ]);
+
+    await syncBoard(gh, issueTarget(63), false);
+
+    expect(starting("gh issue close")).toEqual([
+      "gh issue close 63 --repo joshuatreeshakespeare/website --reason not planned",
+    ]);
+  });
+
+  test("revives a closed ticket whose card a person dragged out of Not done", async () => {
+    const dragged = { actor: { login: "IanDCarroll" }, createdAt: "2026-12-07T03:00:00Z", project: { number: 1 } };
+    const { gh, starting } = standInGh([
+      rawIssue(63, {
+        state: "CLOSED",
+        stateReason: "NOT_PLANNED",
+        closedAt: "2026-12-07T01:00:00Z",
+        projectItems: { nodes: [rawCard(63, "Ready")] },
+        statusChanges: { nodes: [dragged] },
+      }),
+    ]);
+
+    await syncBoard(gh, issueTarget(63), false);
+
+    expect(starting("gh issue")).toEqual([
+      "gh issue reopen 63 --repo joshuatreeshakespeare/website",
+      "gh issue edit 63 --repo joshuatreeshakespeare/website --add-label revived",
+      "gh issue comment 63 --repo joshuatreeshakespeare/website --body Revived by @IanDCarroll",
+    ]);
+  });
+
+  test("takes the revived label off a ticket before adding it again", async () => {
+    const dragged = { actor: { login: "IanDCarroll" }, createdAt: "2026-12-07T03:00:00Z", project: { number: 1 } };
+    const { gh, starting } = standInGh([
+      rawIssue(63, {
+        state: "CLOSED",
+        stateReason: "NOT_PLANNED",
+        closedAt: "2026-12-07T01:00:00Z",
+        labels: { nodes: [{ name: "ready-for-agent" }, { name: "revived" }] },
+        labelEvents: { nodes: [{ createdAt: "2026-12-06T00:00:00Z", label: { name: "revived" } }] },
+        projectItems: { nodes: [rawCard(63, "Ready")] },
+        statusChanges: { nodes: [dragged] },
+      }),
+    ]);
+
+    await syncBoard(gh, issueTarget(63), false);
+
+    expect(starting("gh issue edit")).toEqual([
+      "gh issue edit 63 --repo joshuatreeshakespeare/website --remove-label revived",
+      "gh issue edit 63 --repo joshuatreeshakespeare/website --add-label revived",
+    ]);
+  });
+
   test("archives a draft card a person dragged to Not done", async () => {
     const items = { items: [{ id: "PVTI_9", status: "Not done", content: { type: "DraftIssue", title: "Idea" } }] };
     const { gh, starting } = standInGh([], {}, { "gh project item-list": JSON.stringify(items) });

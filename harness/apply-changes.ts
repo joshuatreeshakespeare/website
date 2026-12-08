@@ -18,6 +18,8 @@ const appliers: { [Kind in PlannedChange["kind"]]: Applier<Kind> } = {
     gh(["project", "item-archive", String(board.number), "--owner", repository.owner, "--id", change.subject.itemId]),
   reopen: (gh, change) => gh(issueCommand("reopen", change.number)),
   close: (gh, change) => gh(issueCommand("close", change.number, "--reason", change.reason)),
+  label: (gh, change) => gh(issueCommand("edit", change.number, "--add-label", change.label)),
+  unlabel: (gh, change) => gh(issueCommand("edit", change.number, "--remove-label", change.label)),
   comment: (gh, change) => gh(issueCommand("comment", change.number, "--body", change.body)),
   setStatus,
 };
