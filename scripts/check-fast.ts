@@ -1,7 +1,6 @@
 import { mkdir } from "node:fs/promises";
 import { dirname } from "node:path";
 import { readStagedPaths } from "../harness/changed-paths.ts";
-import { classifyChange } from "../harness/classify-change.ts";
 import { fastChecks, fastChecksExitCode, runUntilFirstFailure } from "../harness/fast-checks.ts";
 import { git } from "../harness/git.ts";
 import {
@@ -16,7 +15,7 @@ const record = buildPreCommitTimingRecord(
   {
     commit: (await git(["rev-parse", "HEAD"])).trim(),
     branch: (await git(["branch", "--show-current"])).trim(),
-    classification: classifyChange(await readStagedPaths(git)),
+    stagedPaths: await readStagedPaths(git),
   },
   timedCommands,
 );

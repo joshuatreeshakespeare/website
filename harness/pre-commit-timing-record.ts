@@ -1,7 +1,7 @@
-import type { ChangeKind } from "./classify-change.ts";
+import { classifyChange } from "./classify-change.ts";
 import { runOutcome, timingRecordsFolder, type Outcome, type TimingRecord, type TimingStep } from "./timing-record.ts";
 
-export type PreCommitRun = { commit: string; branch: string; classification: ChangeKind };
+export type PreCommitRun = { commit: string; branch: string; stagedPaths: string[] };
 
 export type TimedCommand = { name: string; startedAt: string; durationMilliseconds: number; exitCode: number };
 
@@ -9,9 +9,13 @@ export function preCommitTimingRecordPath(time: Date): string {
   return `${timingRecordsFolder}/pre-commit-${time.toISOString().replaceAll(":", "-")}.json`;
 }
 
-export function buildPreCommitTimingRecord(run: PreCommitRun, timedCommands: TimedCommand[]): TimingRecord {
+export function buildPreCommitTimingRecord(
+  { commit, branch, stagedPaths }: PreCommitRun,
+  timedCommands: TimedCommand[],
+): TimingRecord {
   const steps = timedCommands.map(step);
-  return { ranIn: "pre-commit", ...run, outcome: runOutcome(steps), steps };
+  const record: TimingRecord = { ranIn: "pre-commit", commit, branch, outcome: runOutcome(steps), steps };
+  return stagedPaths.length === 0 ? record : { ...record, classification: classifyChange(stagedPaths) };
 }
 
 function step({ name, startedAt, durationMilliseconds, exitCode }: TimedCommand): TimingStep {

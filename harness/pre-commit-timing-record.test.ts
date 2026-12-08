@@ -1,9 +1,21 @@
 import { describe, expect, test } from "bun:test";
 import { buildPreCommitTimingRecord, preCommitTimingRecordPath } from "./pre-commit-timing-record.ts";
 
-const run = { commit: "656fc5d", branch: "check-timings", classification: "Developer change" } as const;
+const run = { commit: "656fc5d", branch: "check-timings", stagedPaths: ["harness/fast-checks.ts"] };
 
 describe("buildPreCommitTimingRecord", () => {
+  test("leaves out the classification when nothing is staged", () => {
+    const nothingStaged = { ...run, stagedPaths: [] };
+    const record = buildPreCommitTimingRecord(nothingStaged, []);
+    expect(record).not.toHaveProperty("classification");
+  });
+
+  test("classifies the change from the staged paths", () => {
+    const contentStaged = { ...run, stagedPaths: ["content/_index.md"] };
+    const record = buildPreCommitTimingRecord(contentStaged, []);
+    expect(record.classification).toBe("Content change");
+  });
+
   test("records every timed command of a passing run as a successful step", () => {
     const timedCommands = [
       { name: "check:bun", startedAt: "2026-12-06T10:00:00.000Z", durationMilliseconds: 42, exitCode: 0 },
