@@ -42,7 +42,7 @@ The checks that run on every push to a pull request, draft or not: quick, with n
 _Avoid_: Quick checks, PR checks
 
 **Slow tier**:
-The checks that run once a pull request is ready for review, and again on each push while it isn't a draft: the site tests and the Visual change report, in parallel.
+The checks that run once a pull request is ready for review, again on each push while it isn't a draft, and on every push to main: the site tests and the Visual change report, in parallel.
 _Avoid_: Merge checks, full checks, nightly
 
 ## Sites
