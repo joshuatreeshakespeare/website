@@ -85,4 +85,22 @@ describe("compareTimingRecords", () => {
       onlyInBaseline: [{ name: "Run bun run lint", job: "fast", durationMilliseconds: 2000 }],
     });
   });
+
+  test("compares an action's step across a bump of its pin, named as the change ran it", () => {
+    const baseline = ciRecord(mainCommit, [
+      step("Post Run actions/checkout@3d3c42e5ee3e4a0c1b2ec9e1f3a1b0a7c1d2e3f4", 1000),
+    ]);
+    const change = ciRecord(changeCommit, [
+      step("Post Run actions/checkout@9b1a7c0d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b", 3000),
+    ]);
+
+    const comparison = compareTimingRecords(baseline, change);
+
+    expect(comparison.steps).toEqual([
+      expect.objectContaining({
+        name: "Post Run actions/checkout@9b1a7c0d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b",
+        differenceMilliseconds: 2000,
+      }),
+    ]);
+  });
 });

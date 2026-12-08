@@ -16,7 +16,7 @@ export type TimingComparison = {
   onlyInChange: SummarisedStep[];
 };
 
-type MatchableStep = TimingStep & { occurrence: number };
+type MatchableStep = TimingStep & { key: string; occurrence: number };
 
 export function compareTimingRecords(baseline: TimingRecord, change: TimingRecord): TimingComparison {
   const baselineSteps = stepsRun(baseline);
@@ -36,14 +36,19 @@ export function compareTimingRecords(baseline: TimingRecord, change: TimingRecor
 
 function stepsRun(record: TimingRecord): MatchableStep[] {
   const run = record.steps.filter((each) => each.outcome !== "skipped");
-  return run.map((each, index) => ({
+  const keyed = run.map((each) => ({ ...each, key: `${each.job}\n${withoutActionRefs(each.name)}` }));
+  return keyed.map((each, index) => ({
     ...each,
-    occurrence: run.slice(0, index).filter((earlier) => earlier.job === each.job && earlier.name === each.name).length,
+    occurrence: keyed.slice(0, index).filter((earlier) => earlier.key === each.key).length,
   }));
 }
 
+function withoutActionRefs(name: string): string {
+  return name.replace(/([\w.-]+\/[\w./-]+)@\S+/g, "$1");
+}
+
 function sameStep(one: MatchableStep, other: MatchableStep): boolean {
-  return one.job === other.job && one.name === other.name && one.occurrence === other.occurrence;
+  return one.key === other.key && one.occurrence === other.occurrence;
 }
 
 function stepComparison(baselineStep: TimingStep, changeStep: TimingStep): StepComparison {
