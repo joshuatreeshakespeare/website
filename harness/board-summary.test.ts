@@ -1,37 +1,50 @@
 import { describe, expect, test } from "bun:test";
 import { boardSummary } from "./board-summary.ts";
+import type { PlannedChange } from "./plan-board.ts";
 
 const url = "https://github.com/joshuatreeshakespeare/website/issues/63";
 
 describe("boardSummary", () => {
-  test("counts the corrections in its heading", () => {
-    const summary = boardSummary({ corrections: [], revived: [] }, false);
+  test("counts the changes in its heading", () => {
+    const summary = boardSummary([], false);
 
-    expect(summary).toBe("### Sync the board: 0 correction(s)");
+    expect(summary).toBe("### Sync the board: 0 change(s)");
   });
 
   test("says when it was a dry run", () => {
-    const summary = boardSummary({ corrections: [], revived: [] }, true);
+    const summary = boardSummary([], true);
 
-    expect(summary).toBe("### Sync the board: 0 correction(s) (dry run)");
+    expect(summary).toBe("### Sync the board: 0 change(s) (dry run)");
   });
 
   test("lists each reopened ticket", () => {
-    const summary = boardSummary({ corrections: [], revived: [url] }, false);
+    const summary = boardSummary([{ kind: "reopen", number: 63, url }], false);
 
     expect(summary.split("\n")[1]).toBe(`- Did reopen ${url}`);
   });
 
+  test("lists each ticket closed again", () => {
+    const summary = boardSummary([{ kind: "close", number: 63, url, reason: "completed" }], true);
+
+    expect(summary.split("\n")[1]).toBe(`- Would close ${url} as completed`);
+  });
+
+  test("lists each comment", () => {
+    const summary = boardSummary([{ kind: "comment", number: 63, url, body: "Revived." }], false);
+
+    expect(summary.split("\n")[1]).toBe(`- Did comment on ${url}: Revived.`);
+  });
+
   test("lists each move with who last set the card", () => {
-    const correction = {
-      url,
+    const move: PlannedChange = {
+      kind: "setStatus",
+      subject: { number: 63, url, itemId: "PVTI_63" },
       from: "In review",
-      to: "In progress" as const,
-      lastChangedBy: "github-project-automation",
-      lastChangedAt: "2026-12-07T01:37:27Z",
+      to: "In progress",
+      lastChange: { actor: "github-project-automation", at: "2026-12-07T01:37:27Z" },
     };
 
-    const summary = boardSummary({ corrections: [correction], revived: [] }, true);
+    const summary = boardSummary([move], true);
 
     expect(summary.split("\n")[1]).toBe(
       `- Would move ${url}: In review → In progress, last set by github-project-automation at 2026-12-07T01:37:27Z`,
@@ -39,16 +52,30 @@ describe("boardSummary", () => {
   });
 
   test("names a card that isn't on the board yet", () => {
-    const correction = {
-      url,
+    const move: PlannedChange = {
+      kind: "setStatus",
+      subject: { number: 63, url, itemId: undefined },
       from: undefined,
-      to: "Done" as const,
-      lastChangedBy: undefined,
-      lastChangedAt: undefined,
+      to: "Done",
+      lastChange: undefined,
     };
 
-    const summary = boardSummary({ corrections: [correction], revived: [] }, false);
+    const summary = boardSummary([move], false);
 
     expect(summary.split("\n")[1]).toBe(`- Did move ${url}: not on the board → Done`);
+  });
+
+  test("names a draft card by its title", () => {
+    const move: PlannedChange = {
+      kind: "setStatus",
+      subject: { draft: "Idea", itemId: "PVTI_1" },
+      from: undefined,
+      to: "Backlog",
+      lastChange: undefined,
+    };
+
+    const summary = boardSummary([move], false);
+
+    expect(summary.split("\n")[1]).toBe(`- Did move draft "Idea": no Status → Backlog`);
   });
 });
