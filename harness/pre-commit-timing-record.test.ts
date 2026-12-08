@@ -1,5 +1,19 @@
 import { describe, expect, test } from "bun:test";
-import { buildPreCommitTimingRecord, preCommitTimingRecordPath } from "./pre-commit-timing-record.ts";
+import { buildPreCommitTimingRecord, preCommitTimingRecordPath, ranByPreCommit } from "./pre-commit-timing-record.ts";
+
+describe("ranByPreCommit", () => {
+  test("is true when the pre-commit hook passes its flag", () => {
+    const hookArguments = ["--pre-commit"];
+    const ranByHook = ranByPreCommit(hookArguments);
+    expect(ranByHook).toBeTrue();
+  });
+
+  test("is false when check:fast is run by hand", () => {
+    const noArguments: string[] = [];
+    const ranByHook = ranByPreCommit(noArguments);
+    expect(ranByHook).toBeFalse();
+  });
+});
 
 const run = { commit: "656fc5d", branch: "check-timings", stagedPaths: ["harness/fast-checks.ts"] };
 

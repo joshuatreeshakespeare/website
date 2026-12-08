@@ -6,22 +6,25 @@ import { git } from "../harness/git.ts";
 import {
   buildPreCommitTimingRecord,
   preCommitTimingRecordPath,
+  ranByPreCommit,
   type TimedCommand,
 } from "../harness/pre-commit-timing-record.ts";
 
 const timedCommands = await runUntilFirstFailure(fastChecks, timeCommand);
 
-const record = buildPreCommitTimingRecord(
-  {
-    commit: (await git(["rev-parse", "HEAD"])).trim(),
-    branch: (await git(["branch", "--show-current"])).trim(),
-    stagedPaths: await readStagedPaths(git),
-  },
-  timedCommands,
-);
-const path = preCommitTimingRecordPath(new Date());
-await mkdir(dirname(path), { recursive: true });
-await Bun.write(path, JSON.stringify(record, null, 2));
+if (ranByPreCommit(process.argv.slice(2))) {
+  const record = buildPreCommitTimingRecord(
+    {
+      commit: (await git(["rev-parse", "HEAD"])).trim(),
+      branch: (await git(["branch", "--show-current"])).trim(),
+      stagedPaths: await readStagedPaths(git),
+    },
+    timedCommands,
+  );
+  const path = preCommitTimingRecordPath(new Date());
+  await mkdir(dirname(path), { recursive: true });
+  await Bun.write(path, JSON.stringify(record, null, 2));
+}
 
 process.exit(fastChecksExitCode(timedCommands));
 

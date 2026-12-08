@@ -5,6 +5,12 @@ export type PreCommitRun = { commit: string; branch: string; stagedPaths: string
 
 export type TimedCommand = { name: string; startedAt: string; durationMilliseconds: number; exitCode: number };
 
+const preCommitFlag = "--pre-commit";
+
+export function ranByPreCommit(scriptArguments: readonly string[]): boolean {
+  return scriptArguments.includes(preCommitFlag);
+}
+
 export function preCommitTimingRecordPath(time: Date): string {
   return `${timingRecordsFolder}/pre-commit-${time.toISOString().replaceAll(":", "-")}.json`;
 }
