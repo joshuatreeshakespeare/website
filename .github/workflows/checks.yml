@@ -31,7 +31,12 @@ jobs:
         run: |
           kind=$(bun run classify:change "$BASE")
           echo "kind=$kind" >> "$GITHUB_OUTPUT"
-          echo "checks found a $kind against $BASE." | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            summary="checks runs every step on main, as an empty $kind, for its Timing record."
+          else
+            summary="checks found a $kind against $BASE."
+          fi
+          echo "$summary" | tee -a "$GITHUB_STEP_SUMMARY"
       - run: bun run check:front-matter
       - run: bun run check:bars
       - run: bun run check:vendors
