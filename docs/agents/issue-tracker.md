@@ -15,7 +15,7 @@ Issues and specs for this repo live in its GitHub Issues, `joshuatreeshakespeare
 
 Work is tracked on the org's public [Website project](https://github.com/orgs/joshuatreeshakespeare/projects/1). Every issue in this repo joins it, and its Status says how far along the work is. The triage labels still say who can pick it up.
 
-Sync the board (`.github/workflows/sync-board.yml`, `bun run sync:board`) works out each card's Status from the ticket's state in GitHub and corrects any card that differs, whoever moved it. It runs on pull request and issue events, again 30 seconds later, and as a sweep of every card every 15 minutes. Each run's summary lists its corrections with who last set the card. `bun run sync:board all --dry-run` lists them without making them.
+Sync the board (`.github/workflows/sync-board.yml`, `bun run sync:board`) works out each card's Status from the ticket's state in GitHub and corrects any card that differs, whoever moved it. It runs on pull request and issue events, again 30 seconds later, and as a sweep of every card every 5 minutes. Each run's summary lists its corrections with who last set the card. `bun run sync:board all --dry-run` lists them without making them.
 
 The first rule that matches a ticket sets its Status:
 
