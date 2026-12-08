@@ -1,3 +1,4 @@
+import type { ChangeKind } from "./classify-change.ts";
 import { shortCommit } from "./short-commit.ts";
 import type { StepComparison, TimingComparison } from "./timing-comparison.ts";
 import type { SummarisedStep } from "./timing-record.ts";
@@ -85,7 +86,20 @@ function jobItem(job: string, steps: SummarisedStep[], where: string): string {
   return `- ${job}: ${count}, ${seconds(total)}, only in ${where}`;
 }
 
-export function formatPerformanceChangeReport(comparison: TimingComparison | undefined): string {
+function contentChangeNote(classification: ChangeKind | undefined): string[] {
+  if (classification !== "Content change") {
+    return [];
+  }
+  return [
+    "This is a Content change, and the Baseline is a Developer change: its Content site tests and the Developer checks it skips are listed apart, not compared.",
+    "",
+  ];
+}
+
+export function formatPerformanceChangeReport(
+  comparison: TimingComparison | undefined,
+  classification?: ChangeKind,
+): string {
   const heading = ["## Performance-change report", ""];
   if (comparison === undefined) {
     return [
@@ -97,6 +111,7 @@ export function formatPerformanceChangeReport(comparison: TimingComparison | und
     ...heading,
     `Step times compared with the Baseline on \`main\`, from \`${shortCommit(comparison.baselineCommit)}\`. ${neverFails}`,
     "",
+    ...contentChangeNote(classification),
     ...listOfChanges(comparison.steps),
     ...listOfStepsOnlyOneRan(comparison),
   ].join("\n");

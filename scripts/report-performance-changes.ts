@@ -15,6 +15,7 @@ const change = await readTimingRecord(ciTimingRecordPath(runId));
 const baseline = await readBaseline(git, mainRef);
 const report = formatPerformanceChangeReport(
   baseline === undefined ? undefined : compareTimingRecords(baseline, change),
+  change.classification,
 );
 console.log(report);
 await Bun.write("performance-change-report/performance-change-report.md", report);

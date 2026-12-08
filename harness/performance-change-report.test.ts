@@ -59,6 +59,22 @@ describe("formatPerformanceChangeReport", () => {
     expect(report).toContain("This report never fails the checks.");
   });
 
+  test("says a Content change's site tests and skipped checks can't be compared with the Baseline", () => {
+    const noSteps = comparison([]);
+
+    const report = formatPerformanceChangeReport(noSteps, "Content change");
+
+    expect(report).toContain(
+      "This is a Content change, and the Baseline is a Developer change: its Content site tests and the Developer checks it skips are listed apart, not compared.",
+    );
+  });
+
+  test("leaves out the Content change note for a Developer change", () => {
+    const noSteps = comparison([]);
+    const report = formatPerformanceChangeReport(noSteps, "Developer change");
+    expect(report).not.toContain("This is a Content change");
+  });
+
   test("says so when no step changed past both thresholds", () => {
     const smallChange = comparison([buildStepTimes(30000, 31000)]);
     const report = formatPerformanceChangeReport(smallChange);
