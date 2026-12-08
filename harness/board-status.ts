@@ -1,75 +1,61 @@
-export const boardStatuses = [
-  "Not done",
-  "Backlog",
-  "Ready",
-  "In progress",
-  "In review",
-  "Ready for release",
-  "Done",
-] as const;
+import { boardApp, readyLabels } from "./board-constants.ts";
+import { boardStatuses, type BoardStatus, type IssueSnapshot } from "./board-snapshot.ts";
 
-export type BoardStatus = (typeof boardStatuses)[number];
-
-export type CloseReason = "COMPLETED" | "NOT_PLANNED" | "DUPLICATE";
-
-export type LinkedPullRequest = { state: "OPEN" | "CLOSED" | "MERGED"; draft: boolean; paths: string[] };
-
-export type Ticket = {
-  state: "OPEN" | "CLOSED";
-  reason: CloseReason | null;
-  pullRequests: LinkedPullRequest[];
-  openSubIssues: (BoardStatus | undefined)[];
-  labels: string[];
-  card: BoardStatus | undefined;
-};
-
-const readyLabels = ["ready-for-agent", "ready-for-human"];
+export type SubIssueStatus = (number: number) => BoardStatus | undefined;
 
 const sitePaths = ["content/", "layouts/", "assets/", "static/"];
 
-export function ticketStatus(ticket: Ticket): BoardStatus | undefined {
-  return ticket.state === "CLOSED" ? closedStatus(ticket) : openStatus(ticket);
+export function byPerson(actor: string | undefined): actor is string {
+  return actor !== undefined && actor !== boardApp && actor !== `${boardApp}[bot]`;
 }
 
-export function revives(ticket: Ticket): boolean {
-  return ticket.state === "CLOSED" && ticket.openSubIssues.length > 0;
+export function closedAsNotDone(stateReason: string | null): boolean {
+  return stateReason === "NOT_PLANNED" || stateReason === "DUPLICATE";
+}
+
+export function boardStatus(issue: IssueSnapshot, subIssueStatus: SubIssueStatus): BoardStatus | undefined {
+  return issue.state === "CLOSED" ? closedStatus(issue) : openStatus(issue, subIssueStatus);
+}
+
+export function openSubIssues(issue: IssueSnapshot): number[] {
+  return issue.subIssues.filter((subIssue) => subIssue.state === "OPEN").map((subIssue) => subIssue.number);
 }
 
 export function touchesSite(paths: string[]): boolean {
   return paths.some((path) => path === "hugo.toml" || sitePaths.some((folder) => path.startsWith(folder)));
 }
 
-function closedStatus(ticket: Ticket): BoardStatus {
-  if (ticket.reason !== "COMPLETED") {
+function closedStatus(issue: IssueSnapshot): BoardStatus {
+  if (issue.stateReason !== "COMPLETED") {
     return "Not done";
   }
-  const merges = ticket.pullRequests.filter((pullRequest) => pullRequest.state === "MERGED");
+  const merges = issue.pullRequests.filter((pullRequest) => pullRequest.state === "MERGED");
   return merges.some((merge) => touchesSite(merge.paths)) ? "Ready for release" : "Done";
 }
 
-function openStatus(ticket: Ticket): BoardStatus | undefined {
-  const open = ticket.pullRequests.filter((pullRequest) => pullRequest.state === "OPEN");
-  if (open.some((pullRequest) => !pullRequest.draft)) {
+function openStatus(issue: IssueSnapshot, subIssueStatus: SubIssueStatus): BoardStatus | undefined {
+  const open = issue.pullRequests.filter((pullRequest) => pullRequest.state === "OPEN");
+  if (open.some((pullRequest) => !pullRequest.isDraft)) {
     return "In review";
   }
   if (open.length > 0) {
     return "In progress";
   }
-  const leastAdvanced = leastAdvancedOf(ticket.openSubIssues);
+  const leastAdvanced = leastAdvancedOf(openSubIssues(issue).map(subIssueStatus));
   if (leastAdvanced !== undefined) {
     return leastAdvanced;
   }
-  if (ticket.pullRequests.some((pullRequest) => pullRequest.state === "CLOSED")) {
+  if (issue.pullRequests.some((pullRequest) => pullRequest.state === "CLOSED")) {
     return "Not done";
   }
-  return triagedStatus(ticket);
+  return triagedStatus(issue);
 }
 
-function triagedStatus(ticket: Ticket): BoardStatus | undefined {
-  if (ticket.card === "In progress") {
+function triagedStatus(issue: IssueSnapshot): BoardStatus | undefined {
+  if (issue.card?.status === "In progress") {
     return undefined;
   }
-  return ticket.labels.some((label) => readyLabels.includes(label)) ? "Ready" : "Backlog";
+  return issue.labels.some((label) => readyLabels.includes(label)) ? "Ready" : "Backlog";
 }
 
 function leastAdvancedOf(statuses: (BoardStatus | undefined)[]): BoardStatus | undefined {
