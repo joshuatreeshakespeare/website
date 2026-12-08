@@ -103,6 +103,12 @@ describe("formatPerformanceChangeReport", () => {
     expect(report).not.toContain("Run by only one of the two");
   });
 
+  test("escapes a pipe in a changed step's name so its row keeps its columns", () => {
+    const pipedStep = comparison([{ ...buildStepTimes(30000, 45000), name: "Run bun run build | tee build.log" }]);
+    const report = formatPerformanceChangeReport(pipedStep);
+    expect(report).toContain("| Run bun run build \\| tee build.log | fast | 30 s |");
+  });
+
   test("names a step that took no time in the baseline without a percentage", () => {
     const buildFromNothing = comparison([buildStepTimes(0, 6000)]);
     const report = formatPerformanceChangeReport(buildFromNothing);

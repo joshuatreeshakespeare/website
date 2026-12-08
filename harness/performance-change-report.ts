@@ -25,8 +25,12 @@ function sizeOfChange({ baselineMilliseconds, differenceMilliseconds }: StepComp
   return `${size} (${percent}%)`;
 }
 
+function cell(text: string): string {
+  return text.replaceAll("|", "\\|");
+}
+
 function rowOf(step: StepComparison): string {
-  return `| ${step.name} | ${step.job} | ${seconds(step.baselineMilliseconds)} | ${seconds(step.changeMilliseconds)} | ${sizeOfChange(step)} |`;
+  return `| ${cell(step.name)} | ${cell(step.job)} | ${seconds(step.baselineMilliseconds)} | ${seconds(step.changeMilliseconds)} | ${sizeOfChange(step)} |`;
 }
 
 function listOfChanges(steps: StepComparison[]): string[] {
