@@ -23,6 +23,12 @@ describe("boardSummary", () => {
     expect(summary.split("\n")[1]).toBe(`- Did reopen ${url}`);
   });
 
+  test("lists each archived draft", () => {
+    const summary = boardSummary([{ kind: "archive", subject: { draft: "Idea", itemId: "PVTI_9" } }], true);
+
+    expect(summary.split("\n")[1]).toBe('- Would archive draft "Idea"');
+  });
+
   test("lists each ticket closed again", () => {
     const summary = boardSummary([{ kind: "close", number: 63, url, reason: "completed" }], true);
 

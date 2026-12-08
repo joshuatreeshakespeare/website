@@ -1,4 +1,4 @@
-import type { BoardStatus, Card, IssueSnapshot, Snapshot, StatusChange } from "./board-snapshot.ts";
+import type { BoardStatus, Card, DraftCard, IssueSnapshot, Snapshot, StatusChange } from "./board-snapshot.ts";
 import { boardStatus } from "./board-status.ts";
 import { issueChanges } from "./issue-changes.ts";
 
@@ -16,7 +16,8 @@ export type PlannedChange =
       to: BoardStatus;
       lastChange: StatusChange | undefined;
     }
-  | ({ kind: "close"; reason: "completed" } & IssueRef)
+  | { kind: "archive"; subject: DraftRef }
+  | ({ kind: "close"; reason: "completed" | "not planned" } & IssueRef)
   | ({ kind: "reopen" } & IssueRef)
   | ({ kind: "comment"; body: string } & IssueRef);
 
@@ -42,12 +43,15 @@ export function planBoard(snapshot: Snapshot): PlannedChange[] {
     ...moveCard(issue, statusOf(issue.number)),
   ];
 
-  return [
-    ...snapshot.issues.flatMap(planIssue),
-    ...snapshot.drafts.flatMap((draft) =>
-      setStatus({ draft: draft.title, itemId: draft.card.itemId }, draft.card, "Backlog"),
-    ),
-  ];
+  return [...snapshot.issues.flatMap(planIssue), ...snapshot.drafts.flatMap(planDraft)];
+}
+
+function planDraft(draft: DraftCard): PlannedChange[] {
+  const subject = { draft: draft.title, itemId: draft.card.itemId };
+  if (draft.card.status === "Not done") {
+    return [{ kind: "archive", subject }];
+  }
+  return draft.card.status === undefined ? setStatus(subject, draft.card, "Backlog") : [];
 }
 
 function isAddedOnlyForFamily(issue: IssueSnapshot): boolean {

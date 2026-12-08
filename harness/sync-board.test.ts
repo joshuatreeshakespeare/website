@@ -153,6 +153,17 @@ describe("syncBoard reading", () => {
 });
 
 describe("syncBoard applying", () => {
+  test("archives a draft card a person dragged to Not done", async () => {
+    const items = { items: [{ id: "PVTI_9", status: "Not done", content: { type: "DraftIssue", title: "Idea" } }] };
+    const { gh, starting } = standInGh([], {}, { "gh project item-list": JSON.stringify(items) });
+
+    await syncBoard(gh, { kind: "all" }, false);
+
+    expect(starting("gh project item-archive")).toEqual([
+      "gh project item-archive 1 --owner joshuatreeshakespeare --id PVTI_9",
+    ]);
+  });
+
   test("moves a card whose Status differs from the ticket's state", async () => {
     const { gh, starting } = standInGh([rawIssue(63, { closedByPullRequestsReferences: draftPullRequest })]);
 

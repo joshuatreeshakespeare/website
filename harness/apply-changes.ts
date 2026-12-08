@@ -8,20 +8,22 @@ export async function applyChanges(gh: Gh, changes: PlannedChange[]): Promise<vo
   }
 }
 
+type Applier<Kind extends PlannedChange["kind"]> = (
+  gh: Gh,
+  change: Extract<PlannedChange, { kind: Kind }>,
+) => Promise<unknown>;
+
+const appliers: { [Kind in PlannedChange["kind"]]: Applier<Kind> } = {
+  archive: (gh, change) =>
+    gh(["project", "item-archive", String(board.number), "--owner", repository.owner, "--id", change.subject.itemId]),
+  reopen: (gh, change) => gh(issueCommand("reopen", change.number)),
+  close: (gh, change) => gh(issueCommand("close", change.number, "--reason", change.reason)),
+  comment: (gh, change) => gh(issueCommand("comment", change.number, "--body", change.body)),
+  setStatus,
+};
+
 async function apply(gh: Gh, change: PlannedChange): Promise<void> {
-  switch (change.kind) {
-    case "reopen":
-      await gh(issueCommand("reopen", change.number));
-      return;
-    case "close":
-      await gh(issueCommand("close", change.number, "--reason", change.reason));
-      return;
-    case "comment":
-      await gh(issueCommand("comment", change.number, "--body", change.body));
-      return;
-    case "setStatus":
-      await setStatus(gh, change);
-  }
+  await (appliers[change.kind] as Applier<PlannedChange["kind"]>)(gh, change);
 }
 
 async function setStatus(gh: Gh, change: Extract<PlannedChange, { kind: "setStatus" }>): Promise<void> {

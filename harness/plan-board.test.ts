@@ -124,6 +124,22 @@ describe("planBoard drafts", () => {
     ]);
   });
 
+  test.each(["Ready", "In progress", "In review"] as const)("leaves a draft a person put in %s", (status) => {
+    const draft = { title: "Idea", card: onCard(1, status) };
+
+    const changes = planBoard({ issues: [], drafts: [draft] });
+
+    expect(changes).toEqual([]);
+  });
+
+  test("archives a draft a person dragged to Not done", () => {
+    const draft = { title: "Idea", card: onCard(1, "Not done") };
+
+    const changes = planBoard({ issues: [], drafts: [draft] });
+
+    expect(changes).toEqual([{ kind: "archive", subject: { draft: "Idea", itemId: "PVTI_1" } }]);
+  });
+
   test("leaves a draft card already in the Backlog", () => {
     const draft = { title: "Idea", card: onCard(1, "Backlog") };
 
