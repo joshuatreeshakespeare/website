@@ -1,14 +1,11 @@
 import { defineConfig } from "@playwright/test";
-import { screens } from "./harness/screens.ts";
+import { projectsFor } from "./harness/site-test-projects.ts";
 import { testSites } from "./site-tests/sites.ts";
 
-export default defineConfig({
+export default defineConfig<{ phone: boolean }>({
   testDir: "site-tests",
   forbidOnly: Boolean(process.env.CI),
-  projects: [
-    { name: "desktop", use: screens.desktop },
-    { name: "mobile", use: screens.mobile },
-  ],
+  projects: projectsFor("Developer change"),
   webServer: testSites.map((site) => ({
     command: `bun scripts/serve-test-site.ts ${site.name}`,
     url: site.url,

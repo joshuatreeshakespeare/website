@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
+import { test } from "./phone-test.ts";
 import { unsearchableSite } from "./sites.ts";
 
 const workshopPage = new URL("workshop/", unsearchableSite.url).href;
@@ -29,8 +30,8 @@ test("the Previous photo button on the first photo shows the last photo", async 
   await expect(currentPhoto(page)).toHaveAttribute("alt", "The third fixture photo");
 });
 
-test("a photo's thumbnail shows that photo", async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name === "mobile", "Phones show no thumbnails, as on the Old site");
+test("a photo's thumbnail shows that photo", async ({ page, phone }) => {
+  test.skip(phone, "Phones show no thumbnails, as on the Old site");
   await page.goto(workshopPage);
 
   await page.getByRole("link", { name: "The third fixture photo" }).click();

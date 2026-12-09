@@ -1,11 +1,9 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { test } from "./phone-test.ts";
 import { unsearchableSite } from "./sites.ts";
 
-test.beforeEach(async ({ page }, testInfo) => {
-  test.skip(
-    testInfo.project.name !== "mobile",
-    "Only phones move Donate and sign-in into the drawer, as on the Old site",
-  );
+test.beforeEach(async ({ page, phone }) => {
+  test.skip(!phone, "Only phones move Donate and sign-in into the drawer, as on the Old site");
   await page.goto(unsearchableSite.url);
 });
 
