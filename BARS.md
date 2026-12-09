@@ -36,6 +36,20 @@ A Bar that may only rise writes `- Ratchet: <the level it has reached>` in place
 - Checks: `site-tests/accessibility.spec.ts`, `test:full-matrix`
 - Runs: Weekly on main
 
+### Tap targets big enough to hit
+
+- Measure: tap targets on each page of the Content site that axe's `target-size` rule finds smaller than 24 × 24 CSS pixels without the spacing WCAG 2.2 allows instead, in Chromium on a 320 × 568 phone and at desktop
+- Threshold: 0
+- Checks: `site-tests/accessibility.spec.ts`
+- Runs: Every change
+
+### Tap targets big enough to hit in the theme
+
+- Measure: tap targets on each page of the Fixture site that axe's `target-size` rule finds smaller than 24 × 24 CSS pixels without the spacing WCAG 2.2 allows instead, in Chromium on 320 × 568 and 390 × 844 phones, a 768 × 1024 tablet in portrait, a 1024 × 768 tablet in landscape and at desktop, and in Firefox and WebKit on a 320 × 568 phone and at desktop
+- Threshold: 0
+- Checks: `site-tests/accessibility.spec.ts`
+- Runs: Developer change only
+
 ## Browsers
 
 ### No sideways scroll
