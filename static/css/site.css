@@ -1218,6 +1218,7 @@ img {
   .site-menu,
   .banner,
   .carousel-controls,
+  .carousel-thumbnails,
   .mail-form {
     display: none;
   }
