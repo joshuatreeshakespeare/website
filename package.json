@@ -26,6 +26,7 @@
     "report:visual-changes": "bun scripts/report-visual-changes.ts",
     "check:links": "bun scripts/check-internal-links.ts",
     "check:outside-links": "bun scripts/check-outside-links.ts",
+    "report:full-matrix-failure": "bun scripts/report-full-matrix-failure.ts",
     "check:front-matter": "bun scripts/check-front-matter.ts",
     "check:bars": "bun scripts/check-bars.ts",
     "check:vendors": "bun scripts/check-vendors.ts",
