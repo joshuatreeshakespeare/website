@@ -1,6 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import type { ChangeKind } from "./classify-change.ts";
-import { projectsFor, siteTestChangeKind } from "./site-test-projects.ts";
+import { projectsFor, siteTestChangeKind, type SiteTestRun } from "./site-test-projects.ts";
 
 function developerChangeProject(name: string) {
   const project = projectsFor("Developer change").find((candidate) => candidate.name === name);
@@ -8,8 +7,8 @@ function developerChangeProject(name: string) {
   return project;
 }
 
-function projectsRunning(spec: string, kind: ChangeKind = "Developer change") {
-  return projectsFor(kind)
+function projectsRunning(spec: string, run: SiteTestRun = "Developer change") {
+  return projectsFor(run)
     .filter(({ testMatch, testIgnore }) => (testMatch ?? [spec]).includes(spec) && !testIgnore.includes(spec))
     .map(({ name }) => name);
 }
@@ -115,6 +114,34 @@ describe("projectsFor", () => {
       "Chromium phone 320",
       "Chromium desktop without JavaScript",
     ]);
+  });
+
+  test("runs every engine at every screen weekly on main, with the no-JavaScript and print projects", () => {
+    const projects = projectsFor("Weekly on main");
+
+    expect(projects.map(({ name }) => name)).toEqual([
+      "Chromium desktop",
+      "Chromium phone 320",
+      "Chromium phone 390",
+      "Chromium tablet portrait",
+      "Chromium tablet landscape",
+      "Firefox desktop",
+      "Firefox phone 320",
+      "Firefox phone 390",
+      "Firefox tablet portrait",
+      "Firefox tablet landscape",
+      "WebKit desktop",
+      "WebKit phone 320",
+      "WebKit phone 390",
+      "WebKit tablet portrait",
+      "WebKit tablet landscape",
+      "Chromium desktop without JavaScript",
+      "Chromium desktop in print",
+    ]);
+  });
+
+  test("runs a width-independent spec weekly on main only in Chromium at desktop", () => {
+    expect(projectsRunning("valid-html.spec.ts", "Weekly on main")).toEqual(["Chromium desktop"]);
   });
 });
 

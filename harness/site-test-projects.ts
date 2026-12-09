@@ -45,7 +45,11 @@ const webkit: Engine = {
   },
 };
 
-const projectsByChangeKind: Record<ChangeKind, [Engine, Screen][]> = {
+export type SiteTestRun = ChangeKind | "Weekly on main";
+
+const everyScreen = [desktop, phone320, phone390, tabletPortrait, tabletLandscape];
+
+const projectsByRun: Record<SiteTestRun, [Engine, Screen][]> = {
   "Developer change": [
     [chromium, desktop],
     [chromium, phone320],
@@ -61,6 +65,9 @@ const projectsByChangeKind: Record<ChangeKind, [Engine, Screen][]> = {
     [chromium, desktop],
     [chromium, phone320],
   ],
+  "Weekly on main": [chromium, firefox, webkit].flatMap((engine) =>
+    everyScreen.map((screen): [Engine, Screen] => [engine, screen]),
+  ),
 };
 
 const widthIndependentSpecs = [
@@ -111,13 +118,14 @@ const printProject: Project = {
   testIgnore: [],
 };
 
-const ownProjectsByChangeKind: Record<ChangeKind, Project[]> = {
+const ownProjectsByRun: Record<SiteTestRun, Project[]> = {
   "Developer change": [noJavaScriptProject, printProject],
   "Content change": [noJavaScriptProject],
+  "Weekly on main": [noJavaScriptProject, printProject],
 };
 
-export function projectsFor(kind: ChangeKind): Project[] {
-  const screenProjects = projectsByChangeKind[kind].map(([engine, screen]) => ({
+export function projectsFor(run: SiteTestRun): Project[] {
+  const screenProjects = projectsByRun[run].map(([engine, screen]) => ({
     name: `${engine.name} ${screen.name}`,
     use: screenUse(engine, screen),
     testIgnore: [
@@ -126,5 +134,5 @@ export function projectsFor(kind: ChangeKind): Project[] {
       ...(engine === chromium && screen === desktop ? [] : widthIndependentSpecs),
     ],
   }));
-  return [...screenProjects, ...ownProjectsByChangeKind[kind]];
+  return [...screenProjects, ...ownProjectsByRun[run]];
 }
