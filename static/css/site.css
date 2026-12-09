@@ -1225,4 +1225,8 @@ img {
   a[href^="http"]::after {
     content: " (" attr(href) ")";
   }
+
+  a[data-address]::after {
+    content: " (" attr(data-address) ")";
+  }
 }

@@ -38,3 +38,11 @@ test("a link that leaves the site prints its address", async ({ page }) => {
     "Donate (https://www.zeffy.com/en-US/donation-form/fixture-donation)",
   );
 });
+
+test("an email link prints only its address", async ({ page }) => {
+  await page.goto(new URL("romeo-%26-juliet-auditions", homePage).href);
+
+  await expect(page.getByRole("link", { name: /^Sign Up Now/ })).toHaveAccessibleName(
+    "Sign Up Now (fixture-contact@example.org)",
+  );
+});
