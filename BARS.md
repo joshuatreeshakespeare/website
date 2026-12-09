@@ -217,6 +217,13 @@ A Bar that may only rise writes `- Ratchet: <the level it has reached>` in place
 - Checks: `lint:css`
 - Runs: Developer change only
 
+### Mobile-first stylesheet
+
+- Measure: upper-bound width queries (width < or width <=) in the stylesheet, whose styles are written for small screens first and widened with width >= queries
+- Threshold: 0
+- Checks: none yet. No built-in Stylelint rule can tell an upper-bound width query from a lower-bound one: media-feature-name-disallowed-list and media-feature-name-value-allowed-list see only the feature name and its value, which are the same in width < 768px and width >= 768px, and banning max-width would catch nothing, since the standard config already requires range syntax. Code review holds this Bar.
+- Runs: Developer change only
+
 ### Typecheck
 
 - Measure: errors from strict TypeScript
