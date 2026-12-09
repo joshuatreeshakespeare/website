@@ -9,3 +9,7 @@ test.beforeEach(async ({ page }) => {
 test("the site menu doesn't print", async ({ page }) => {
   await expect(page.locator("summary", { hasText: "Menu" })).toBeHidden();
 });
+
+test("the banner doesn't print", async ({ page }) => {
+  await expect(page.getByAltText("A fixture banner of a painted desert")).toBeHidden();
+});
