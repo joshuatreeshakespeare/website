@@ -68,23 +68,6 @@ test("a form with no email sends no email", async ({ page, caughtEmails }) => {
   expect(await caughtEmails()).toEqual([]);
 });
 
-test.describe("without JavaScript", () => {
-  test.use({ javaScriptEnabled: false });
-
-  test("the Contact Us form leaves the browser to email the contact setting its subject and message", async ({
-    page,
-  }) => {
-    await page.goto(homePage);
-
-    const contactUs = page.getByRole("region", { name: "Contact Us" });
-
-    await expect(contactUs.locator("form")).toHaveAttribute("action", "mailto:fixture-contact@example.org");
-    await expect(contactUs.locator("form")).toHaveAttribute("method", "get");
-    await expect(contactUs.locator('input[name="subject"]')).toHaveValue("Contact Us");
-    await expect(contactUs.getByLabel("Message")).toHaveAttribute("name", "body");
-  });
-});
-
 const markupAsTextPage = new URL("markup-as-text/", homePage).href;
 
 test("a form's heading shows markup as text", async ({ page }) => {
