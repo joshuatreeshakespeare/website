@@ -1,8 +1,10 @@
 import { describe, expect, test } from "bun:test";
-import { projectsFor } from "./site-test-projects.ts";
+import { projectsFor, siteTestChangeKind } from "./site-test-projects.ts";
 
-function phoneFlags() {
-  return Object.fromEntries(projectsFor("Developer change").map(({ name, use }) => [name, use.phone]));
+function developerChangeProject(name: string) {
+  const project = projectsFor("Developer change").find((candidate) => candidate.name === name);
+  if (project === undefined) throw new Error(`No Developer change project is named ${name}`);
+  return project;
 }
 
 function projectsRunning(spec: string) {
@@ -12,25 +14,77 @@ function projectsRunning(spec: string) {
 }
 
 describe("projectsFor", () => {
-  test("flags the Pixel 7 project as a phone", () => {
-    expect(phoneFlags()["Pixel 7"]).toBe(true);
+  test("flags the 320 phone project as a phone", () => {
+    expect(developerChangeProject("phone 320").use.phone).toBe(true);
+  });
+
+  test("flags the 390 phone project as a phone", () => {
+    expect(developerChangeProject("phone 390").use.phone).toBe(true);
+  });
+
+  test("flags the tablet portrait project as no phone", () => {
+    expect(developerChangeProject("tablet portrait").use.phone).toBe(false);
   });
 
   test("flags the desktop project as no phone", () => {
-    expect(phoneFlags()["desktop"]).toBe(false);
+    expect(developerChangeProject("desktop").use.phone).toBe(false);
+  });
+
+  test("sizes the 320 phone project 320 by 568", () => {
+    expect(developerChangeProject("phone 320").use.viewport).toEqual({ width: 320, height: 568 });
+  });
+
+  test("sizes the 390 phone project 390 by 844", () => {
+    expect(developerChangeProject("phone 390").use.viewport).toEqual({ width: 390, height: 844 });
+  });
+
+  test("sizes the tablet portrait project 768 by 1024", () => {
+    expect(developerChangeProject("tablet portrait").use.viewport).toEqual({ width: 768, height: 1024 });
+  });
+
+  test("sizes the tablet landscape project 1024 by 768", () => {
+    expect(developerChangeProject("tablet landscape").use.viewport).toEqual({ width: 1024, height: 768 });
+  });
+
+  test("runs every project in Chromium", () => {
+    const browsers = new Set(projectsFor("Developer change").map(({ use }) => use.defaultBrowserType));
+
+    expect([...browsers]).toEqual(["chromium"]);
   });
 
   test("runs a width-independent spec only at desktop", () => {
     expect(projectsRunning("valid-html.spec.ts")).toEqual(["desktop"]);
   });
 
-  test("runs a layout spec on every screen", () => {
-    expect(projectsRunning("carousel.spec.ts")).toEqual(["desktop", "Pixel 7"]);
+  test("runs a layout spec at all five screens", () => {
+    expect(projectsRunning("carousel.spec.ts")).toEqual([
+      "desktop",
+      "phone 320",
+      "phone 390",
+      "tablet portrait",
+      "tablet landscape",
+    ]);
   });
 
-  test("runs a Content change at desktop and Pixel 7", () => {
+  test("runs a Content change at desktop and the 320 phone", () => {
     const projects = projectsFor("Content change");
 
-    expect(projects.map(({ name }) => name)).toEqual(["desktop", "Pixel 7"]);
+    expect(projects.map(({ name }) => name)).toEqual(["desktop", "phone 320"]);
+  });
+});
+
+describe("siteTestChangeKind", () => {
+  test("is a Developer change when CHANGE_KIND isn't set", () => {
+    expect(siteTestChangeKind({})).toBe("Developer change");
+  });
+
+  test("is the change kind CHANGE_KIND names", () => {
+    expect(siteTestChangeKind({ CHANGE_KIND: "Content change" })).toBe("Content change");
+  });
+
+  test("refuses a CHANGE_KIND that names no change kind", () => {
+    expect(() => siteTestChangeKind({ CHANGE_KIND: "content" })).toThrow(
+      'CHANGE_KIND is "content", which is neither "Content change" nor "Developer change"',
+    );
   });
 });
