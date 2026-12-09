@@ -1,0 +1,25 @@
+import { expect, test } from "@playwright/test";
+import { pageUrl } from "../harness/page-paths.ts";
+import { builtPagePaths, pageJudgedTestSites, siteTag, unsearchableSite } from "./sites.ts";
+
+for (const site of pageJudgedTestSites) {
+  for (const path of builtPagePaths(site)) {
+    test(`${site.name} site's ${path} shows its main content`, { tag: siteTag(site) }, async ({ page }) => {
+      await page.goto(pageUrl(path, site.url));
+
+      const main = page.getByRole("main");
+      await expect(main).toBeVisible();
+      await expect(main).toHaveText(/\S/, { useInnerText: true });
+    });
+  }
+}
+
+const homePage = unsearchableSite.url;
+
+test("the site menu opens", async ({ page }) => {
+  await page.goto(homePage);
+
+  await page.locator("summary", { hasText: "Menu" }).click();
+
+  await expect(page.getByRole("navigation", { name: "Site" }).getByRole("link", { name: "About" })).toBeVisible();
+});
