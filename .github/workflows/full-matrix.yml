@@ -2,7 +2,7 @@ name: full-matrix
 
 on:
   schedule:
-    - cron: "11 15 * * 1"
+    - cron: "0 8 * * 1"
   workflow_dispatch:
 
 permissions: {}
