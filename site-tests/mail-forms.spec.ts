@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { test as emailTest } from "./caught-emails.ts";
 import { unsearchableSite } from "./sites.ts";
 
 const homePage = unsearchableSite.url;
@@ -7,19 +8,20 @@ function nextEmail(page: Page): Promise<string> {
   return page.waitForRequest((request) => request.url().startsWith("mailto:")).then((request) => request.url());
 }
 
-test("the Contact Us form emails the contact setting every field", async ({ page }) => {
+emailTest("the Contact Us form emails the contact setting every field", async ({ page, caughtEmails }) => {
   await page.goto(homePage);
   const contactUs = page.getByRole("region", { name: "Contact Us" });
   await contactUs.getByLabel("Name").fill("Ann Example");
   await contactUs.getByLabel("Email*").fill("ann@example.org");
   await contactUs.getByLabel("Message").fill("Hello there");
-  const email = nextEmail(page);
 
   await contactUs.getByRole("button", { name: "Send" }).click();
 
-  expect(await email).toBe(
-    "mailto:fixture-contact@example.org?subject=Contact%20Us&body=Name%3A%20Ann%20Example%0D%0AEmail%3A%20ann%40example.org%0D%0AMessage%3A%20Hello%20there",
-  );
+  await expect
+    .poll(caughtEmails)
+    .toEqual([
+      "mailto:fixture-contact@example.org?subject=Contact%20Us&body=Name%3A%20Ann%20Example%0D%0AEmail%3A%20ann%40example.org%0D%0AMessage%3A%20Hello%20there",
+    ]);
 });
 
 test("the home page's Subscribe form emails the contact setting the visitor's email", async ({ page }) => {
