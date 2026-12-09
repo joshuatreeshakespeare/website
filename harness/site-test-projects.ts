@@ -77,12 +77,18 @@ const widthIndependentSpecs = [
   "change-preview.spec.ts",
 ];
 
-export function siteTestChangeKind(environment: Environment): ChangeKind {
-  const kind = environment.CHANGE_KIND ?? "Developer change";
-  if (kind !== "Content change" && kind !== "Developer change") {
-    throw new Error(`CHANGE_KIND is "${kind}", which is neither "Content change" nor "Developer change"`);
+const siteTestRuns: SiteTestRun[] = ["Developer change", "Content change", "Weekly on main"];
+
+function isSiteTestRun(run: string): run is SiteTestRun {
+  return (siteTestRuns as string[]).includes(run);
+}
+
+export function siteTestRun(environment: Environment): SiteTestRun {
+  const run = environment.SITE_TEST_RUN ?? "Developer change";
+  if (!isSiteTestRun(run)) {
+    throw new Error(`SITE_TEST_RUN is "${run}", which isn't "Developer change", "Content change" or "Weekly on main"`);
   }
-  return kind;
+  return run;
 }
 
 const noJavaScriptSpec = "no-javascript.spec.ts";

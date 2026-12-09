@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { projectsFor, siteTestChangeKind, type SiteTestRun } from "./site-test-projects.ts";
+import { projectsFor, siteTestRun, type SiteTestRun } from "./site-test-projects.ts";
 
 function developerChangeProject(name: string) {
   const project = projectsFor("Developer change").find((candidate) => candidate.name === name);
@@ -145,18 +145,22 @@ describe("projectsFor", () => {
   });
 });
 
-describe("siteTestChangeKind", () => {
-  test("is a Developer change when CHANGE_KIND isn't set", () => {
-    expect(siteTestChangeKind({})).toBe("Developer change");
+describe("siteTestRun", () => {
+  test("is a Developer change when SITE_TEST_RUN isn't set", () => {
+    expect(siteTestRun({})).toBe("Developer change");
   });
 
-  test("is the change kind CHANGE_KIND names", () => {
-    expect(siteTestChangeKind({ CHANGE_KIND: "Content change" })).toBe("Content change");
+  test("is the Content change SITE_TEST_RUN names", () => {
+    expect(siteTestRun({ SITE_TEST_RUN: "Content change" })).toBe("Content change");
   });
 
-  test("refuses a CHANGE_KIND that names no change kind", () => {
-    expect(() => siteTestChangeKind({ CHANGE_KIND: "content" })).toThrow(
-      'CHANGE_KIND is "content", which is neither "Content change" nor "Developer change"',
+  test("is the weekly run on main SITE_TEST_RUN names", () => {
+    expect(siteTestRun({ SITE_TEST_RUN: "Weekly on main" })).toBe("Weekly on main");
+  });
+
+  test("refuses a SITE_TEST_RUN that names no site-test run", () => {
+    expect(() => siteTestRun({ SITE_TEST_RUN: "content" })).toThrow(
+      'SITE_TEST_RUN is "content", which isn\'t "Developer change", "Content change" or "Weekly on main"',
     );
   });
 });
