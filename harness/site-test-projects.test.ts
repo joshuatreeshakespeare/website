@@ -13,6 +13,12 @@ function projectsRunning(spec: string) {
     .map(({ name }) => name);
 }
 
+function developerChangeProjectsIn(browser: string) {
+  return projectsFor("Developer change")
+    .filter(({ use }) => use.defaultBrowserType === browser)
+    .map(({ name }) => name);
+}
+
 describe("projectsFor", () => {
   test("flags the 320 phone project as a phone", () => {
     expect(developerChangeProject("Chromium phone 320").use.phone).toBe(true);
@@ -58,23 +64,29 @@ describe("projectsFor", () => {
     expect({ isMobile, hasTouch }).toEqual({ isMobile: true, hasTouch: true });
   });
 
-  test("runs every project in Chromium", () => {
-    const browsers = new Set(projectsFor("Developer change").map(({ use }) => use.defaultBrowserType));
-
-    expect([...browsers]).toEqual(["chromium"]);
+  test("runs Firefox at desktop and the 320 phone", () => {
+    expect(developerChangeProjectsIn("firefox")).toEqual(["Firefox desktop", "Firefox phone 320"]);
   });
 
-  test("runs a width-independent spec only at desktop", () => {
+  test("runs WebKit at desktop and the 320 phone", () => {
+    expect(developerChangeProjectsIn("webkit")).toEqual(["WebKit desktop", "WebKit phone 320"]);
+  });
+
+  test("runs a width-independent spec only in Chromium at desktop", () => {
     expect(projectsRunning("valid-html.spec.ts")).toEqual(["Chromium desktop"]);
   });
 
-  test("runs a layout spec at all five screens", () => {
+  test("runs a layout spec in all nine projects", () => {
     expect(projectsRunning("carousel.spec.ts")).toEqual([
       "Chromium desktop",
       "Chromium phone 320",
       "Chromium phone 390",
       "Chromium tablet portrait",
       "Chromium tablet landscape",
+      "Firefox desktop",
+      "Firefox phone 320",
+      "WebKit desktop",
+      "WebKit phone 320",
     ]);
   });
 

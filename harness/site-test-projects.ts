@@ -27,6 +27,24 @@ const chromium: Engine = {
   },
 };
 
+const firefox: Engine = {
+  name: "Firefox",
+  settings: {
+    phone: devices["Desktop Firefox"],
+    tablet: devices["Desktop Firefox"],
+    desktop: devices["Desktop Firefox"],
+  },
+};
+
+const webkit: Engine = {
+  name: "WebKit",
+  settings: {
+    phone: devices["iPhone SE"],
+    tablet: devices["iPad Mini"],
+    desktop: devices["Desktop Safari"],
+  },
+};
+
 const projectsByChangeKind: Record<ChangeKind, [Engine, Screen][]> = {
   "Developer change": [
     [chromium, desktop],
@@ -34,6 +52,10 @@ const projectsByChangeKind: Record<ChangeKind, [Engine, Screen][]> = {
     [chromium, phone390],
     [chromium, tabletPortrait],
     [chromium, tabletLandscape],
+    [firefox, desktop],
+    [firefox, phone320],
+    [webkit, desktop],
+    [webkit, phone320],
   ],
   "Content change": [
     [chromium, desktop],
