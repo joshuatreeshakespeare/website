@@ -68,3 +68,9 @@ test("the carousel's thumbnails don't print", async ({ page }) => {
 
   await expect(page.getByRole("link", { name: "The first fixture photo" })).toBeHidden();
 });
+
+test("the carousel's photo prints", async ({ page }) => {
+  await page.goto(new URL("workshop/", homePage).href);
+
+  await expect(page.getByRole("list", { name: "Photos" }).getByAltText("The first fixture photo")).toBeVisible();
+});
