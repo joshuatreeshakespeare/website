@@ -1,7 +1,7 @@
 import type { ScreenshotComparison } from "./compare-screenshots.ts";
 import { imageFolder } from "./image-folder.ts";
 import type { PagePair } from "./page-pairs.ts";
-import type { ScreenWidth } from "./screens.ts";
+import type { ScreenWidth } from "./visual-change-screens.ts";
 import type { PageComparison } from "./visual-change-report.ts";
 
 export type Shoot = (side: "before" | "after") => Promise<Buffer>;

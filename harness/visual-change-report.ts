@@ -1,6 +1,6 @@
 import type { IntendedChangesMatch, MarkedVisualChange } from "./intended-changes.ts";
 import type { PageKind } from "./page-pairs.ts";
-import type { ScreenWidth } from "./screens.ts";
+import type { ScreenWidth } from "./visual-change-screens.ts";
 
 type PageOnBothSites = {
   page: string;
