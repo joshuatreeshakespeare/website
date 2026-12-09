@@ -8,7 +8,9 @@ for (const site of pageJudgedTestSites) {
     test(`${site.name} site's ${path} passes axe`, { tag: siteTag(site) }, async ({ page }) => {
       await page.goto(pageUrl(path, site.url));
 
-      const { violations } = await new AxeBuilder({ page }).analyze();
+      const { violations } = await new AxeBuilder({ page })
+        .options({ rules: { "target-size": { enabled: true } } })
+        .analyze();
 
       expect(
         violations.map(({ id, help, nodes }) => `${id}: ${help} at ${nodes.map(({ target }) => target).join(", ")}`),
