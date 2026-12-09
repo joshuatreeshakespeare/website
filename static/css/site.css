@@ -806,7 +806,12 @@ img {
   aspect-ratio: 2 / 1;
   object-fit: cover;
   object-position: 50% 6%;
-  object-view-box: inset(11.88% 24.28% 41.17% 5.3%);
+}
+
+@supports (object-view-box: inset(0)) {
+  .band-director img {
+    object-view-box: inset(11.88% 24.28% 41.17% 5.3%);
+  }
 }
 
 .band-director p {
@@ -861,7 +866,12 @@ img {
   overflow-x: auto;
   list-style: none;
   scroll-snap-type: x mandatory;
-  scrollbar-width: none;
+}
+
+@supports (scrollbar-width: none) {
+  .carousel-slides {
+    scrollbar-width: none;
+  }
 }
 
 .carousel-slide {
@@ -1052,7 +1062,12 @@ img {
 
 .mail-field textarea {
   height: 130px;
-  resize: vertical;
+}
+
+@supports (resize: vertical) {
+  .mail-field textarea {
+    resize: vertical;
+  }
 }
 
 @media (width >= 768px) {
