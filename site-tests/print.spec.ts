@@ -30,3 +30,11 @@ test("no mail form prints", async ({ page }) => {
 
   await expect(page.locator("form[data-mail-form]").filter({ visible: true })).toHaveCount(0);
 });
+
+test("a link that leaves the site prints its address", async ({ page }) => {
+  await page.goto(homePage);
+
+  await expect(page.getByRole("contentinfo").getByRole("link", { name: /^Donate/ })).toHaveAccessibleName(
+    "Donate (https://www.zeffy.com/en-US/donation-form/fixture-donation)",
+  );
+});
