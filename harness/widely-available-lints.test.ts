@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { ESLint } from "eslint";
 import stylelint from "stylelint";
 
 describe("the stylesheet lint", () => {
@@ -11,5 +12,17 @@ describe("the stylesheet lint", () => {
     const warnings = results.flatMap((result) => result.warnings.map((warning) => warning.text));
 
     expect(warnings).toEqual([expect.stringContaining("anchor-name")]);
+  });
+});
+
+describe("the script lint", () => {
+  test("names a JavaScript feature that isn't Widely available", async () => {
+    const [result] = await new ESLint().lintText("export const total = Math.sumPrecise([0.1, 0.2]);\n", {
+      filePath: "assets/js/total.ts",
+    });
+
+    const messages = result?.messages.map((message) => message.message);
+
+    expect(messages).toEqual([expect.stringContaining("Math.sumPrecise")]);
   });
 });
