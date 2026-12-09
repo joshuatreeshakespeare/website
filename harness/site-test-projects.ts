@@ -78,15 +78,36 @@ export function siteTestChangeKind(environment: Environment): ChangeKind {
   return kind;
 }
 
-export function projectsFor(kind: ChangeKind) {
-  return projectsByChangeKind[kind].map(([engine, screen]) => ({
+const noJavaScriptSpec = "no-javascript.spec.ts";
+
+function screenUse(engine: Engine, screen: Screen) {
+  return {
+    ...engine.settings[screen.form],
+    viewport: screen.viewport,
+    hasTouch: screen.hasTouch,
+    phone: screen.form === "phone",
+  };
+}
+
+type Project = {
+  name: string;
+  use: ReturnType<typeof screenUse> & { javaScriptEnabled?: boolean };
+  testMatch?: string[];
+  testIgnore: string[];
+};
+
+const noJavaScriptProject: Project = {
+  name: "Chromium desktop without JavaScript",
+  use: { ...screenUse(chromium, desktop), javaScriptEnabled: false },
+  testMatch: [noJavaScriptSpec],
+  testIgnore: [],
+};
+
+export function projectsFor(kind: ChangeKind): Project[] {
+  const screenProjects = projectsByChangeKind[kind].map(([engine, screen]) => ({
     name: `${engine.name} ${screen.name}`,
-    use: {
-      ...engine.settings[screen.form],
-      viewport: screen.viewport,
-      hasTouch: screen.hasTouch,
-      phone: screen.form === "phone",
-    },
-    testIgnore: engine === chromium && screen === desktop ? [] : widthIndependentSpecs,
+    use: screenUse(engine, screen),
+    testIgnore: [noJavaScriptSpec, ...(engine === chromium && screen === desktop ? [] : widthIndependentSpecs)],
   }));
+  return [...screenProjects, noJavaScriptProject];
 }

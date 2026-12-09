@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import type { ChangeKind } from "./classify-change.ts";
 import { projectsFor, siteTestChangeKind } from "./site-test-projects.ts";
 
 function developerChangeProject(name: string) {
@@ -7,9 +8,9 @@ function developerChangeProject(name: string) {
   return project;
 }
 
-function projectsRunning(spec: string) {
-  return projectsFor("Developer change")
-    .filter(({ testIgnore }) => !testIgnore.includes(spec))
+function projectsRunning(spec: string, kind: ChangeKind = "Developer change") {
+  return projectsFor(kind)
+    .filter(({ testMatch, testIgnore }) => (testMatch ?? [spec]).includes(spec) && !testIgnore.includes(spec))
     .map(({ name }) => name);
 }
 
@@ -90,10 +91,26 @@ describe("projectsFor", () => {
     ]);
   });
 
-  test("runs a Content change at desktop and the 320 phone", () => {
+  test("turns JavaScript off in the no-JavaScript project", () => {
+    expect(developerChangeProject("Chromium desktop without JavaScript").use.javaScriptEnabled).toBe(false);
+  });
+
+  test("runs the no-JavaScript spec only in the no-JavaScript project on a Developer change", () => {
+    expect(projectsRunning("no-javascript.spec.ts")).toEqual(["Chromium desktop without JavaScript"]);
+  });
+
+  test("runs the no-JavaScript spec only in the no-JavaScript project on a Content change", () => {
+    expect(projectsRunning("no-javascript.spec.ts", "Content change")).toEqual(["Chromium desktop without JavaScript"]);
+  });
+
+  test("runs a Content change at desktop and the 320 phone, and without JavaScript", () => {
     const projects = projectsFor("Content change");
 
-    expect(projects.map(({ name }) => name)).toEqual(["Chromium desktop", "Chromium phone 320"]);
+    expect(projects.map(({ name }) => name)).toEqual([
+      "Chromium desktop",
+      "Chromium phone 320",
+      "Chromium desktop without JavaScript",
+    ]);
   });
 });
 
