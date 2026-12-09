@@ -26,3 +26,15 @@ describe("the script lint", () => {
     expect(messages).toEqual([expect.stringContaining("Math.sumPrecise")]);
   });
 });
+
+describe("the template lint", () => {
+  test("names an HTML feature that isn't Widely available", async () => {
+    const [result] = await new ESLint().lintText('<dialog closedby="any"></dialog>\n', {
+      filePath: "layouts/_partials/menu.html",
+    });
+
+    const messages = result?.messages.map((message) => message.message);
+
+    expect(messages).toEqual([expect.stringContaining("closedby")]);
+  });
+});
