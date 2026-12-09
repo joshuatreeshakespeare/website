@@ -74,11 +74,17 @@ describe("parseBars", () => {
     );
   });
 
+  test("reads a Bar that runs weekly on main", () => {
+    const register = accessibilityBar.replace("Developer change only", "Weekly on main");
+
+    expect(parseBars(register)[0]?.runs).toBe("Weekly on main");
+  });
+
   test("refuses a Bar that runs at a time the checks don't know, naming the Bar", () => {
     const register = accessibilityBar.replace("Developer change only", "Sometimes");
 
     expect(() => parseBars(register)).toThrow(
-      `BARS.md: the Bar "No accessibility violations" runs "Sometimes", which isn't Every change, Developer change only or Weekly against the Production site`,
+      `BARS.md: the Bar "No accessibility violations" runs "Sometimes", which isn't Every change, Developer change only, Weekly against the Production site or Weekly on main`,
     );
   });
 });

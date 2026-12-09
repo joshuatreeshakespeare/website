@@ -9,7 +9,7 @@ Each area is a `##` heading, and each Bar under it a `###` heading with these li
 - Measure: what is counted or judged.
 - Threshold: the level a change must meet.
 - Checks: the checks that enforce it, each in backticks. A check is a script in `package.json`, run with `bun run <name>`, or a file in the repo, such as a site test under `site-tests/` that `test:site` runs.
-- Runs: when the checks run. One of Every change, Developer change only, or Weekly against the Production site.
+- Runs: when the checks run. One of Every change, Developer change only, Weekly against the Production site, or Weekly on main.
 
 A Bar that may only rise writes `- Ratchet: <the level it has reached>` in place of its Threshold. The level is written down now; the checks don't compare it yet.
 

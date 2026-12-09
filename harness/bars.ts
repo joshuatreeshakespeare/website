@@ -1,6 +1,11 @@
 import { readField, readQuoted, readRegisterSections, type RegisterSection } from "./register-sections.ts";
 
-const runTimes = ["Every change", "Developer change only", "Weekly against the Production site"] as const;
+const runTimes = [
+  "Every change",
+  "Developer change only",
+  "Weekly against the Production site",
+  "Weekly on main",
+] as const;
 
 export type RunTime = (typeof runTimes)[number];
 
@@ -38,7 +43,7 @@ function readRunTime(section: RegisterSection): RunTime {
     ? runs
     : refuse(
         section.name,
-        `runs "${runs}", which isn't Every change, Developer change only or Weekly against the Production site`,
+        `runs "${runs}", which isn't Every change, Developer change only, Weekly against the Production site or Weekly on main`,
       );
 }
 
