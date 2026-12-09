@@ -29,6 +29,22 @@ A Bar that may only rise writes `- Ratchet: <the level it has reached>` in place
 - Checks: `site-tests/accessibility.spec.ts`
 - Runs: Developer change only
 
+## Browsers
+
+### No sideways scroll
+
+- Measure: pages of the Content site wider than the screen, in Chromium on a 320 × 568 phone and at desktop
+- Threshold: 0
+- Checks: `site-tests/sideways-scroll.spec.ts`
+- Runs: Every change
+
+### No sideways scroll in the theme
+
+- Measure: pages of the Fixture site wider than the screen, in Chromium on 320 × 568 and 390 × 844 phones, a 768 × 1024 tablet in portrait, a 1024 × 768 tablet in landscape and at desktop
+- Threshold: 0
+- Checks: `site-tests/sideways-scroll.spec.ts`
+- Runs: Developer change only
+
 ## Valid HTML
 
 ### HTML passes html-validate
