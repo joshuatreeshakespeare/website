@@ -46,6 +46,18 @@ describe("projectsFor", () => {
     expect(developerChangeProject("tablet landscape").use.viewport).toEqual({ width: 1024, height: 768 });
   });
 
+  test("emulates a touch tablet at the tablet portrait project", () => {
+    const { isMobile, hasTouch } = developerChangeProject("tablet portrait").use;
+
+    expect({ isMobile, hasTouch }).toEqual({ isMobile: true, hasTouch: true });
+  });
+
+  test("emulates a touch tablet at the tablet landscape project", () => {
+    const { isMobile, hasTouch } = developerChangeProject("tablet landscape").use;
+
+    expect({ isMobile, hasTouch }).toEqual({ isMobile: true, hasTouch: true });
+  });
+
   test("runs every project in Chromium", () => {
     const browsers = new Set(projectsFor("Developer change").map(({ use }) => use.defaultBrowserType));
 

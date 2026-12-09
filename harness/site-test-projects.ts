@@ -9,7 +9,11 @@ function phone(width: number, height: number): Screen {
 }
 
 function tablet(name: string, width: number, height: number): Screen {
-  return { name, settings: { ...devices["Desktop Chrome"], viewport: { width, height } }, phone: false };
+  return {
+    name,
+    settings: { ...devices["iPad Mini"], defaultBrowserType: "chromium", viewport: { width, height } },
+    phone: false,
+  };
 }
 
 const desktop: Screen = { name: "desktop", settings: devices["Desktop Chrome"], phone: false };
