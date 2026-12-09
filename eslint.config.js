@@ -16,9 +16,11 @@ export default defineConfig(
       "visual-changes/",
     ],
   },
-  js.configs.recommended,
-  tseslint.configs.strict,
-  { rules: { complexity: ["error", 5] } },
+  {
+    files: ["**/*.{js,ts}"],
+    extends: [js.configs.recommended, tseslint.configs.strict],
+    rules: { complexity: ["error", 5] },
+  },
   {
     files: ["assets/js/**/*.ts"],
     plugins: { "baseline-js": baselineJs },
