@@ -61,6 +61,13 @@ A Bar that may only rise writes `- Ratchet: <the level it has reached>` in place
 - Checks: `site-tests/no-javascript.spec.ts`
 - Runs: Developer change only
 
+### The theme prints cleanly
+
+- Measure: Fixture site pages in Chromium at desktop in print that print the site menu, the banner, the carousel's controls or a mail form, or that don't print the address of a link leaving the site
+- Threshold: 0
+- Checks: `site-tests/print.spec.ts`
+- Runs: Developer change only
+
 ## Valid HTML
 
 ### HTML passes html-validate
