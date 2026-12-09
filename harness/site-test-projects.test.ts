@@ -103,6 +103,10 @@ describe("projectsFor", () => {
     expect(projectsRunning("no-javascript.spec.ts", "Content change")).toEqual(["Chromium desktop without JavaScript"]);
   });
 
+  test("runs the print spec only in the print project on a Developer change", () => {
+    expect(projectsRunning("print.spec.ts")).toEqual(["Chromium desktop in print"]);
+  });
+
   test("runs a Content change at desktop and the 320 phone, and without JavaScript", () => {
     const projects = projectsFor("Content change");
 

@@ -79,6 +79,7 @@ export function siteTestChangeKind(environment: Environment): ChangeKind {
 }
 
 const noJavaScriptSpec = "no-javascript.spec.ts";
+const printSpec = "print.spec.ts";
 
 function screenUse(engine: Engine, screen: Screen) {
   return {
@@ -103,11 +104,27 @@ const noJavaScriptProject: Project = {
   testIgnore: [],
 };
 
+const printProject: Project = {
+  name: "Chromium desktop in print",
+  use: screenUse(chromium, desktop),
+  testMatch: [printSpec],
+  testIgnore: [],
+};
+
+const ownProjectsByChangeKind: Record<ChangeKind, Project[]> = {
+  "Developer change": [noJavaScriptProject, printProject],
+  "Content change": [noJavaScriptProject],
+};
+
 export function projectsFor(kind: ChangeKind): Project[] {
   const screenProjects = projectsByChangeKind[kind].map(([engine, screen]) => ({
     name: `${engine.name} ${screen.name}`,
     use: screenUse(engine, screen),
-    testIgnore: [noJavaScriptSpec, ...(engine === chromium && screen === desktop ? [] : widthIndependentSpecs)],
+    testIgnore: [
+      noJavaScriptSpec,
+      printSpec,
+      ...(engine === chromium && screen === desktop ? [] : widthIndependentSpecs),
+    ],
   }));
-  return [...screenProjects, noJavaScriptProject];
+  return [...screenProjects, ...ownProjectsByChangeKind[kind]];
 }
