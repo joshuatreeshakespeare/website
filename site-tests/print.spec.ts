@@ -24,3 +24,9 @@ test("the carousel's controls don't print", async ({ page }) => {
 
   await expect(page.getByRole("button", { name: "Next photo" })).toBeHidden();
 });
+
+test("no mail form prints", async ({ page }) => {
+  await page.goto(homePage);
+
+  await expect(page.locator("form[data-mail-form]").filter({ visible: true })).toHaveCount(0);
+});

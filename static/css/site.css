@@ -1217,7 +1217,8 @@ img {
 @media print {
   .site-menu,
   .banner,
-  .carousel-controls {
+  .carousel-controls,
+  .mail-form {
     display: none;
   }
 }
