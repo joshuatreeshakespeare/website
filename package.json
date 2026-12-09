@@ -34,7 +34,7 @@
     "report:performance-changes": "bun scripts/report-performance-changes.ts",
     "make:baseline-branch": "bun scripts/make-baseline-branch.ts",
     "comment:performance-changes": "bun scripts/comment-performance-changes.ts",
-    "check": "bun run check:fast && bun run build && bun run check:links && bunx playwright install chromium && bun run test:site",
+    "check": "bun run check:fast && bun run build && bun run check:links && bunx playwright install chromium firefox webkit && bun run test:site",
     "classify:change": "bun scripts/classify-change.ts",
     "bump:pins": "bun scripts/bump-pins.ts",
     "prepare": "git config core.hooksPath hooks",
