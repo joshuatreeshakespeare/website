@@ -54,9 +54,9 @@ A Bar that may only rise writes `- Ratchet: <the level it has reached>` in place
 
 ### Features are Widely available
 
-- Measure: CSS features in the stylesheet and JavaScript features in the site's scripts that aren't Widely available, which every major browser has supported for at least 30 months, outside an `@supports` block
+- Measure: features that aren't Widely available, which every major browser has supported for at least 30 months: CSS features in the stylesheet outside an `@supports` block, JavaScript features in the site's scripts, and HTML features in the templates outside Hugo's `{{ }}`
 - Threshold: 0
-- Checks: `lint:css`, through the stylelint-plugin-use-baseline rule in `stylelint.config.js`, and `lint`, through the eslint-plugin-baseline-js rule `eslint.config.js` turns on for the scripts in assets/js
+- Checks: `lint:css`, through the stylelint-plugin-use-baseline rule in `stylelint.config.js`, and `lint`, through the eslint-plugin-baseline-js rule `eslint.config.js` turns on for the scripts in assets/js and the @html-eslint/eslint-plugin use-baseline rule it turns on for the templates in layouts; both are Fast checks, so they also run before each commit
 - Runs: Developer change only
 
 ### No sideways scroll
