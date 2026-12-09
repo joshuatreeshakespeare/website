@@ -45,6 +45,22 @@ A Bar that may only rise writes `- Ratchet: <the level it has reached>` in place
 - Checks: `site-tests/sideways-scroll.spec.ts`
 - Runs: Developer change only
 
+## Readable everywhere
+
+### Readable without JavaScript
+
+- Measure: pages of the Content site whose main content doesn't show, in Chromium at desktop with JavaScript off
+- Threshold: 0
+- Checks: `site-tests/no-javascript.spec.ts`
+- Runs: Every change
+
+### The theme works without JavaScript
+
+- Measure: pages of the Fixture site whose main content doesn't show, and failures of the site menu to open, the carousel to show its photos or a mail form to leave the browser its email, in Chromium at desktop with JavaScript off
+- Threshold: 0
+- Checks: `site-tests/no-javascript.spec.ts`
+- Runs: Developer change only
+
 ## Valid HTML
 
 ### HTML passes html-validate
