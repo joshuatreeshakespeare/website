@@ -15,45 +15,45 @@ function projectsRunning(spec: string) {
 
 describe("projectsFor", () => {
   test("flags the 320 phone project as a phone", () => {
-    expect(developerChangeProject("phone 320").use.phone).toBe(true);
+    expect(developerChangeProject("Chromium phone 320").use.phone).toBe(true);
   });
 
   test("flags the 390 phone project as a phone", () => {
-    expect(developerChangeProject("phone 390").use.phone).toBe(true);
+    expect(developerChangeProject("Chromium phone 390").use.phone).toBe(true);
   });
 
   test("flags the tablet portrait project as no phone", () => {
-    expect(developerChangeProject("tablet portrait").use.phone).toBe(false);
+    expect(developerChangeProject("Chromium tablet portrait").use.phone).toBe(false);
   });
 
   test("flags the desktop project as no phone", () => {
-    expect(developerChangeProject("desktop").use.phone).toBe(false);
+    expect(developerChangeProject("Chromium desktop").use.phone).toBe(false);
   });
 
   test("sizes the 320 phone project 320 by 568", () => {
-    expect(developerChangeProject("phone 320").use.viewport).toEqual({ width: 320, height: 568 });
+    expect(developerChangeProject("Chromium phone 320").use.viewport).toEqual({ width: 320, height: 568 });
   });
 
   test("sizes the 390 phone project 390 by 844", () => {
-    expect(developerChangeProject("phone 390").use.viewport).toEqual({ width: 390, height: 844 });
+    expect(developerChangeProject("Chromium phone 390").use.viewport).toEqual({ width: 390, height: 844 });
   });
 
   test("sizes the tablet portrait project 768 by 1024", () => {
-    expect(developerChangeProject("tablet portrait").use.viewport).toEqual({ width: 768, height: 1024 });
+    expect(developerChangeProject("Chromium tablet portrait").use.viewport).toEqual({ width: 768, height: 1024 });
   });
 
   test("sizes the tablet landscape project 1024 by 768", () => {
-    expect(developerChangeProject("tablet landscape").use.viewport).toEqual({ width: 1024, height: 768 });
+    expect(developerChangeProject("Chromium tablet landscape").use.viewport).toEqual({ width: 1024, height: 768 });
   });
 
   test("emulates a touch tablet at the tablet portrait project", () => {
-    const { isMobile, hasTouch } = developerChangeProject("tablet portrait").use;
+    const { isMobile, hasTouch } = developerChangeProject("Chromium tablet portrait").use;
 
     expect({ isMobile, hasTouch }).toEqual({ isMobile: true, hasTouch: true });
   });
 
   test("emulates a touch tablet at the tablet landscape project", () => {
-    const { isMobile, hasTouch } = developerChangeProject("tablet landscape").use;
+    const { isMobile, hasTouch } = developerChangeProject("Chromium tablet landscape").use;
 
     expect({ isMobile, hasTouch }).toEqual({ isMobile: true, hasTouch: true });
   });
@@ -65,23 +65,23 @@ describe("projectsFor", () => {
   });
 
   test("runs a width-independent spec only at desktop", () => {
-    expect(projectsRunning("valid-html.spec.ts")).toEqual(["desktop"]);
+    expect(projectsRunning("valid-html.spec.ts")).toEqual(["Chromium desktop"]);
   });
 
   test("runs a layout spec at all five screens", () => {
     expect(projectsRunning("carousel.spec.ts")).toEqual([
-      "desktop",
-      "phone 320",
-      "phone 390",
-      "tablet portrait",
-      "tablet landscape",
+      "Chromium desktop",
+      "Chromium phone 320",
+      "Chromium phone 390",
+      "Chromium tablet portrait",
+      "Chromium tablet landscape",
     ]);
   });
 
   test("runs a Content change at desktop and the 320 phone", () => {
     const projects = projectsFor("Content change");
 
-    expect(projects.map(({ name }) => name)).toEqual(["desktop", "phone 320"]);
+    expect(projects.map(({ name }) => name)).toEqual(["Chromium desktop", "Chromium phone 320"]);
   });
 });
 

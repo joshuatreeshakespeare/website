@@ -2,29 +2,43 @@ import { devices } from "@playwright/test";
 import type { ChangeKind } from "./classify-change.ts";
 import type { Environment } from "./required-environment.ts";
 
-type Screen = { name: string; settings: (typeof devices)[string]; phone: boolean };
+type Settings = (typeof devices)[string];
+type Form = "phone" | "tablet" | "desktop";
+type Screen = { name: string; form: Form; viewport: Settings["viewport"]; hasTouch: boolean };
+type Engine = { name: string; settings: Record<Form, Settings> };
 
-function phone(width: number, height: number): Screen {
-  return { name: `phone ${width}`, settings: { ...devices["Pixel 7"], viewport: { width, height } }, phone: true };
+function screen(name: string, form: Form, width: number, height: number): Screen {
+  return { name, form, viewport: { width, height }, hasTouch: form !== "desktop" };
 }
 
-function tablet(name: string, width: number, height: number): Screen {
-  return {
-    name,
-    settings: { ...devices["iPad Mini"], defaultBrowserType: "chromium", viewport: { width, height } },
-    phone: false,
-  };
-}
+const desktopViewport = devices["Desktop Chrome"].viewport;
+const desktop = screen("desktop", "desktop", desktopViewport.width, desktopViewport.height);
+const phone320 = screen("phone 320", "phone", 320, 568);
+const phone390 = screen("phone 390", "phone", 390, 844);
+const tabletPortrait = screen("tablet portrait", "tablet", 768, 1024);
+const tabletLandscape = screen("tablet landscape", "tablet", 1024, 768);
 
-const desktop: Screen = { name: "desktop", settings: devices["Desktop Chrome"], phone: false };
-const phone320 = phone(320, 568);
-const phone390 = phone(390, 844);
-const tabletPortrait = tablet("tablet portrait", 768, 1024);
-const tabletLandscape = tablet("tablet landscape", 1024, 768);
+const chromium: Engine = {
+  name: "Chromium",
+  settings: {
+    phone: devices["Pixel 7"],
+    tablet: { ...devices["iPad Mini"], defaultBrowserType: "chromium" },
+    desktop: devices["Desktop Chrome"],
+  },
+};
 
-const screensByChangeKind: Record<ChangeKind, Screen[]> = {
-  "Developer change": [desktop, phone320, phone390, tabletPortrait, tabletLandscape],
-  "Content change": [desktop, phone320],
+const projectsByChangeKind: Record<ChangeKind, [Engine, Screen][]> = {
+  "Developer change": [
+    [chromium, desktop],
+    [chromium, phone320],
+    [chromium, phone390],
+    [chromium, tabletPortrait],
+    [chromium, tabletLandscape],
+  ],
+  "Content change": [
+    [chromium, desktop],
+    [chromium, phone320],
+  ],
 };
 
 const widthIndependentSpecs = [
@@ -43,9 +57,14 @@ export function siteTestChangeKind(environment: Environment): ChangeKind {
 }
 
 export function projectsFor(kind: ChangeKind) {
-  return screensByChangeKind[kind].map((screen) => ({
-    name: screen.name,
-    use: { ...screen.settings, phone: screen.phone },
-    testIgnore: screen === desktop ? [] : widthIndependentSpecs,
+  return projectsByChangeKind[kind].map(([engine, screen]) => ({
+    name: `${engine.name} ${screen.name}`,
+    use: {
+      ...engine.settings[screen.form],
+      viewport: screen.viewport,
+      hasTouch: screen.hasTouch,
+      phone: screen.form === "phone",
+    },
+    testIgnore: engine === chromium && screen === desktop ? [] : widthIndependentSpecs,
   }));
 }
