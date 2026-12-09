@@ -46,3 +46,19 @@ test("an email link prints only its address", async ({ page }) => {
     "Sign Up Now (fixture-contact@example.org)",
   );
 });
+
+test("an email link whose text is its address prints no second address", async ({ page }) => {
+  await page.goto(homePage);
+
+  await expect(page.getByRole("contentinfo").getByRole("link", { name: /^fixture-contact/ })).toHaveAccessibleName(
+    "fixture-contact@example.org",
+  );
+});
+
+test("a contact link whose text is its address prints no second address", async ({ page }) => {
+  await page.goto(homePage);
+
+  await expect(page.getByRole("main").getByRole("link", { name: /^fixture-contact/ })).toHaveAccessibleName(
+    "fixture-contact@example.org",
+  );
+});
