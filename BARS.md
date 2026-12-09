@@ -29,6 +29,13 @@ A Bar that may only rise writes `- Ratchet: <the level it has reached>` in place
 - Checks: `site-tests/accessibility.spec.ts`
 - Runs: Developer change only
 
+### No accessibility violations in any engine at any screen
+
+- Measure: violations axe finds on each page of the Content site and the Fixture site, in Chromium, Firefox and WebKit on 320 × 568 and 390 × 844 phones, a 768 × 1024 tablet in portrait, a 1024 × 768 tablet in landscape and at desktop
+- Threshold: 0
+- Checks: `site-tests/accessibility.spec.ts`, `test:full-matrix`
+- Runs: Weekly on main
+
 ## Browsers
 
 ### No sideways scroll
@@ -44,6 +51,13 @@ A Bar that may only rise writes `- Ratchet: <the level it has reached>` in place
 - Threshold: 0
 - Checks: `site-tests/sideways-scroll.spec.ts`
 - Runs: Developer change only
+
+### No sideways scroll in any engine at any screen
+
+- Measure: pages of the Content site and the Fixture site wider than the screen, in Chromium, Firefox and WebKit on 320 × 568 and 390 × 844 phones, a 768 × 1024 tablet in portrait, a 1024 × 768 tablet in landscape and at desktop
+- Threshold: 0
+- Checks: `site-tests/sideways-scroll.spec.ts`, `test:full-matrix`
+- Runs: Weekly on main
 
 ## Readable everywhere
 
