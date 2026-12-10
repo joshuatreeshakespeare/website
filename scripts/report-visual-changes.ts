@@ -96,6 +96,7 @@ const mainPages = mainSite === "built" ? pagePathsIn(join(scratch, "main")) : []
 const servers = [serveFolder(join(scratch, "main"), mainPort), serveFolder(join(scratch, "change"), changePort)];
 const pages = await comparePages(pairPages(mainPages, pagePathsIn(join(scratch, "change"))));
 servers.forEach((server) => server.stop());
+await rm(scratch, { recursive: true, force: true });
 const intendedPages = declareIntendedChanges({
   changedPaths: await readChangedPaths(base, git),
   description: process.env.PULL_REQUEST_DESCRIPTION ?? "",
