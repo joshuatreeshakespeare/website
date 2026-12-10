@@ -26,7 +26,10 @@ export function unpackTarGz(binary: string): Unpack {
   return (fileName, file, destination) =>
     installFromScratchFolder(binary, { fileName, file, destination }, async (releaseFile, expanded) => {
       await mkdir(expanded);
-      await Bun.$`tar -xzf ${releaseFile} -C ${expanded} ${binary}`;
+      const unpacking = await Bun.$`tar -xzf ${releaseFile} -C ${expanded} ${binary}`.nothrow().quiet();
+      if (unpacking.exitCode !== 0) {
+        throw new Error(`tar couldn't unpack ${fileName}: ${unpacking.stderr.toString().trim()}`);
+      }
       return join(expanded, binary);
     });
 }

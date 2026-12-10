@@ -49,7 +49,7 @@ describe("unpackTarGz", () => {
     const destination = join(await scratchFolder("tools-"), "hugo/0.171.1");
 
     await expect(unpackTarGz("hugo")("hugo_0.171.1_linux-amd64.tar.gz", archive, destination)).rejects.toThrow(
-      "Failed with exit code",
+      "tar couldn't unpack hugo_0.171.1_linux-amd64.tar.gz",
     );
 
     expect(await Bun.file(join(destination, "hugo")).exists()).toBe(false);
@@ -69,7 +69,7 @@ describe("unpackTarGz", () => {
     const destination = join(await scratchFolder("tools-"), "hugo/0.171.1");
 
     await expect(unpackTarGz("hugo")("hugo_0.171.1_linux-amd64.tar.gz", archive, destination)).rejects.toThrow(
-      "Failed with exit code",
+      "tar couldn't unpack hugo_0.171.1_linux-amd64.tar.gz",
     );
 
     expect(await readdir(dirname(destination))).toEqual([]);
