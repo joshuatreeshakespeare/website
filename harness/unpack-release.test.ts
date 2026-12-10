@@ -1,12 +1,14 @@
 import { describe, expect, test } from "bun:test";
 import { randomBytes } from "node:crypto";
-import { mkdtemp, readdir, writeFile, mkdir } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readdir, writeFile, mkdir } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { unpackPkg, unpackTarGz } from "./unpack-release.ts";
+import { scratchFolders } from "./scratch-folders.ts";
+
+const scratchFolder = scratchFolders();
 
 async function standInReleaseFolder() {
-  const folder = await mkdtemp(join(tmpdir(), "stand-in-release-"));
+  const folder = await scratchFolder("stand-in-release-");
   await mkdir(join(folder, "root"));
   for (const name of ["hugo", "README.md", "LICENSE"]) await writeFile(join(folder, "root", name), name);
   return folder;
@@ -19,7 +21,7 @@ async function standInLinuxArchive() {
 }
 
 async function standInCutShortLinuxArchive() {
-  const folder = await mkdtemp(join(tmpdir(), "stand-in-release-"));
+  const folder = await scratchFolder("stand-in-release-");
   await writeFile(join(folder, "hugo"), randomBytes(4_000_000));
   await Bun.$`tar -czf ${folder}/release.tar.gz -C ${folder} hugo`;
   const archive = await Bun.file(join(folder, "release.tar.gz")).bytes();
@@ -35,7 +37,7 @@ async function standInMacPackage() {
 describe("unpackTarGz", () => {
   test("installs only the hugo binary from a Linux release archive", async () => {
     const archive = await standInLinuxArchive();
-    const destination = join(await mkdtemp(join(tmpdir(), "tools-")), "hugo/0.171.1");
+    const destination = join(await scratchFolder("tools-"), "hugo/0.171.1");
 
     await unpackTarGz("hugo")("hugo_0.171.1_linux-amd64.tar.gz", archive, destination);
 
@@ -44,7 +46,7 @@ describe("unpackTarGz", () => {
 
   test("installs no hugo binary from a release archive cut short", async () => {
     const archive = await standInCutShortLinuxArchive();
-    const destination = join(await mkdtemp(join(tmpdir(), "tools-")), "hugo/0.171.1");
+    const destination = join(await scratchFolder("tools-"), "hugo/0.171.1");
 
     await expect(unpackTarGz("hugo")("hugo_0.171.1_linux-amd64.tar.gz", archive, destination)).rejects.toThrow(
       "Failed with exit code",
@@ -55,7 +57,7 @@ describe("unpackTarGz", () => {
 
   test("leaves no scratch folder beside the installed version", async () => {
     const archive = await standInLinuxArchive();
-    const destination = join(await mkdtemp(join(tmpdir(), "tools-")), "hugo/0.171.1");
+    const destination = join(await scratchFolder("tools-"), "hugo/0.171.1");
 
     await unpackTarGz("hugo")("hugo_0.171.1_linux-amd64.tar.gz", archive, destination);
 
@@ -64,7 +66,7 @@ describe("unpackTarGz", () => {
 
   test("leaves no scratch folder beside the install when the archive is cut short", async () => {
     const archive = await standInCutShortLinuxArchive();
-    const destination = join(await mkdtemp(join(tmpdir(), "tools-")), "hugo/0.171.1");
+    const destination = join(await scratchFolder("tools-"), "hugo/0.171.1");
 
     await expect(unpackTarGz("hugo")("hugo_0.171.1_linux-amd64.tar.gz", archive, destination)).rejects.toThrow(
       "Failed with exit code",
@@ -77,7 +79,7 @@ describe("unpackTarGz", () => {
 describe("unpackPkg", () => {
   test.skipIf(process.platform !== "darwin")("installs only the hugo binary from a macOS release package", async () => {
     const releasePackage = await standInMacPackage();
-    const destination = join(await mkdtemp(join(tmpdir(), "tools-")), "hugo/0.171.1");
+    const destination = join(await scratchFolder("tools-"), "hugo/0.171.1");
 
     await unpackPkg("hugo")("hugo_0.171.1_darwin-universal.pkg", releasePackage, destination);
 
