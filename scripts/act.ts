@@ -1,4 +1,4 @@
-import { statfs } from "node:fs/promises";
+import { stat, statfs } from "node:fs/promises";
 import { homedir } from "node:os";
 import { dockerMissingMessage } from "../harness/docker-missing.ts";
 import { dockerDataFolder, freeSpaceRefusal } from "../harness/free-space.ts";
@@ -6,8 +6,15 @@ import { act } from "../harness/act-release.ts";
 import { dockerAnswers, removeEverythingActLeft } from "../harness/act-docker.ts";
 import { currentPlatform } from "../harness/platform.ts";
 import { pinnedBinary, pinnedVersionFile } from "../harness/pinned-binary.ts";
+import { worktreeRefusal } from "../harness/worktree-refusal.ts";
 
 const bytesNeeded = 15_000_000_000;
+
+const notCloneRefusal = worktreeRefusal({ gitIsFolder: (await stat(".git")).isDirectory() });
+if (notCloneRefusal !== undefined) {
+  console.error(notCloneRefusal);
+  process.exit(1);
+}
 
 if (!(await dockerAnswers())) {
   console.error(dockerMissingMessage(currentPlatform().os));
