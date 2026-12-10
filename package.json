@@ -19,7 +19,7 @@
     "lint:css": "stylelint --allow-empty-input \"**/*.css\"",
     "check:bun": "bun scripts/check-bun-version.ts",
     "install:missing-hugo": "bun scripts/install-missing-hugo.ts",
-    "test:unit": "bun test",
+    "test:unit": "bun scripts/test-unit.ts",
     "test:site": "playwright test",
     "test:content-site": "SITE_TEST_RUN='Content change' playwright test --grep @content-site",
     "test:full-matrix": "SITE_TEST_RUN='Weekly on main' playwright test",
