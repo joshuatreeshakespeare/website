@@ -57,19 +57,26 @@ async function emailFallback(form: Locator) {
   };
 }
 
-test("the Contact Us form leaves the browser to email the contact setting its subject and message", async ({
-  page,
-}) => {
+test("the Contact Us form leaves the browser to email the contact with the Contact Us subject", async ({ page }) => {
   await page.goto(homePage);
 
-  const fallback = await emailFallback(page.getByRole("region", { name: "Contact Us" }).locator("form"));
+  const { action, method, subject } = await emailFallback(
+    page.getByRole("region", { name: "Contact Us" }).locator("form"),
+  );
 
-  expect(fallback).toEqual({
+  expect({ action, method, subject }).toEqual({
     action: "mailto:fixture-contact@example.org",
     method: "get",
     subject: "Contact Us",
-    bodyLabel: "Message",
   });
+});
+
+test("the Contact Us form sends the visitor's message as the email's body", async ({ page }) => {
+  await page.goto(homePage);
+
+  const { bodyLabel } = await emailFallback(page.getByRole("region", { name: "Contact Us" }).locator("form"));
+
+  expect(bodyLabel).toBe("Message");
 });
 
 test("the home page's Subscribe form leaves the browser to email the contact setting the visitor's email", async ({
