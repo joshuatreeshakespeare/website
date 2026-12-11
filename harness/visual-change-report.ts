@@ -3,13 +3,13 @@ import type { PageKind } from "./page-pairs.ts";
 
 type PageOnBothSites = {
   page: string;
-  width: string;
+  screen: string;
   kind: Extract<PageKind, "on both sites">;
   changedPixels: number;
   totalPixels: number;
 };
 
-type PageOnOneSite = { page: string; width: string; kind: Exclude<PageKind, "on both sites"> };
+type PageOnOneSite = { page: string; screen: string; kind: Exclude<PageKind, "on both sites"> };
 
 export type PageComparison = PageOnBothSites | PageOnOneSite;
 
@@ -33,7 +33,7 @@ function sizeOfChange(page: PageComparison): string {
 
 function rowOf(change: MarkedVisualChange): string {
   const intended = change.intended ? "yes" : "**no**";
-  return `| \`${change.page}\` | ${change.width} | ${sizeOfChange(change)} | ${intended} |`;
+  return `| \`${change.page}\` | ${change.screen} | ${sizeOfChange(change)} | ${intended} |`;
 }
 
 function listOfChanges(visualChanges: MarkedVisualChange[]): string[] {
@@ -41,7 +41,7 @@ function listOfChanges(visualChanges: MarkedVisualChange[]): string[] {
     return ["No Visual changes."];
   }
   const fix = visualChanges.every((change) => change.intended) ? [] : ["", howToFix];
-  return ["| Page | Width | Change | Intended |", "| --- | --- | --- | --- |", ...visualChanges.map(rowOf), ...fix];
+  return ["| Page | Screen | Change | Intended |", "| --- | --- | --- | --- |", ...visualChanges.map(rowOf), ...fix];
 }
 
 function listOfUnchangedIntendedPages(pages: string[]): string[] {

@@ -15,18 +15,18 @@ function imagesIn(folder: string, images: Record<string, Buffer>): Record<string
 
 export async function comparePage(
   { page, kind }: PagePair,
-  width: string,
+  screen: string,
   { shoot, compareScreenshots }: { shoot: Shoot; compareScreenshots: CompareScreenshots },
 ): Promise<PageResult> {
-  const folder = imageFolder(page, width);
+  const folder = imageFolder(page, screen);
   if (kind !== "on both sites") {
     const side = onlySide[kind];
-    return { comparison: { page, width, kind }, images: imagesIn(folder, { [side]: await shoot(side) }) };
+    return { comparison: { page, screen, kind }, images: imagesIn(folder, { [side]: await shoot(side) }) };
   }
   const [before, after] = [await shoot("before"), await shoot("after")];
   const { changedPixels, totalPixels, difference } = compareScreenshots(before, after);
   return {
-    comparison: { page, width, kind, changedPixels, totalPixels },
+    comparison: { page, screen, kind, changedPixels, totalPixels },
     images: changedPixels > 0 ? imagesIn(folder, { before, after, difference }) : {},
   };
 }
