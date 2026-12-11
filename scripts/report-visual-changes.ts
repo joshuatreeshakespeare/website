@@ -20,7 +20,7 @@ import { pairPages, type PagePair } from "../harness/page-pairs.ts";
 import { hugo as hugoRelease } from "../harness/hugo-release.ts";
 import { pinnedBinary, pinnedVersionFile } from "../harness/pinned-binary.ts";
 import { screenshotPage } from "../harness/screenshot-page.ts";
-import { visualChangeScreens } from "../harness/site-test-projects.ts";
+import { visualChangeScreens } from "../harness/visual-change-screens.ts";
 import { formatVisualChangeReport, type MainSite, type PageComparison } from "../harness/visual-change-report.ts";
 
 const [base = "origin/main"] = process.argv.slice(2);

@@ -1,5 +1,6 @@
 import { defineConfig } from "@playwright/test";
-import { projectsFor, siteTestRun } from "./harness/site-test-projects.ts";
+import { projectsFor } from "./harness/site-test-projects.ts";
+import { siteTestRun } from "./harness/site-test-run.ts";
 import { testSites } from "./site-tests/sites.ts";
 
 export default defineConfig<{ wide: boolean }>({

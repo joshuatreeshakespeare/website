@@ -1,6 +1,6 @@
 import type { IntendedChangesMatch, MarkedVisualChange } from "./intended-changes.ts";
 import type { PageKind } from "./page-pairs.ts";
-import type { VisualChangeScreenName } from "./site-test-projects.ts";
+import type { VisualChangeScreenName } from "./visual-change-screens.ts";
 
 type PageOnBothSites = {
   page: string;

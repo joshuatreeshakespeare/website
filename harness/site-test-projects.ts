@@ -1,63 +1,21 @@
-import { devices } from "@playwright/test";
 import type { ChangeKind } from "./classify-change.ts";
-import { oneOf } from "./one-of.ts";
-import type { Environment } from "./required-environment.ts";
+import {
+  chromium,
+  desktop,
+  everyEngine,
+  everyScreen,
+  firefox,
+  letterPage,
+  phone320,
+  phone390,
+  screenSettings,
+  tabletLandscape,
+  tabletPortrait,
+  webkit,
+  type Engine,
+  type Screen,
+} from "./site-test-screens.ts";
 import { wideFrom } from "./width-breakpoint.ts";
-
-type Settings = (typeof devices)[string];
-type Form = "phone" | "tablet" | "desktop";
-type Screen<Name extends string = string> = {
-  name: Name;
-  form: Form;
-  viewport: Settings["viewport"];
-  hasTouch: boolean;
-};
-type Engine = { name: string; settings: Record<Form, Settings>; screenNames?: Map<Screen, string> };
-
-function screen<Name extends string>(name: Name, form: Form, width: number, height: number): Screen<Name> {
-  return { name, form, viewport: { width, height }, hasTouch: form !== "desktop" };
-}
-
-const desktopViewport = devices["Desktop Chrome"].viewport;
-const desktop = screen("desktop", "desktop", desktopViewport.width, desktopViewport.height);
-const phone320 = screen("phone 320", "phone", 320, 568);
-const phone390 = screen("phone 390", "phone", 390, 844);
-const tabletPortrait = screen("tablet portrait", "tablet", 768, 1024);
-const tabletLandscape = screen("tablet landscape", "tablet", 1024, 768);
-const letterPage = screen("Letter page", "desktop", 816, 1056);
-
-const chromium: Engine = {
-  name: "Chromium",
-  settings: {
-    phone: devices["Pixel 7"],
-    tablet: devices["Galaxy Tab S9"],
-    desktop: devices["Desktop Chrome"],
-  },
-};
-
-const firefox: Engine = {
-  name: "Firefox",
-  settings: {
-    phone: devices["Desktop Firefox"],
-    tablet: devices["Desktop Firefox"],
-    desktop: devices["Desktop Firefox"],
-  },
-  screenNames: new Map<Screen, string>([
-    [phone320, "narrow 320"],
-    [phone390, "narrow 390"],
-  ]),
-};
-
-const webkit: Engine = {
-  name: "WebKit",
-  settings: {
-    phone: devices["iPhone SE"],
-    tablet: devices["iPad Mini"],
-    desktop: devices["Desktop Safari"],
-  },
-};
-
-const everyScreen = [desktop, phone320, phone390, tabletPortrait, tabletLandscape];
 
 const widthIndependentSpecs = [
   "valid-html.spec.ts",
@@ -75,20 +33,9 @@ function runsWidthIndependentSpecs(engine: Engine, screen: Screen): boolean {
 const noJavaScriptSpec = "no-javascript.spec.ts";
 const printSpec = "print.spec.ts";
 
-function screenSettings(engine: Engine, screen: Screen): Settings {
-  return { ...engine.settings[screen.form], viewport: screen.viewport, hasTouch: screen.hasTouch };
-}
-
 function screenUse(engine: Engine, screen: Screen) {
   return { ...screenSettings(engine, screen), wide: screen.viewport.width >= wideFrom };
 }
-
-export const visualChangeScreens = {
-  engine: chromium.name,
-  screens: [phone320, desktop].map((screen) => ({ name: screen.name, settings: screenSettings(chromium, screen) })),
-};
-
-export type VisualChangeScreenName = (typeof visualChangeScreens.screens)[number]["name"];
 
 type Project = {
   name: string;
@@ -143,7 +90,7 @@ const projectsByRun = {
   ],
   "Content change": [screenProject(chromium, desktop), screenProject(chromium, phone320), ...noJavaScriptProjects],
   "Weekly on main": [
-    ...[chromium, firefox, webkit].flatMap((engine) => everyScreen.map((screen) => screenProject(engine, screen))),
+    ...everyEngine.flatMap((engine) => everyScreen.map((screen) => screenProject(engine, screen))),
     ...noJavaScriptProjects,
     printProject,
   ],
@@ -151,19 +98,7 @@ const projectsByRun = {
 
 export type SiteTestRun = keyof typeof projectsByRun;
 
-const siteTestRuns = Object.keys(projectsByRun);
-
-function isSiteTestRun(run: string): run is SiteTestRun {
-  return siteTestRuns.includes(run);
-}
-
-export function siteTestRun(environment: Environment): SiteTestRun {
-  const run = environment.SITE_TEST_RUN ?? "Developer change";
-  if (!isSiteTestRun(run)) {
-    throw new Error(`SITE_TEST_RUN is "${run}", which isn't ${oneOf(siteTestRuns.map((run) => `"${run}"`))}`);
-  }
-  return run;
-}
+export const siteTestRuns = Object.keys(projectsByRun);
 
 export function projectsFor(run: SiteTestRun): Project[] {
   return projectsByRun[run];
