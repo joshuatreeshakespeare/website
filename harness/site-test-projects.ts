@@ -35,7 +35,10 @@ const firefox: Engine = {
     tablet: devices["Desktop Firefox"],
     desktop: devices["Desktop Firefox"],
   },
-  screenNames: new Map([[phone320, "narrow"]]),
+  screenNames: new Map([
+    [phone320, "narrow 320"],
+    [phone390, "narrow 390"],
+  ]),
 };
 
 const webkit: Engine = {

@@ -73,7 +73,7 @@ describe("projectsFor", () => {
   });
 
   test("runs Firefox at desktop and narrow", () => {
-    expect(developerChangeProjectsIn("firefox")).toEqual(["Firefox desktop", "Firefox narrow"]);
+    expect(developerChangeProjectsIn("firefox")).toEqual(["Firefox desktop", "Firefox narrow 320"]);
   });
 
   test("runs WebKit at desktop and the 320 phone", () => {
@@ -92,7 +92,7 @@ describe("projectsFor", () => {
       "Chromium tablet portrait",
       "Chromium tablet landscape",
       "Firefox desktop",
-      "Firefox narrow",
+      "Firefox narrow 320",
       "WebKit desktop",
       "WebKit phone 320",
     ]);
@@ -138,8 +138,8 @@ describe("projectsFor", () => {
       "Chromium tablet portrait",
       "Chromium tablet landscape",
       "Firefox desktop",
-      "Firefox narrow",
-      "Firefox phone 390",
+      "Firefox narrow 320",
+      "Firefox narrow 390",
       "Firefox tablet portrait",
       "Firefox tablet landscape",
       "WebKit desktop",
