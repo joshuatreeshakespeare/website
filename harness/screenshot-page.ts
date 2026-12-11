@@ -18,10 +18,12 @@ export async function finishLoading(page: Page): Promise<void> {
 
 export async function screenshotPage(browser: Browser, screen: BrowserContextOptions, url: string): Promise<Buffer> {
   const context = await browser.newContext(screen);
-  const page = await context.newPage();
-  await page.goto(url, { waitUntil: "networkidle" });
-  await finishLoading(page);
-  const screenshot = await page.screenshot({ fullPage: true, animations: "disabled" });
-  await context.close();
-  return screenshot;
+  try {
+    const page = await context.newPage();
+    await page.goto(url, { waitUntil: "networkidle" });
+    await finishLoading(page);
+    return await page.screenshot({ fullPage: true, animations: "disabled" });
+  } finally {
+    await context.close();
+  }
 }

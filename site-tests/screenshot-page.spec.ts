@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { finishLoading } from "../harness/screenshot-page.ts";
+import { finishLoading, screenshotPage } from "../harness/screenshot-page.ts";
 import { unsearchableSite } from "./sites.ts";
 
 test("finishing loading a page loads an image it defers loading lazily", async ({ page }) => {
@@ -22,4 +22,12 @@ test("finishing loading a page settles on a broken image it defers loading lazil
   await finishLoading(page);
 
   expect(await page.locator("img").evaluate((image: HTMLImageElement) => image.complete)).toBe(true);
+});
+
+test("shooting a page that fails to load leaves no browser context open", async ({ browser }) => {
+  const openContexts = browser.contexts().length;
+
+  await expect(screenshotPage(browser, {}, "http://127.0.0.1:1/")).rejects.toThrow();
+
+  expect(browser.contexts()).toHaveLength(openContexts);
 });
