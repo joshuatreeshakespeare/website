@@ -56,30 +56,7 @@ const webkit: Engine = {
   },
 };
 
-export type SiteTestRun = ChangeKind | "Weekly on main";
-
 const everyScreen = [desktop, phone320, phone390, tabletPortrait, tabletLandscape];
-
-const projectsByRun: Record<SiteTestRun, [Engine, Screen][]> = {
-  "Developer change": [
-    [chromium, desktop],
-    [chromium, phone320],
-    [chromium, phone390],
-    [chromium, tabletPortrait],
-    [chromium, tabletLandscape],
-    [firefox, desktop],
-    [firefox, phone320],
-    [webkit, desktop],
-    [webkit, phone320],
-  ],
-  "Content change": [
-    [chromium, desktop],
-    [chromium, phone320],
-  ],
-  "Weekly on main": [chromium, firefox, webkit].flatMap((engine) =>
-    everyScreen.map((screen): [Engine, Screen] => [engine, screen]),
-  ),
-};
 
 const widthIndependentSpecs = [
   "valid-html.spec.ts",
@@ -92,20 +69,6 @@ const widthIndependentSpecsRunAt = { engine: chromium, screen: phone320 };
 
 function runsWidthIndependentSpecs(engine: Engine, screen: Screen): boolean {
   return engine === widthIndependentSpecsRunAt.engine && screen === widthIndependentSpecsRunAt.screen;
-}
-
-const siteTestRuns: SiteTestRun[] = ["Developer change", "Content change", "Weekly on main"];
-
-function isSiteTestRun(run: string): run is SiteTestRun {
-  return (siteTestRuns as string[]).includes(run);
-}
-
-export function siteTestRun(environment: Environment): SiteTestRun {
-  const run = environment.SITE_TEST_RUN ?? "Developer change";
-  if (!isSiteTestRun(run)) {
-    throw new Error(`SITE_TEST_RUN is "${run}", which isn't "Developer change", "Content change" or "Weekly on main"`);
-  }
-  return run;
 }
 
 const noJavaScriptSpec = "no-javascript.spec.ts";
@@ -133,6 +96,18 @@ type Project = {
   testIgnore: string[];
 };
 
+function screenProject(engine: Engine, screen: Screen): Project {
+  return {
+    name: `${engine.name} ${engine.screenNames?.get(screen) ?? screen.name}`,
+    use: screenUse(engine, screen),
+    testIgnore: [
+      noJavaScriptSpec,
+      printSpec,
+      ...(runsWidthIndependentSpecs(engine, screen) ? [] : widthIndependentSpecs),
+    ],
+  };
+}
+
 function noJavaScriptProject(screen: Screen): Project {
   return {
     name: `Chromium ${screen.name} without JavaScript`,
@@ -151,21 +126,48 @@ const printProject: Project = {
   testIgnore: [],
 };
 
-const ownProjectsByRun: Record<SiteTestRun, Project[]> = {
-  "Developer change": [...noJavaScriptProjects, printProject],
-  "Content change": noJavaScriptProjects,
-  "Weekly on main": [...noJavaScriptProjects, printProject],
-};
+const projectsByRun = {
+  "Developer change": [
+    screenProject(chromium, desktop),
+    screenProject(chromium, phone320),
+    screenProject(chromium, phone390),
+    screenProject(chromium, tabletPortrait),
+    screenProject(chromium, tabletLandscape),
+    screenProject(firefox, desktop),
+    screenProject(firefox, phone320),
+    screenProject(webkit, desktop),
+    screenProject(webkit, phone320),
+    ...noJavaScriptProjects,
+    printProject,
+  ],
+  "Content change": [screenProject(chromium, desktop), screenProject(chromium, phone320), ...noJavaScriptProjects],
+  "Weekly on main": [
+    ...[chromium, firefox, webkit].flatMap((engine) => everyScreen.map((screen) => screenProject(engine, screen))),
+    ...noJavaScriptProjects,
+    printProject,
+  ],
+} satisfies Record<ChangeKind, Project[]> & Record<string, Project[]>;
+
+export type SiteTestRun = keyof typeof projectsByRun;
+
+const siteTestRuns = Object.keys(projectsByRun);
+
+function isSiteTestRun(run: string): run is SiteTestRun {
+  return siteTestRuns.includes(run);
+}
+
+const quotedSiteTestRuns = new Intl.ListFormat("en-GB", { type: "disjunction" }).format(
+  siteTestRuns.map((run) => `"${run}"`),
+);
+
+export function siteTestRun(environment: Environment): SiteTestRun {
+  const run = environment.SITE_TEST_RUN ?? "Developer change";
+  if (!isSiteTestRun(run)) {
+    throw new Error(`SITE_TEST_RUN is "${run}", which isn't ${quotedSiteTestRuns}`);
+  }
+  return run;
+}
 
 export function projectsFor(run: SiteTestRun): Project[] {
-  const screenProjects = projectsByRun[run].map(([engine, screen]) => ({
-    name: `${engine.name} ${engine.screenNames?.get(screen) ?? screen.name}`,
-    use: screenUse(engine, screen),
-    testIgnore: [
-      noJavaScriptSpec,
-      printSpec,
-      ...(runsWidthIndependentSpecs(engine, screen) ? [] : widthIndependentSpecs),
-    ],
-  }));
-  return [...screenProjects, ...ownProjectsByRun[run]];
+  return projectsByRun[run];
 }
