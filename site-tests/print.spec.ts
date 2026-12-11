@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { unsearchableSite } from "./sites.ts";
+import { unsearchableSite, workshopPage } from "./sites.ts";
 
 const homePage = unsearchableSite.url;
 
@@ -20,7 +20,7 @@ test("the banner doesn't print", async ({ page }) => {
 });
 
 test("the carousel's controls don't print", async ({ page }) => {
-  await page.goto(new URL("workshop/", homePage).href);
+  await page.goto(workshopPage);
 
   await expect(page.getByRole("button", { name: "Next photo" })).toBeHidden();
 });
@@ -64,13 +64,13 @@ test("a contact link whose text is its address prints no second address", async 
 });
 
 test("the carousel's thumbnails don't print", async ({ page }) => {
-  await page.goto(new URL("workshop/", homePage).href);
+  await page.goto(workshopPage);
 
   await expect(page.getByRole("link", { name: "The first fixture photo" })).toBeHidden();
 });
 
 test("the carousel's photo prints", async ({ page }) => {
-  await page.goto(new URL("workshop/", homePage).href);
+  await page.goto(workshopPage);
 
   await expect(page.getByRole("list", { name: "Photos" }).getByAltText("The first fixture photo")).toBeVisible();
 });

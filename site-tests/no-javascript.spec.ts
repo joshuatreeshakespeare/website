@@ -1,7 +1,7 @@
 import { expect, type Locator } from "@playwright/test";
 import { pageUrl } from "../harness/page-paths.ts";
 import { goToThirdPhoto } from "./carousel-steps.ts";
-import { builtPagePaths, pageJudgedTestSites, siteTag, unsearchableSite } from "./sites.ts";
+import { builtPagePaths, pageJudgedTestSites, siteTag, unsearchableSite, workshopPage } from "./sites.ts";
 import { test } from "./width-test.ts";
 
 for (const site of pageJudgedTestSites) {
@@ -25,8 +25,6 @@ test("the site menu opens", async ({ page }) => {
 
   await expect(page.getByRole("navigation", { name: "Site" }).getByRole("link", { name: "About" })).toBeVisible();
 });
-
-const workshopPage = new URL("workshop/", homePage).href;
 
 test("the carousel shows its first photo", async ({ page }) => {
   await page.goto(workshopPage);

@@ -1,9 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 import { goToThirdPhoto } from "./carousel-steps.ts";
 import { test } from "./width-test.ts";
-import { unsearchableSite } from "./sites.ts";
-
-const workshopPage = new URL("workshop/", unsearchableSite.url).href;
+import { workshopPage } from "./sites.ts";
 
 function currentPhoto(page: Page) {
   return page.locator('[aria-current="true"] img');

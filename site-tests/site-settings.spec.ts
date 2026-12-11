@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { unsearchableSite } from "./sites.ts";
+import { unsearchableSite, workshopPage } from "./sites.ts";
 
 test("every Facebook link on the home page goes to the Facebook setting", async ({ page }) => {
   await page.goto(unsearchableSite.url);
@@ -36,7 +36,7 @@ test("every Donate link goes to the donate setting", async ({ page }) => {
 });
 
 test("the Workshop page's Zeffy link goes to the zeffy setting", async ({ page }) => {
-  await page.goto(new URL("workshop/", unsearchableSite.url).href);
+  await page.goto(workshopPage);
 
   await expect(page.getByRole("link", { name: "zeffy.com" })).toHaveAttribute(
     "href",
