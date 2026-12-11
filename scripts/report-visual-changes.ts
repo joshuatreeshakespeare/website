@@ -82,6 +82,28 @@ async function comparePages(pairs: PagePair[]): Promise<PageComparison[]> {
   return comparisons;
 }
 
+async function serveAndComparePages(scratch: string, mainSite: MainSite): Promise<PageComparison[]> {
+  const mainPages = mainSite === "built" ? pagePathsIn(join(scratch, "main")) : [];
+  const servers = [serveFolder(join(scratch, "main"), mainPort), serveFolder(join(scratch, "change"), changePort)];
+  try {
+    return await comparePages(pairPages(mainPages, pagePathsIn(join(scratch, "change"))));
+  } finally {
+    servers.forEach((server) => server.stop());
+  }
+}
+
+async function buildAndComparePages() {
+  const scratch = await mkdtemp(join(tmpdir(), "visual-changes-"));
+  try {
+    const { mainSite, listedPages: mainListedPages } = await buildMain(scratch);
+    const changeListedPages = await buildChange(scratch);
+    const pages = await serveAndComparePages(scratch, mainSite);
+    return { mainSite, mainListedPages, changeListedPages, pages };
+  } finally {
+    await rm(scratch, { recursive: true, force: true });
+  }
+}
+
 async function publishReport(report: string): Promise<void> {
   console.log(report);
   await Bun.write(join(reportFolder, "report.md"), `${report}\n`);
@@ -91,14 +113,7 @@ async function publishReport(report: string): Promise<void> {
 }
 
 await rm(reportFolder, { recursive: true, force: true });
-const scratch = await mkdtemp(join(tmpdir(), "visual-changes-"));
-const { mainSite, listedPages: mainListedPages } = await buildMain(scratch);
-const changeListedPages = await buildChange(scratch);
-const mainPages = mainSite === "built" ? pagePathsIn(join(scratch, "main")) : [];
-const servers = [serveFolder(join(scratch, "main"), mainPort), serveFolder(join(scratch, "change"), changePort)];
-const pages = await comparePages(pairPages(mainPages, pagePathsIn(join(scratch, "change"))));
-servers.forEach((server) => server.stop());
-await rm(scratch, { recursive: true, force: true });
+const { mainSite, mainListedPages, changeListedPages, pages } = await buildAndComparePages();
 const intendedPages = declareIntendedChanges({
   changedPaths: await readChangedPaths(base, git),
   description: process.env.PULL_REQUEST_DESCRIPTION ?? "",
