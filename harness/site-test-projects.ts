@@ -137,7 +137,7 @@ export function projectsFor(run: SiteTestRun): Project[] {
     testIgnore: [
       noJavaScriptSpec,
       printSpec,
-      ...(engine === chromium && screen === desktop ? [] : widthIndependentSpecs),
+      ...(engine === chromium && screen === phone320 ? [] : widthIndependentSpecs),
     ],
   }));
   return [...screenProjects, ...ownProjectsByRun[run]];

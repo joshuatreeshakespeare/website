@@ -72,8 +72,8 @@ describe("projectsFor", () => {
     expect(developerChangeProjectsIn("webkit")).toEqual(["WebKit desktop", "WebKit phone 320"]);
   });
 
-  test("runs a width-independent spec only in Chromium at desktop", () => {
-    expect(projectsRunning("valid-html.spec.ts")).toEqual(["Chromium desktop"]);
+  test("runs a width-independent spec only in Chromium at the 320 phone", () => {
+    expect(projectsRunning("valid-html.spec.ts")).toEqual(["Chromium phone 320"]);
   });
 
   test("runs a layout spec in all nine projects", () => {
@@ -140,8 +140,12 @@ describe("projectsFor", () => {
     ]);
   });
 
-  test("runs a width-independent spec weekly on main only in Chromium at desktop", () => {
-    expect(projectsRunning("valid-html.spec.ts", "Weekly on main")).toEqual(["Chromium desktop"]);
+  test("runs a width-independent spec weekly on main only in Chromium at the 320 phone", () => {
+    expect(projectsRunning("valid-html.spec.ts", "Weekly on main")).toEqual(["Chromium phone 320"]);
+  });
+
+  test("runs a width-independent spec on a Content change only in Chromium at the 320 phone", () => {
+    expect(projectsRunning("valid-html.spec.ts", "Content change")).toEqual(["Chromium phone 320"]);
   });
 });
 
