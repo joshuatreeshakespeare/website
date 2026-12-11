@@ -12,7 +12,7 @@ Settings on GitHub that shape how this repo works but aren't in its files. Befor
 ## The repo
 
 - **`Protect main`**, a ruleset, blocks deleting or force-pushing `main` and requires a pull request whose `checks` status passed, with no approvals (`gh api repos/joshuatreeshakespeare/website/rulesets`).
-- **Pull requests merge with a merge commit.** Squash and rebase are allowed, but every change since the first commit reached `main` through a merge commit. Merged branches aren't deleted automatically.
+- **Pull requests merge with a merge commit.** Squash and rebase are allowed, but every change since the first commit reached `main` through a merge commit. Merged branches are deleted automatically (`gh api repos/joshuatreeshakespeare/website --jq .delete_branch_on_merge`), so a pull request stacked on another retargets to `main` when the one beneath it merges.
 - **Editing a pull request's description re-runs `checks`**, because its Intended changes section lives there. Write the description, including every `Closes #…` line, in one edit instead of several.
 
 ## Watching a run
