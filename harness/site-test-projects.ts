@@ -87,6 +87,12 @@ const widthIndependentSpecs = [
   "change-preview.spec.ts",
 ];
 
+const widthIndependentSpecsRunAt = { engine: chromium, screen: phone320 };
+
+function runsWidthIndependentSpecs(engine: Engine, screen: Screen): boolean {
+  return engine === widthIndependentSpecsRunAt.engine && screen === widthIndependentSpecsRunAt.screen;
+}
+
 const siteTestRuns: SiteTestRun[] = ["Developer change", "Content change", "Weekly on main"];
 
 function isSiteTestRun(run: string): run is SiteTestRun {
@@ -159,7 +165,7 @@ export function projectsFor(run: SiteTestRun): Project[] {
     testIgnore: [
       noJavaScriptSpec,
       printSpec,
-      ...(engine === chromium && screen === phone320 ? [] : widthIndependentSpecs),
+      ...(runsWidthIndependentSpecs(engine, screen) ? [] : widthIndependentSpecs),
     ],
   }));
   return [...screenProjects, ...ownProjectsByRun[run]];
