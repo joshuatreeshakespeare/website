@@ -45,6 +45,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
+    "@csstools/media-query-list-parser": "^5.0.3",
     "@eslint/js": "^10.0.1",
     "@html-eslint/eslint-plugin": "0.69.0",
     "@html-eslint/parser": "0.69.0",
