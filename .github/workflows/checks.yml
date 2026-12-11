@@ -77,7 +77,9 @@ jobs:
           bun-version-file: .bun-version
       - run: bun install --frozen-lockfile
       - name: List the browsers the site-test run needs
-        run: echo "BROWSERS=$(bun run --silent list:site-test-browsers)" >> "$GITHUB_ENV"
+        run: |
+          browsers=$(bun run --silent list:site-test-browsers)
+          echo "BROWSERS=$browsers" >> "$GITHUB_ENV"
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .tools
