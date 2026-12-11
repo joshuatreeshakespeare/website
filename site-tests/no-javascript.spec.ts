@@ -1,4 +1,4 @@
-import { expect, type Locator } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 import { pageUrl } from "../harness/page-paths.ts";
 import { goToThirdPhoto } from "./carousel-steps.ts";
 import { builtPagePaths, pageJudgedTestSites, siteTag, unsearchableSite, workshopPage } from "./sites.ts";
@@ -55,69 +55,57 @@ async function emailFallback(form: Locator) {
   };
 }
 
-test("the Contact Us form leaves the browser to email the contact with the Contact Us subject", async ({ page }) => {
-  await page.goto(homePage);
-
-  const { action, method, subject } = await emailFallback(
-    page.getByRole("region", { name: "Contact Us" }).locator("form"),
-  );
-
-  expect({ action, method, subject }).toEqual({
-    action: "mailto:fixture-contact@example.org",
-    method: "get",
+const mailForms = [
+  {
+    name: "the Contact Us form",
+    page: homePage,
+    form: (page: Page) => page.getByRole("region", { name: "Contact Us" }).locator("form"),
     subject: "Contact Us",
-  });
-});
-
-test("the Contact Us form sends the visitor's message as the email's body", async ({ page }) => {
-  await page.goto(homePage);
-
-  const { bodyLabel } = await emailFallback(page.getByRole("region", { name: "Contact Us" }).locator("form"));
-
-  expect(bodyLabel).toBe("Message");
-});
-
-test("the home page's Subscribe form leaves the browser to email the contact setting the visitor's email", async ({
-  page,
-}) => {
-  await page.goto(homePage);
-
-  const fallback = await emailFallback(page.getByRole("region", { name: "Subscribe" }).locator("form"));
-
-  expect(fallback).toEqual({
-    action: "mailto:fixture-contact@example.org",
-    method: "get",
+    bodyLabel: "Message",
+  },
+  {
+    name: "the home page's Subscribe form",
+    page: homePage,
+    form: (page: Page) => page.getByRole("region", { name: "Subscribe" }).locator("form"),
     subject: "Subscribe",
     bodyLabel: "Email",
-  });
-});
-
-test("the Subscribe page's form leaves the browser to email the contact setting the visitor's email", async ({
-  page,
-}) => {
-  await page.goto(new URL("subscribe/", homePage).href);
-
-  const fallback = await emailFallback(page.getByRole("main").locator("form"));
-
-  expect(fallback).toEqual({
-    action: "mailto:fixture-contact@example.org",
-    method: "get",
+  },
+  {
+    name: "the Subscribe page's form",
+    page: new URL("subscribe/", homePage).href,
+    form: (page: Page) => page.getByRole("main").locator("form"),
     subject: "Subscribe",
     bodyLabel: "Email",
-  });
-});
-
-test("the auditions page's form leaves the browser to email the contact setting about audition info", async ({
-  page,
-}) => {
-  await page.goto(new URL("romeo-%26-juliet-auditions", homePage).href);
-
-  const fallback = await emailFallback(page.getByRole("main").locator("form"));
-
-  expect(fallback).toEqual({
-    action: "mailto:fixture-contact@example.org",
-    method: "get",
+  },
+  {
+    name: "the auditions page's form",
+    page: new URL("romeo-%26-juliet-auditions", homePage).href,
+    form: (page: Page) => page.getByRole("main").locator("form"),
     subject: "Sign Up for Audition Info",
     bodyLabel: "Message",
+  },
+];
+
+for (const mailForm of mailForms) {
+  test(`${mailForm.name} leaves the browser to email the contact with the ${mailForm.subject} subject`, async ({
+    page,
+  }) => {
+    await page.goto(mailForm.page);
+
+    const { action, method, subject } = await emailFallback(mailForm.form(page));
+
+    expect({ action, method, subject }).toEqual({
+      action: "mailto:fixture-contact@example.org",
+      method: "get",
+      subject: mailForm.subject,
+    });
   });
-});
+
+  test(`${mailForm.name} sends its ${mailForm.bodyLabel} field as the email's body`, async ({ page }) => {
+    await page.goto(mailForm.page);
+
+    const { bodyLabel } = await emailFallback(mailForm.form(page));
+
+    expect(bodyLabel).toBe(mailForm.bodyLabel);
+  });
+}
