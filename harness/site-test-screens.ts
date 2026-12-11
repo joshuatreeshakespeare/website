@@ -1,17 +1,17 @@
 import { devices } from "@playwright/test";
 
-export type Settings = (typeof devices)[string];
-type Form = "phone" | "tablet" | "desktop";
+export type DeviceSettings = (typeof devices)[string];
+type DeviceKind = "phone" | "tablet" | "desktop";
 export type Screen<Name extends string = string> = {
   name: Name;
-  form: Form;
-  viewport: Settings["viewport"];
+  kind: DeviceKind;
+  viewport: DeviceSettings["viewport"];
   hasTouch: boolean;
 };
-export type Engine = { name: string; settings: Record<Form, Settings>; screenNames?: Map<Screen, string> };
+export type Engine = { name: string; settings: Record<DeviceKind, DeviceSettings>; screenNames?: Map<Screen, string> };
 
-function screen<Name extends string>(name: Name, form: Form, width: number, height: number): Screen<Name> {
-  return { name, form, viewport: { width, height }, hasTouch: form !== "desktop" };
+function screen<Name extends string>(name: Name, kind: DeviceKind, width: number, height: number): Screen<Name> {
+  return { name, kind, viewport: { width, height }, hasTouch: kind !== "desktop" };
 }
 
 const desktopViewport = devices["Desktop Chrome"].viewport;
@@ -57,6 +57,6 @@ export const webkit: Engine = {
 
 export const everyEngine = [chromium, firefox, webkit];
 
-export function screenSettings(engine: Engine, screen: Screen): Settings {
-  return { ...engine.settings[screen.form], viewport: screen.viewport, hasTouch: screen.hasTouch };
+export function screenSettings(engine: Engine, screen: Screen): DeviceSettings {
+  return { ...engine.settings[screen.kind], viewport: screen.viewport, hasTouch: screen.hasTouch };
 }
