@@ -1,16 +1,15 @@
 import type { IntendedChangesMatch, MarkedVisualChange } from "./intended-changes.ts";
 import type { PageKind } from "./page-pairs.ts";
-import type { ScreenWidth } from "./visual-change-screens.ts";
 
 type PageOnBothSites = {
   page: string;
-  width: ScreenWidth;
+  width: string;
   kind: Extract<PageKind, "on both sites">;
   changedPixels: number;
   totalPixels: number;
 };
 
-type PageOnOneSite = { page: string; width: ScreenWidth; kind: Exclude<PageKind, "on both sites"> };
+type PageOnOneSite = { page: string; width: string; kind: Exclude<PageKind, "on both sites"> };
 
 export type PageComparison = PageOnBothSites | PageOnOneSite;
 

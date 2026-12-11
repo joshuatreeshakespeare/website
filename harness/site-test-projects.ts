@@ -101,14 +101,18 @@ const wideFrom = 768;
 const noJavaScriptSpec = "no-javascript.spec.ts";
 const printSpec = "print.spec.ts";
 
-function screenUse(engine: Engine, screen: Screen) {
-  return {
-    ...engine.settings[screen.form],
-    viewport: screen.viewport,
-    hasTouch: screen.hasTouch,
-    wide: screen.viewport.width >= wideFrom,
-  };
+function screenSettings(engine: Engine, screen: Screen): Settings {
+  return { ...engine.settings[screen.form], viewport: screen.viewport, hasTouch: screen.hasTouch };
 }
+
+function screenUse(engine: Engine, screen: Screen) {
+  return { ...screenSettings(engine, screen), wide: screen.viewport.width >= wideFrom };
+}
+
+export const visualChangeScreens = {
+  engine: chromium.name,
+  screens: [phone320, desktop].map((screen) => ({ name: screen.name, settings: screenSettings(chromium, screen) })),
+};
 
 type Project = {
   name: string;
