@@ -15,3 +15,7 @@ function failingIn(suite: JSONReportSuite, path: string[]): FailingSiteTest[] {
 export function failingSiteTests(report: JSONReport): FailingSiteTest[] {
   return report.suites.flatMap((suite) => failingIn(suite, []));
 }
+
+export function siteTestRunErrors(report: JSONReport): string[] {
+  return report.errors.map(({ message }) => String(message).replace(/\n[\s\S]*/, ""));
+}

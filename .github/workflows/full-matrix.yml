@@ -70,6 +70,8 @@ jobs:
           pattern: full-matrix-report-*
           path: full-matrix-reports/
           merge-multiple: true
-      - run: bun run report:full-matrix-failure "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" full-matrix-reports/*.json
+      - run: |
+          shopt -s nullglob
+          bun run report:full-matrix-failure "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" full-matrix-reports/*.json
         env:
           GH_TOKEN: ${{ github.token }}

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import type { JSONReport } from "@playwright/test/reporter";
-import { failingSiteTests } from "./failing-site-tests.ts";
+import { failingSiteTests, siteTestRunErrors } from "./failing-site-tests.ts";
 
 type Status = "skipped" | "expected" | "unexpected" | "flaky";
 
@@ -41,5 +41,20 @@ describe("failingSiteTests", () => {
       { project: "WebKit phone 390", test: "accessibility.spec.ts › Content site's / passes axe" },
       { project: "Chromium Letter page in print", test: "print.spec.ts › the carousel › prints its photo" },
     ]);
+  });
+});
+
+describe("siteTestRunErrors", () => {
+  test("names each error outside any test by its message's first line", () => {
+    const errorReport = {
+      suites: [],
+      errors: [
+        { message: "Error: Process from config.webServer was not able to start. Exit code: 1\n    at stack line" },
+      ],
+    } as unknown as JSONReport;
+
+    const errors = siteTestRunErrors(errorReport);
+
+    expect(errors).toEqual(["Error: Process from config.webServer was not able to start. Exit code: 1"]);
   });
 });
