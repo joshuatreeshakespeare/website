@@ -14,8 +14,9 @@
     {{- end }}
   </head>
   <body>
+    <a class="skip-link visually-hidden" href="#main">Skip to main content</a>
     {{ partial "header.html" . }}
-    <main>
+    <main id="main">
       {{- partial "banner.html" . }}
       {{ block "main" . }}{{ end }}
     </main>
