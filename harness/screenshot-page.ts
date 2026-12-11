@@ -6,7 +6,11 @@ export async function finishLoading(page: Page): Promise<void> {
     await Promise.all(
       [...document.images].map((image) => {
         image.loading = "eager";
-        return image.decode();
+        return new Promise((settle) => {
+          if (image.complete) settle(image);
+          image.addEventListener("load", settle);
+          image.addEventListener("error", settle);
+        });
       }),
     );
   });

@@ -12,3 +12,14 @@ test("finishing loading a page loads an image it defers loading lazily", async (
 
   expect(await page.locator("img").evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
 });
+
+test("finishing loading a page settles on a broken image it defers loading lazily", async ({ page }) => {
+  await page.goto(unsearchableSite.url);
+  await page.setContent(
+    `<div style="height: 20000px"></div><img src="${unsearchableSite.url}no-such-image.jpg" loading="lazy" alt="">`,
+  );
+
+  await finishLoading(page);
+
+  expect(await page.locator("img").evaluate((image: HTMLImageElement) => image.complete)).toBe(true);
+});
