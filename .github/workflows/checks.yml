@@ -67,7 +67,7 @@ jobs:
       matrix:
         shard: [1, 2]
     env:
-      BROWSERS: ${{ needs.fast.outputs.kind == 'Content change' && 'chromium' || 'chromium firefox webkit' }}
+      SITE_TEST_RUN: ${{ needs.fast.outputs.kind }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -76,6 +76,8 @@ jobs:
         with:
           bun-version-file: .bun-version
       - run: bun install --frozen-lockfile
+      - name: List the browsers the site-test run needs
+        run: echo "BROWSERS=$(bun run --silent list:site-test-browsers)" >> "$GITHUB_ENV"
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .tools

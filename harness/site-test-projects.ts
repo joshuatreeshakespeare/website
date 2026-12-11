@@ -103,3 +103,7 @@ export const siteTestRuns = Object.keys(projectsByRun);
 export function projectsFor(run: SiteTestRun): Project[] {
   return projectsByRun[run];
 }
+
+export function browsersFor(run: SiteTestRun): string[] {
+  return [...new Set(projectsFor(run).map(({ use }) => use.defaultBrowserType))];
+}

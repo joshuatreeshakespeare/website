@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { projectsFor, type SiteTestRun } from "./site-test-projects.ts";
+import { browsersFor, projectsFor, type SiteTestRun } from "./site-test-projects.ts";
 
 function developerChangeProject(name: string) {
   const project = projectsFor("Developer change").find((candidate) => candidate.name === name);
@@ -171,5 +171,15 @@ describe("projectsFor", () => {
 
   test("runs a width-independent spec on a Content change only in Chromium at the 320 phone", () => {
     expect(projectsRunning("valid-html.spec.ts", "Content change")).toEqual(["Chromium phone 320"]);
+  });
+});
+
+describe("browsersFor", () => {
+  test("installs every engine's browser for a Developer change", () => {
+    expect(browsersFor("Developer change")).toEqual(["chromium", "firefox", "webkit"]);
+  });
+
+  test("installs only Chromium for a Content change", () => {
+    expect(browsersFor("Content change")).toEqual(["chromium"]);
   });
 });

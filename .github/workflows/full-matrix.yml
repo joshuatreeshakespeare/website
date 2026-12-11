@@ -16,6 +16,8 @@ jobs:
       fail-fast: false
       matrix:
         shard: [1, 2]
+    env:
+      SITE_TEST_RUN: Weekly on main
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -24,6 +26,8 @@ jobs:
         with:
           bun-version-file: .bun-version
       - run: bun install --frozen-lockfile
+      - name: List the browsers the site-test run needs
+        run: echo "BROWSERS=$(bun run --silent list:site-test-browsers)" >> "$GITHUB_ENV"
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .tools
@@ -31,8 +35,8 @@ jobs:
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/ms-playwright
-          key: chromium firefox webkit-${{ runner.os }}-${{ hashFiles('bun.lock') }}
-      - run: bunx playwright install --with-deps chromium firefox webkit
+          key: ${{ env.BROWSERS }}-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+      - run: bunx playwright install --with-deps $BROWSERS
       - run: bun run test:full-matrix --shard=${{ matrix.shard }}/2 --reporter=dot,json
         env:
           PLAYWRIGHT_JSON_OUTPUT_FILE: full-matrix-reports/shard-${{ matrix.shard }}.json
