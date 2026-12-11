@@ -72,8 +72,8 @@ describe("projectsFor", () => {
     expect(developerChangeProject("Chromium tablet landscape").use.userAgent).toMatch(/Android.*Chrome/);
   });
 
-  test("runs Firefox at desktop and the 320 phone", () => {
-    expect(developerChangeProjectsIn("firefox")).toEqual(["Firefox desktop", "Firefox phone 320"]);
+  test("runs Firefox at desktop and narrow", () => {
+    expect(developerChangeProjectsIn("firefox")).toEqual(["Firefox desktop", "Firefox narrow"]);
   });
 
   test("runs WebKit at desktop and the 320 phone", () => {
@@ -92,7 +92,7 @@ describe("projectsFor", () => {
       "Chromium tablet portrait",
       "Chromium tablet landscape",
       "Firefox desktop",
-      "Firefox phone 320",
+      "Firefox narrow",
       "WebKit desktop",
       "WebKit phone 320",
     ]);
@@ -138,7 +138,7 @@ describe("projectsFor", () => {
       "Chromium tablet portrait",
       "Chromium tablet landscape",
       "Firefox desktop",
-      "Firefox phone 320",
+      "Firefox narrow",
       "Firefox phone 390",
       "Firefox tablet portrait",
       "Firefox tablet landscape",

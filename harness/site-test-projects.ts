@@ -5,7 +5,7 @@ import type { Environment } from "./required-environment.ts";
 type Settings = (typeof devices)[string];
 type Form = "phone" | "tablet" | "desktop";
 type Screen = { name: string; form: Form; viewport: Settings["viewport"]; hasTouch: boolean };
-type Engine = { name: string; settings: Record<Form, Settings> };
+type Engine = { name: string; settings: Record<Form, Settings>; screenNames?: Map<Screen, string> };
 
 function screen(name: string, form: Form, width: number, height: number): Screen {
   return { name, form, viewport: { width, height }, hasTouch: form !== "desktop" };
@@ -35,6 +35,7 @@ const firefox: Engine = {
     tablet: devices["Desktop Firefox"],
     desktop: devices["Desktop Firefox"],
   },
+  screenNames: new Map([[phone320, "narrow"]]),
 };
 
 const webkit: Engine = {
@@ -133,7 +134,7 @@ const ownProjectsByRun: Record<SiteTestRun, Project[]> = {
 
 export function projectsFor(run: SiteTestRun): Project[] {
   const screenProjects = projectsByRun[run].map(([engine, screen]) => ({
-    name: `${engine.name} ${screen.name}`,
+    name: `${engine.name} ${engine.screenNames?.get(screen) ?? screen.name}`,
     use: screenUse(engine, screen),
     testIgnore: [
       noJavaScriptSpec,
