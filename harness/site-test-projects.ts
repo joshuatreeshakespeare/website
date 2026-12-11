@@ -1,5 +1,6 @@
 import { devices } from "@playwright/test";
 import type { ChangeKind } from "./classify-change.ts";
+import { oneOf } from "./one-of.ts";
 import type { Environment } from "./required-environment.ts";
 import { wideFrom } from "./width-breakpoint.ts";
 
@@ -156,14 +157,10 @@ function isSiteTestRun(run: string): run is SiteTestRun {
   return siteTestRuns.includes(run);
 }
 
-const quotedSiteTestRuns = new Intl.ListFormat("en-GB", { type: "disjunction" }).format(
-  siteTestRuns.map((run) => `"${run}"`),
-);
-
 export function siteTestRun(environment: Environment): SiteTestRun {
   const run = environment.SITE_TEST_RUN ?? "Developer change";
   if (!isSiteTestRun(run)) {
-    throw new Error(`SITE_TEST_RUN is "${run}", which isn't ${quotedSiteTestRuns}`);
+    throw new Error(`SITE_TEST_RUN is "${run}", which isn't ${oneOf(siteTestRuns.map((run) => `"${run}"`))}`);
   }
   return run;
 }

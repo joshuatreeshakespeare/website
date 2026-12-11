@@ -1,3 +1,4 @@
+import { oneOf } from "./one-of.ts";
 import { readField, readQuoted, readRegisterSections, type RegisterSection } from "./register-sections.ts";
 
 const runTimes = [
@@ -39,12 +40,7 @@ function isRunTime(runs: string): runs is RunTime {
 
 function readRunTime(section: RegisterSection): RunTime {
   const runs = readField(section, "Runs", entry);
-  return isRunTime(runs)
-    ? runs
-    : refuse(
-        section.name,
-        `runs "${runs}", which isn't Every change, Developer change only, Weekly against the Production site or Weekly on main`,
-      );
+  return isRunTime(runs) ? runs : refuse(section.name, `runs "${runs}", which isn't ${oneOf(runTimes)}`);
 }
 
 function toBar(section: RegisterSection): Bar {
