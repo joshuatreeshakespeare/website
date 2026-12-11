@@ -1,21 +1,22 @@
 import type { IntendedChangesMatch, MarkedVisualChange } from "./intended-changes.ts";
 import type { PageKind } from "./page-pairs.ts";
+import type { VisualChangeScreenName } from "./site-test-projects.ts";
 
 type PageOnBothSites = {
   page: string;
-  screen: string;
+  screen: VisualChangeScreenName;
   kind: Extract<PageKind, "on both sites">;
   changedPixels: number;
   totalPixels: number;
 };
 
-type PageOnOneSite = { page: string; screen: string; kind: Exclude<PageKind, "on both sites"> };
+type PageOnOneSite = { page: string; screen: VisualChangeScreenName; kind: Exclude<PageKind, "on both sites"> };
 
 export type PageComparison = PageOnBothSites | PageOnOneSite;
 
 export type MainSite = "built" | "nothing to build";
 
-export type ScreensShot = { engine: string; screens: string[] };
+export type ScreensShot = { engine: string; screens: VisualChangeScreenName[] };
 
 export type VisualComparison = IntendedChangesMatch & { mainSite: MainSite; screensShot: ScreensShot };
 

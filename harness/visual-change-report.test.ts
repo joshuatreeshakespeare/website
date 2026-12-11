@@ -1,8 +1,8 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, expectTypeOf, test } from "bun:test";
 import type { MarkedVisualChange } from "./intended-changes.ts";
-import { formatVisualChangeReport } from "./visual-change-report.ts";
+import { formatVisualChangeReport, type PageComparison, type ScreensShot } from "./visual-change-report.ts";
 
-const screensShot = { engine: "Chromium", screens: ["phone 320", "desktop"] };
+const screensShot: ScreensShot = { engine: "Chromium", screens: ["phone 320", "desktop"] };
 
 function report(visualChanges: MarkedVisualChange[], unchangedIntendedPages: string[] = []): string {
   return formatVisualChangeReport({ mainSite: "built", visualChanges, unchangedIntendedPages, screensShot });
@@ -101,5 +101,11 @@ describe("formatVisualChangeReport", () => {
     expect(report([workshop])).toContain(
       "A Visual change on a page the pull request doesn't list under Intended changes fails the checks. If it's meant, add the page there; if not, fix the change.",
     );
+  });
+});
+
+describe("PageComparison", () => {
+  test("takes only a screen the Visual change report shoots", () => {
+    expectTypeOf<"phone 32">().not.toExtend<PageComparison["screen"]>();
   });
 });

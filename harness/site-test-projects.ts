@@ -4,10 +4,15 @@ import type { Environment } from "./required-environment.ts";
 
 type Settings = (typeof devices)[string];
 type Form = "phone" | "tablet" | "desktop";
-type Screen = { name: string; form: Form; viewport: Settings["viewport"]; hasTouch: boolean };
+type Screen<Name extends string = string> = {
+  name: Name;
+  form: Form;
+  viewport: Settings["viewport"];
+  hasTouch: boolean;
+};
 type Engine = { name: string; settings: Record<Form, Settings>; screenNames?: Map<Screen, string> };
 
-function screen(name: string, form: Form, width: number, height: number): Screen {
+function screen<Name extends string>(name: Name, form: Form, width: number, height: number): Screen<Name> {
   return { name, form, viewport: { width, height }, hasTouch: form !== "desktop" };
 }
 
@@ -35,7 +40,7 @@ const firefox: Engine = {
     tablet: devices["Desktop Firefox"],
     desktop: devices["Desktop Firefox"],
   },
-  screenNames: new Map([
+  screenNames: new Map<Screen, string>([
     [phone320, "narrow 320"],
     [phone390, "narrow 390"],
   ]),
@@ -113,6 +118,8 @@ export const visualChangeScreens = {
   engine: chromium.name,
   screens: [phone320, desktop].map((screen) => ({ name: screen.name, settings: screenSettings(chromium, screen) })),
 };
+
+export type VisualChangeScreenName = (typeof visualChangeScreens.screens)[number]["name"];
 
 type Project = {
   name: string;

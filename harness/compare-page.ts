@@ -1,6 +1,7 @@
 import type { ScreenshotComparison } from "./compare-screenshots.ts";
 import { imageFolder } from "./image-folder.ts";
 import type { PagePair } from "./page-pairs.ts";
+import type { VisualChangeScreenName } from "./site-test-projects.ts";
 import type { PageComparison } from "./visual-change-report.ts";
 
 export type Shoot = (side: "before" | "after") => Promise<Buffer>;
@@ -15,7 +16,7 @@ function imagesIn(folder: string, images: Record<string, Buffer>): Record<string
 
 export async function comparePage(
   { page, kind }: PagePair,
-  screen: string,
+  screen: VisualChangeScreenName,
   { shoot, compareScreenshots }: { shoot: Shoot; compareScreenshots: CompareScreenshots },
 ): Promise<PageResult> {
   const folder = imageFolder(page, screen);
