@@ -43,6 +43,14 @@ describe(ruleName, () => {
     expect(await lintMedia("(1024px > width >= 768px)")).toEqual([ruleName]);
   });
 
+  test("rejects an exact width query", async () => {
+    expect(await lintMedia("(width: 768px)")).toEqual([ruleName]);
+  });
+
+  test("rejects an exact width = query", async () => {
+    expect(await lintMedia("(width = 768px)")).toEqual([ruleName]);
+  });
+
   test("rejects a max-width query", async () => {
     expect(await lintMedia("(max-width: 767px)")).toEqual([ruleName]);
   });
