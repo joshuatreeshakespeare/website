@@ -96,6 +96,8 @@ export function siteTestRun(environment: Environment): SiteTestRun {
   return run;
 }
 
+const wideFrom = 768;
+
 const noJavaScriptSpec = "no-javascript.spec.ts";
 const printSpec = "print.spec.ts";
 
@@ -104,7 +106,7 @@ function screenUse(engine: Engine, screen: Screen) {
     ...engine.settings[screen.form],
     viewport: screen.viewport,
     hasTouch: screen.hasTouch,
-    phone: screen.form === "phone",
+    wide: screen.viewport.width >= wideFrom,
   };
 }
 

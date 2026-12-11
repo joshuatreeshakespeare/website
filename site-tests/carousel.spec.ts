@@ -1,5 +1,6 @@
 import { expect, type Page } from "@playwright/test";
-import { test } from "./phone-test.ts";
+import { goToThirdPhoto } from "./carousel-steps.ts";
+import { test } from "./width-test.ts";
 import { unsearchableSite } from "./sites.ts";
 
 const workshopPage = new URL("workshop/", unsearchableSite.url).href;
@@ -30,11 +31,16 @@ test("the Previous photo button on the first photo shows the last photo", async 
   await expect(currentPhoto(page)).toHaveAttribute("alt", "The third fixture photo");
 });
 
-test("a photo's thumbnail shows that photo", async ({ page, phone }) => {
-  test.skip(phone, "Phones show no thumbnails, as on the Old site");
+test("the carousel shows thumbnails only on a wide screen", async ({ page, wide }) => {
   await page.goto(workshopPage);
 
-  await page.getByRole("link", { name: "The third fixture photo" }).click();
+  await expect(page.getByRole("link", { name: "The third fixture photo" })).toBeVisible({ visible: wide });
+});
+
+test("the screen's own way to the third photo shows it", async ({ page, wide }) => {
+  await page.goto(workshopPage);
+
+  await goToThirdPhoto(page, wide);
 
   await expect(currentPhoto(page)).toHaveAttribute("alt", "The third fixture photo");
 });

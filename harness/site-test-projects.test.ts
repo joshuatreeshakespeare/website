@@ -20,20 +20,20 @@ function developerChangeProjectsIn(browser: string) {
 }
 
 describe("projectsFor", () => {
-  test("flags the 320 phone project as a phone", () => {
-    expect(developerChangeProject("Chromium phone 320").use.phone).toBe(true);
+  test("marks the 320 phone project narrow", () => {
+    expect(developerChangeProject("Chromium phone 320").use.wide).toBe(false);
   });
 
-  test("flags the 390 phone project as a phone", () => {
-    expect(developerChangeProject("Chromium phone 390").use.phone).toBe(true);
+  test("marks the 390 phone project narrow", () => {
+    expect(developerChangeProject("Chromium phone 390").use.wide).toBe(false);
   });
 
-  test("flags the tablet portrait project as no phone", () => {
-    expect(developerChangeProject("Chromium tablet portrait").use.phone).toBe(false);
+  test("marks the tablet portrait project wide", () => {
+    expect(developerChangeProject("Chromium tablet portrait").use.wide).toBe(true);
   });
 
-  test("flags the desktop project as no phone", () => {
-    expect(developerChangeProject("Chromium desktop").use.phone).toBe(false);
+  test("marks the desktop project wide", () => {
+    expect(developerChangeProject("Chromium desktop").use.wide).toBe(true);
   });
 
   test("sizes the 320 phone project 320 by 568", () => {
