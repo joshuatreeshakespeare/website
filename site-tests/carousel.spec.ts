@@ -35,7 +35,7 @@ test("the carousel shows thumbnails only on a wide screen", async ({ page, wide 
   await expect(page.getByRole("link", { name: "The third fixture photo" })).toBeVisible({ visible: wide });
 });
 
-test("the screen's own way to the third photo shows it", async ({ page, wide }) => {
+test("reaching the third photo by this width's controls shows it", async ({ page, wide }) => {
   await page.goto(workshopPage);
 
   await goToThirdPhoto(page, wide);

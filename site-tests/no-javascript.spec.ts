@@ -35,7 +35,7 @@ test("the carousel shows its first photo", async ({ page }) => {
   await expect(photos.getByAltText("The first fixture photo")).toBeInViewport();
 });
 
-test("the screen's own way to the third photo scrolls the carousel to it", async ({ page, wide }) => {
+test("reaching the third photo by this width's controls scrolls the carousel to it", async ({ page, wide }) => {
   await page.goto(workshopPage);
 
   await goToThirdPhoto(page, wide);
