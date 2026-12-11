@@ -65,7 +65,9 @@ test("a form with no email asks for one", async ({ page }) => {
 
   await contactUs.getByRole("button", { name: "Send" }).click();
 
-  await expect(contactUs.getByLabel("Email*")).toHaveJSProperty("validity.valueMissing", true);
+  expect(await contactUs.getByLabel("Email*").evaluate((email: HTMLInputElement) => email.validity.valueMissing)).toBe(
+    true,
+  );
 });
 
 test("a form with no email sends no email", async ({ page, caughtEmails }) => {
