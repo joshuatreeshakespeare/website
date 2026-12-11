@@ -103,7 +103,11 @@ describe("projectsFor", () => {
   });
 
   test("runs the print spec only in the print project on a Developer change", () => {
-    expect(projectsRunning("print.spec.ts")).toEqual(["Chromium desktop in print"]);
+    expect(projectsRunning("print.spec.ts")).toEqual(["Chromium Letter page in print"]);
+  });
+
+  test("sizes the print project as a Letter page, 816 by 1056", () => {
+    expect(developerChangeProject("Chromium Letter page in print").use.viewport).toEqual({ width: 816, height: 1056 });
   });
 
   test("runs a Content change at desktop and the 320 phone, and without JavaScript", () => {
@@ -136,7 +140,7 @@ describe("projectsFor", () => {
       "WebKit tablet portrait",
       "WebKit tablet landscape",
       "Chromium desktop without JavaScript",
-      "Chromium desktop in print",
+      "Chromium Letter page in print",
     ]);
   });
 

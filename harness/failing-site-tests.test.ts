@@ -26,7 +26,7 @@ const report = {
       suites: [
         {
           title: "the carousel",
-          specs: [spec("prints its photo", { "Chromium desktop in print": "unexpected" })],
+          specs: [spec("prints its photo", { "Chromium Letter page in print": "unexpected" })],
         },
       ],
     },
@@ -39,7 +39,7 @@ describe("failingSiteTests", () => {
 
     expect(failing).toEqual([
       { project: "WebKit phone 390", test: "accessibility.spec.ts › Content site's / passes axe" },
-      { project: "Chromium desktop in print", test: "print.spec.ts › the carousel › prints its photo" },
+      { project: "Chromium Letter page in print", test: "print.spec.ts › the carousel › prints its photo" },
     ]);
   });
 });

@@ -17,6 +17,7 @@ const phone320 = screen("phone 320", "phone", 320, 568);
 const phone390 = screen("phone 390", "phone", 390, 844);
 const tabletPortrait = screen("tablet portrait", "tablet", 768, 1024);
 const tabletLandscape = screen("tablet landscape", "tablet", 1024, 768);
+const letterPage = screen("Letter page", "desktop", 816, 1056);
 
 const chromium: Engine = {
   name: "Chromium",
@@ -118,8 +119,8 @@ const noJavaScriptProject: Project = {
 };
 
 const printProject: Project = {
-  name: "Chromium desktop in print",
-  use: screenUse(chromium, desktop),
+  name: "Chromium Letter page in print",
+  use: screenUse(chromium, letterPage),
   testMatch: [printSpec],
   testIgnore: [],
 };
