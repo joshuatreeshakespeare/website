@@ -50,4 +50,16 @@ describe(ruleName, () => {
   test("allows a min-width query", async () => {
     expect(await lintMedia("(min-width: 768px)")).toEqual([]);
   });
+
+  test("rejects a negated width >= query", async () => {
+    expect(await lintMedia("not (width >= 768px)")).toEqual([ruleName]);
+  });
+
+  test("rejects a negated media type with a width >= query", async () => {
+    expect(await lintMedia("not screen and (width >= 768px)")).toEqual([ruleName]);
+  });
+
+  test("allows a device-width < query", async () => {
+    expect(await lintMedia("(device-width < 768px)")).toEqual([]);
+  });
 });
