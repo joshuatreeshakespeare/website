@@ -45,6 +45,10 @@ _Avoid_: Quick checks, PR checks
 The checks that run once a pull request is ready for review, again on each push while it isn't a draft, and on every push to main: the site tests and the Visual change report, in parallel.
 _Avoid_: Merge checks, full checks, nightly
 
+**Weekly full matrix**:
+The site tests at every engine and every Screen, run on main once a week outside the checks, so a bug that shows in only one engine at one Screen surfaces without slowing each change. It never blocks a change; a failure opens an issue.
+_Avoid_: Nightly, full run, cron tests
+
 ## Sites
 
 **Old site**:
@@ -84,6 +88,24 @@ The Test site built from stand-in content, which tests the theme.
 **Content site**:
 The Test site built from the real `content/` folder.
 _Avoid_: Real site, real built site
+
+## Screens
+
+**Screen**:
+A size and kind of device the site is tested at, such as the 320 phone, a tablet in portrait or landscape, desktop or a Letter page in print.
+_Avoid_: Viewport, device, breakpoint, width
+
+**Narrow**:
+A Screen below the site's one width breakpoint, where the stylesheet's mobile-first base applies.
+_Avoid_: Mobile, phone layout, small screen
+
+**Wide**:
+A Screen at or above the site's one width breakpoint, which may offer more but never anything a Narrow Screen can't reach.
+_Avoid_: Desktop layout, large screen
+
+**Firefox narrow**:
+Firefox at a phone's size with touch, standing in for a phone because Firefox can't be tested as one. It isn't Firefox for Android.
+_Avoid_: Firefox phone, Firefox mobile
 
 ## Measures
 
