@@ -59,6 +59,15 @@ test("the auditions page's form emails the contact setting about audition info",
     ]);
 });
 
+test("a form with no email asks for one", async ({ page }) => {
+  await page.goto(homePage);
+  const contactUs = page.getByRole("region", { name: "Contact Us" });
+
+  await contactUs.getByRole("button", { name: "Send" }).click();
+
+  await expect(contactUs.getByLabel("Email*")).toHaveJSProperty("validity.valueMissing", true);
+});
+
 test("a form with no email sends no email", async ({ page, caughtEmails }) => {
   await page.goto(homePage);
   const contactUs = page.getByRole("region", { name: "Contact Us" });
