@@ -17,6 +17,7 @@ The rules `/code-review` checks a Developer change against. Content changes touc
 - Make the change easy, then make the easy change. Refactor toward a feature before adding it.
 - Boy scout rule: small cleanups you run into belong in the same change. Bigger ones become an issue.
 - Every script uses the repo's own Hugo, never one on PATH (ADR 0001).
+- A new or changed feature follows the mobile-first rule (BARS.md, Mobile-first stylesheet): anything a wide screen offers is also reachable on a narrow one.
 
 ## Testing
 
