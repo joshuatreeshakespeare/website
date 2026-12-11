@@ -226,6 +226,8 @@ A Bar that may only rise writes `- Ratchet: <the level it has reached>` in place
 
 ### Mobile-first stylesheet
 
+The mobile-first rule: the narrow screen gets every capability. A wide screen may add a convenience, but never the only way to do something. The site tests assert what each width shows under it (README, Developing).
+
 - Measure: upper-bound width queries (width <, width <= or max-width) in the stylesheet, whose styles are written for small screens first and widened with width >= queries
 - Threshold: 0
 - Checks: `lint:css`, through the repo's own Stylelint rule in `harness/no-upper-bound-width-query.ts`, which rejects width < and width <= in either order, ranges whose upper bound is width, and max-width
