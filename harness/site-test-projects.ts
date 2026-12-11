@@ -3,8 +3,8 @@ import {
   chromium,
   desktop,
   everyEngine,
-  everyScreen,
   firefox,
+  firefoxNarrow320,
   letterPage,
   phone320,
   phone390,
@@ -46,7 +46,7 @@ type Project = {
 
 function screenProject(engine: Engine, screen: Screen): Project {
   return {
-    name: `${engine.name} ${engine.screenNames?.get(screen) ?? screen.name}`,
+    name: `${engine.name} ${screen.name}`,
     use: screenUse(engine, screen),
     testIgnore: [
       noJavaScriptSpec,
@@ -58,7 +58,7 @@ function screenProject(engine: Engine, screen: Screen): Project {
 
 function noJavaScriptProject(screen: Screen): Project {
   return {
-    name: `Chromium ${screen.name} without JavaScript`,
+    name: `${chromium.name} ${screen.name} without JavaScript`,
     use: { ...screenUse(chromium, screen), javaScriptEnabled: false },
     testMatch: [noJavaScriptSpec],
     testIgnore: [],
@@ -68,7 +68,7 @@ function noJavaScriptProject(screen: Screen): Project {
 const noJavaScriptProjects = [noJavaScriptProject(phone320), noJavaScriptProject(desktop)];
 
 const printProject: Project = {
-  name: "Chromium Letter page in print",
+  name: `${chromium.name} ${letterPage.name} in print`,
   use: screenUse(chromium, letterPage),
   testMatch: [printSpec],
   testIgnore: [],
@@ -82,7 +82,7 @@ const projectsByRun = {
     screenProject(chromium, tabletPortrait),
     screenProject(chromium, tabletLandscape),
     screenProject(firefox, desktop),
-    screenProject(firefox, phone320),
+    screenProject(firefox, firefoxNarrow320),
     screenProject(webkit, desktop),
     screenProject(webkit, phone320),
     ...noJavaScriptProjects,
@@ -90,7 +90,7 @@ const projectsByRun = {
   ],
   "Content change": [screenProject(chromium, desktop), screenProject(chromium, phone320), ...noJavaScriptProjects],
   "Weekly on main": [
-    ...everyEngine.flatMap((engine) => everyScreen.map((screen) => screenProject(engine, screen))),
+    ...everyEngine.flatMap((engine) => engine.screens.map((screen) => screenProject(engine, screen))),
     ...noJavaScriptProjects,
     printProject,
   ],

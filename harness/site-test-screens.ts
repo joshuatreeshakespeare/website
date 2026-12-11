@@ -8,10 +8,14 @@ export type Screen<Name extends string = string> = {
   viewport: DeviceSettings["viewport"];
   hasTouch: boolean;
 };
-export type Engine = { name: string; settings: Record<DeviceKind, DeviceSettings>; screenNames?: Map<Screen, string> };
+export type Engine = { name: string; settings: Record<DeviceKind, DeviceSettings>; screens: Screen[] };
 
 function screen<Name extends string>(name: Name, kind: DeviceKind, width: number, height: number): Screen<Name> {
   return { name, kind, viewport: { width, height }, hasTouch: kind !== "desktop" };
+}
+
+function renamed<Name extends string>(name: Name, { kind, viewport, hasTouch }: Screen): Screen<Name> {
+  return { name, kind, viewport, hasTouch };
 }
 
 const desktopViewport = devices["Desktop Chrome"].viewport;
@@ -20,9 +24,9 @@ export const phone320 = screen("phone 320", "phone", 320, 568);
 export const phone390 = screen("phone 390", "phone", 390, 844);
 export const tabletPortrait = screen("tablet portrait", "tablet", 768, 1024);
 export const tabletLandscape = screen("tablet landscape", "tablet", 1024, 768);
+export const firefoxNarrow320 = renamed("narrow 320", phone320);
+export const firefoxNarrow390 = renamed("narrow 390", phone390);
 export const letterPage = screen("Letter page", "desktop", 816, 1056);
-
-export const everyScreen = [desktop, phone320, phone390, tabletPortrait, tabletLandscape];
 
 export const chromium: Engine = {
   name: "Chromium",
@@ -31,6 +35,7 @@ export const chromium: Engine = {
     tablet: devices["Galaxy Tab S9"],
     desktop: devices["Desktop Chrome"],
   },
+  screens: [desktop, phone320, phone390, tabletPortrait, tabletLandscape],
 };
 
 export const firefox: Engine = {
@@ -40,10 +45,7 @@ export const firefox: Engine = {
     tablet: devices["Desktop Firefox"],
     desktop: devices["Desktop Firefox"],
   },
-  screenNames: new Map<Screen, string>([
-    [phone320, "narrow 320"],
-    [phone390, "narrow 390"],
-  ]),
+  screens: [desktop, firefoxNarrow320, firefoxNarrow390, tabletPortrait, tabletLandscape],
 };
 
 export const webkit: Engine = {
@@ -53,6 +55,7 @@ export const webkit: Engine = {
     tablet: devices["iPad Mini"],
     desktop: devices["Desktop Safari"],
   },
+  screens: [desktop, phone320, phone390, tabletPortrait, tabletLandscape],
 };
 
 export const everyEngine = [chromium, firefox, webkit];
