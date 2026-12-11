@@ -86,6 +86,10 @@ describe("projectsFor", () => {
     expect(projectsRunning("valid-html.spec.ts")).toEqual(["Chromium phone 320"]);
   });
 
+  test("runs the screenshot-page spec only in Chromium at the 320 phone", () => {
+    expect(projectsRunning("screenshot-page.spec.ts")).toEqual(["Chromium phone 320"]);
+  });
+
   test("runs a layout spec in all nine projects", () => {
     expect(projectsRunning("carousel.spec.ts")).toEqual([
       "Chromium desktop",
