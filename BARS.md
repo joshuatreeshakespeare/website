@@ -84,21 +84,21 @@ A Bar that may only rise writes `- Ratchet: <the level it has reached>` in place
 
 ### Readable without JavaScript
 
-- Measure: pages of the Content site whose main content doesn't show, in Chromium at desktop with JavaScript off
+- Measure: pages of the Content site whose main content doesn't show, in Chromium on a 320 × 568 phone and at desktop with JavaScript off
 - Threshold: 0
 - Checks: `site-tests/no-javascript.spec.ts`
 - Runs: Every change
 
 ### The theme works without JavaScript
 
-- Measure: pages of the Fixture site whose main content doesn't show, and failures of the site menu to open, the carousel to show its photos or a mail form to leave the browser its email, in Chromium at desktop with JavaScript off
+- Measure: pages of the Fixture site whose main content doesn't show, and failures of the site menu to open, the carousel to show its photos or a mail form to leave the browser its email, in Chromium on a 320 × 568 phone and at desktop with JavaScript off
 - Threshold: 0
 - Checks: `site-tests/no-javascript.spec.ts`
 - Runs: Developer change only
 
 ### The theme prints cleanly
 
-- Measure: Fixture site pages in Chromium at desktop in print that print the site menu, the banner, the carousel's controls or thumbnails or a mail form, that don't print the carousel's photo or the address of a link leaving the site, or that print an email link's address other than once and bare
+- Measure: Fixture site pages in Chromium on an 816 × 1056 Letter page in print that print the site menu, the banner, the carousel's controls or thumbnails or a mail form, that don't print the carousel's photo or the address of a link leaving the site, or that print an email link's address other than once and bare
 - Threshold: 0
 - Checks: `site-tests/print.spec.ts`
 - Runs: Developer change only
