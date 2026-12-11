@@ -13,6 +13,7 @@
         "@playwright/test": "1.65.2",
         "@types/bun": "^1.4.5",
         "@types/pngjs": "6.0.5",
+        "axe-core": "4.14.1",
         "eslint": "^10.16.0",
         "eslint-plugin-baseline-js": "0.7.7",
         "html-validate": "11.25.0",
