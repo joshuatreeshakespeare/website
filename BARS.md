@@ -230,7 +230,7 @@ The mobile-first rule: the narrow screen gets every capability. A wide screen ma
 
 - Measure: upper-bound width queries (width <, width <= or max-width) in the stylesheet, whose styles are written for small screens first and widened with width >= queries
 - Threshold: 0
-- Checks: `lint:css`, through the repo's own Stylelint rule in `harness/no-upper-bound-width-query.ts`, which rejects width < and width <= in either order, ranges whose upper bound is width, and max-width
+- Checks: `lint:css`, through the repo's own Stylelint rules: `harness/no-upper-bound-width-query.ts` rejects width < and width <= in either order, ranges whose upper bound is width, and max-width, and `harness/one-width-breakpoint.ts` rejects any width but the site's one breakpoint in `harness/width-breakpoint.ts`, which the site tests read too
 - Runs: Developer change only
 
 ### Typecheck
