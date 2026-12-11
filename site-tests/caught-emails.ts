@@ -2,7 +2,7 @@ import { test as base } from "@playwright/test";
 
 type CaughtEmailsWindow = { caughtEmails: string[] };
 
-function catchEmailLinkClicks() {
+function catchEmails() {
   const caughtEmails: string[] = [];
   (window as unknown as CaughtEmailsWindow).caughtEmails = caughtEmails;
   document.addEventListener(
@@ -16,11 +16,23 @@ function catchEmailLinkClicks() {
     },
     true,
   );
+  window.addEventListener("submit", (event) => {
+    const form = event.target;
+    if (event.defaultPrevented || !(form instanceof HTMLFormElement) || !form.action.startsWith("mailto:")) return;
+    event.preventDefault();
+    const fields = new URLSearchParams(
+      [...new FormData(form, event.submitter)].map(([name, value]) => [name, String(value)]),
+    );
+    caughtEmails.push(`${form.action}?${fields.toString().replaceAll("+", "%20")}`);
+  });
 }
 
 export const test = base.extend<{ caughtEmails: () => Promise<string[]> }>({
-  caughtEmails: async ({ page }, use) => {
-    await page.addInitScript(catchEmailLinkClicks);
-    await use(() => page.evaluate(() => (window as unknown as CaughtEmailsWindow).caughtEmails));
-  },
+  caughtEmails: [
+    async ({ page }, use) => {
+      await page.addInitScript(catchEmails);
+      await use(() => page.evaluate(() => (window as unknown as CaughtEmailsWindow).caughtEmails));
+    },
+    { auto: true },
+  ],
 });
