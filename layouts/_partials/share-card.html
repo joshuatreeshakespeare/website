@@ -1,0 +1,16 @@
+<meta property="og:type" content="website">
+    <meta property="og:url" content="{{ .Permalink }}">
+    <meta property="og:title" content="{{ .Title }}">
+    <meta property="og:description" content="{{ .Description }}">
+    <meta name="twitter:card" content="summary">
+{{- with site.Home }}
+{{- with .Resources.Get .Params.image }}
+    <meta property="og:image" content="{{ .Permalink }}">
+    <meta property="og:image:width" content="{{ .Width }}">
+    <meta property="og:image:height" content="{{ .Height }}">
+    <meta property="og:image:alt" content="{{ site.Home.Params.imageAlt }}">
+    <meta name="twitter:image" content="{{ .Permalink }}">
+{{- else }}
+{{- errorf "%s: its image %s, the default share image, isn't in the home page's folder" .File.Path .Params.image }}
+{{- end }}
+{{- end -}}
