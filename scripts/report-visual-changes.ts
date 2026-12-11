@@ -105,7 +105,11 @@ const intendedPages = declareIntendedChanges({
   listedPages: [...mainListedPages, ...changeListedPages],
 });
 const match = matchIntendedChanges(pages, intendedPages);
-await publishReport(formatVisualChangeReport({ mainSite, ...match }));
+const screensShot = {
+  engine: visualChangeScreens.engine,
+  screens: visualChangeScreens.screens.map(({ name }) => name),
+};
+await publishReport(formatVisualChangeReport({ mainSite, ...match, screensShot }));
 if (hasUnintendedVisualChange(match)) {
   process.exitCode = 1;
 }

@@ -15,7 +15,9 @@ export type PageComparison = PageOnBothSites | PageOnOneSite;
 
 export type MainSite = "built" | "nothing to build";
 
-export type VisualComparison = IntendedChangesMatch & { mainSite: MainSite };
+export type ScreensShot = { engine: string; screens: string[] };
+
+export type VisualComparison = IntendedChangesMatch & { mainSite: MainSite; screensShot: ScreensShot };
 
 const howToFix =
   "A Visual change on a page the pull request doesn't list under Intended changes fails the checks. If it's meant, add the page there; if not, fix the change.";
@@ -54,10 +56,19 @@ function listOfUnchangedIntendedPages(pages: string[]): string[] {
   ];
 }
 
+function listInProse(names: string[]): string {
+  return [names.slice(0, -1).join(", "), names.at(-1)].filter(Boolean).join(" and ");
+}
+
+function screensShotLine({ engine, screens }: ScreensShot): string {
+  return `Every page shot in ${engine} at ${listInProse(screens)}.`;
+}
+
 export function formatVisualChangeReport({
   mainSite,
   visualChanges,
   unchangedIntendedPages,
+  screensShot,
 }: VisualComparison): string {
   const mainNote =
     mainSite === "nothing to build" ? ["`main` has no site to build, so every page is a new page.", ""] : [];
@@ -65,6 +76,8 @@ export function formatVisualChangeReport({
     "## Visual-change report",
     "",
     ...mainNote,
+    screensShotLine(screensShot),
+    "",
     ...listOfChanges(visualChanges),
     ...listOfUnchangedIntendedPages(unchangedIntendedPages),
   ].join("\n");

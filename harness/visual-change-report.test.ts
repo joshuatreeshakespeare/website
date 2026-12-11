@@ -2,13 +2,19 @@ import { describe, expect, test } from "bun:test";
 import type { MarkedVisualChange } from "./intended-changes.ts";
 import { formatVisualChangeReport } from "./visual-change-report.ts";
 
+const screensShot = { engine: "Chromium", screens: ["phone 320", "desktop"] };
+
 function report(visualChanges: MarkedVisualChange[], unchangedIntendedPages: string[] = []): string {
-  return formatVisualChangeReport({ mainSite: "built", visualChanges, unchangedIntendedPages });
+  return formatVisualChangeReport({ mainSite: "built", visualChanges, unchangedIntendedPages, screensShot });
 }
 
 describe("formatVisualChangeReport", () => {
   test("says there are no Visual changes when every page matches", () => {
     expect(report([])).toContain("No Visual changes.");
+  });
+
+  test("names the engine and screens it shot when there are no Visual changes", () => {
+    expect(report([])).toContain("Every page shot in Chromium at phone 320 and desktop.\n\nNo Visual changes.");
   });
 
   test("lists a changed page with its size of change", () => {
@@ -40,7 +46,12 @@ describe("formatVisualChangeReport", () => {
     const home: MarkedVisualChange = { page: "/", width: "desktop", kind: "new page", intended: true };
 
     expect(
-      formatVisualChangeReport({ mainSite: "nothing to build", visualChanges: [home], unchangedIntendedPages: [] }),
+      formatVisualChangeReport({
+        mainSite: "nothing to build",
+        visualChanges: [home],
+        unchangedIntendedPages: [],
+        screensShot,
+      }),
     ).toContain("`main` has no site to build, so every page is a new page.");
   });
 
