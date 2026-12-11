@@ -1,6 +1,7 @@
 import { devices } from "@playwright/test";
 import type { ChangeKind } from "./classify-change.ts";
 import type { Environment } from "./required-environment.ts";
+import { wideFrom } from "./width-breakpoint.ts";
 
 type Settings = (typeof devices)[string];
 type Form = "phone" | "tablet" | "desktop";
@@ -106,8 +107,6 @@ export function siteTestRun(environment: Environment): SiteTestRun {
   }
   return run;
 }
-
-const wideFrom = 768;
 
 const noJavaScriptSpec = "no-javascript.spec.ts";
 const printSpec = "print.spec.ts";
