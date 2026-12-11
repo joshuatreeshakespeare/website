@@ -20,3 +20,11 @@ A page of the Fixture site.
 Words that scroll across the band.
 
 {{< /scrolling >}}
+
+{{< band >}}
+
+[The Fixture home page by its full address](http://localhost:4801/website/)
+
+[A page on another site](https://example.org/fixture-other-site)
+
+{{< /band >}}

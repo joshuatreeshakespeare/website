@@ -1,5 +1,6 @@
 <a href="{{ .Destination | safeURL }}"
   {{- with .Title }} title="{{ . }}"{{ end }}
+  {{- if partial "leaves-site.html" .Destination }} rel="external"{{ end }}
   {{- if hasPrefix .Destination "mailto:" }}
   {{- $address := index (split (strings.TrimPrefix "mailto:" .Destination) "?") 0 }}
   {{- if ne (string .PlainText) $address }} data-address="{{ $address }}"{{ end }}

@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { unsearchableSite, workshopPage } from "./sites.ts";
 
 const homePage = unsearchableSite.url;
+const aboutPage = new URL("about/", homePage).href;
 
 test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ media: "print" });
@@ -36,6 +37,22 @@ test("a link that leaves the site prints its address", async ({ page }) => {
 
   await expect(page.getByRole("contentinfo").getByRole("link", { name: /^Donate/ })).toHaveAccessibleName(
     "Donate (https://www.zeffy.com/en-US/donation-form/fixture-donation)",
+  );
+});
+
+test("a link to another site written in a page prints its address", async ({ page }) => {
+  await page.goto(aboutPage);
+
+  await expect(page.getByRole("link", { name: /^A page on another site/ })).toHaveAccessibleName(
+    "A page on another site (https://example.org/fixture-other-site)",
+  );
+});
+
+test("a link to the site by its full address prints no address", async ({ page }) => {
+  await page.goto(aboutPage);
+
+  await expect(page.getByRole("link", { name: /^The Fixture home page/ })).toHaveAccessibleName(
+    "The Fixture home page by its full address",
   );
 });
 

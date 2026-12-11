@@ -1335,7 +1335,7 @@ img {
     display: none;
   }
 
-  a[href^="http"]::after {
+  a[rel~="external"]::after {
     content: " (" attr(href) ")";
   }
 
