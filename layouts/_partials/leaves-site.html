@@ -1,3 +1,4 @@
-{{- /* Whether a link's destination is on another host than the site's own. */ -}}
+{{- /* Whether a link's destination is on another host than the site's own, written with http, https or no scheme. */ -}}
 {{- $destination := urls.Parse . }}
-{{- return and (in (slice "http" "https") $destination.Scheme) (ne $destination.Host (urls.Parse site.BaseURL).Host) }}
+{{- $webScheme := in (slice "http" "https" "") $destination.Scheme }}
+{{- return and $webScheme (ne $destination.Host "") (ne $destination.Host (urls.Parse site.BaseURL).Host) }}

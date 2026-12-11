@@ -48,6 +48,14 @@ test("a link to another site written in a page prints its address", async ({ pag
   );
 });
 
+test("a link to another site by its protocol-relative address prints its address", async ({ page }) => {
+  await page.goto(aboutPage);
+
+  await expect(page.getByRole("link", { name: /^Another site by its protocol-relative address/ })).toHaveAccessibleName(
+    "Another site by its protocol-relative address (//example.org/fixture-protocol-relative)",
+  );
+});
+
 test("a link to the site by its full address prints no address", async ({ page }) => {
   await page.goto(aboutPage);
 

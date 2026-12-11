@@ -27,4 +27,6 @@ Words that scroll across the band.
 
 [A page on another site](https://example.org/fixture-other-site)
 
+[Another site by its protocol-relative address](//example.org/fixture-protocol-relative)
+
 {{< /band >}}
