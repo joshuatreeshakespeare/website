@@ -117,12 +117,16 @@ type Project = {
   testIgnore: string[];
 };
 
-const noJavaScriptProject: Project = {
-  name: "Chromium desktop without JavaScript",
-  use: { ...screenUse(chromium, desktop), javaScriptEnabled: false },
-  testMatch: [noJavaScriptSpec],
-  testIgnore: [],
-};
+function noJavaScriptProject(screen: Screen): Project {
+  return {
+    name: `Chromium ${screen.name} without JavaScript`,
+    use: { ...screenUse(chromium, screen), javaScriptEnabled: false },
+    testMatch: [noJavaScriptSpec],
+    testIgnore: [],
+  };
+}
+
+const noJavaScriptProjects = [noJavaScriptProject(phone320), noJavaScriptProject(desktop)];
 
 const printProject: Project = {
   name: "Chromium Letter page in print",
@@ -132,9 +136,9 @@ const printProject: Project = {
 };
 
 const ownProjectsByRun: Record<SiteTestRun, Project[]> = {
-  "Developer change": [noJavaScriptProject, printProject],
-  "Content change": [noJavaScriptProject],
-  "Weekly on main": [noJavaScriptProject, printProject],
+  "Developer change": [...noJavaScriptProjects, printProject],
+  "Content change": noJavaScriptProjects,
+  "Weekly on main": [...noJavaScriptProjects, printProject],
 };
 
 export function projectsFor(run: SiteTestRun): Project[] {

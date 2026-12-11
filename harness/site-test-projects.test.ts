@@ -19,6 +19,8 @@ function developerChangeProjectsIn(browser: string) {
     .map(({ name }) => name);
 }
 
+const noJavaScriptProjects = ["Chromium phone 320 without JavaScript", "Chromium desktop without JavaScript"];
+
 describe("projectsFor", () => {
   test("marks the 320 phone project narrow", () => {
     expect(developerChangeProject("Chromium phone 320").use.wide).toBe(false);
@@ -98,16 +100,25 @@ describe("projectsFor", () => {
     ]);
   });
 
-  test("turns JavaScript off in the no-JavaScript project", () => {
-    expect(developerChangeProject("Chromium desktop without JavaScript").use.javaScriptEnabled).toBe(false);
+  test("turns JavaScript off in both no-JavaScript projects", () => {
+    const projects = noJavaScriptProjects.map((name) => developerChangeProject(name));
+
+    expect(projects.map(({ use }) => use.javaScriptEnabled)).toEqual([false, false]);
   });
 
-  test("runs the no-JavaScript spec only in the no-JavaScript project on a Developer change", () => {
-    expect(projectsRunning("no-javascript.spec.ts")).toEqual(["Chromium desktop without JavaScript"]);
+  test("sizes the narrow no-JavaScript project as the 320 phone", () => {
+    expect(developerChangeProject("Chromium phone 320 without JavaScript").use.viewport).toEqual({
+      width: 320,
+      height: 568,
+    });
   });
 
-  test("runs the no-JavaScript spec only in the no-JavaScript project on a Content change", () => {
-    expect(projectsRunning("no-javascript.spec.ts", "Content change")).toEqual(["Chromium desktop without JavaScript"]);
+  test("runs the no-JavaScript spec only at the 320 phone and desktop without JavaScript on a Developer change", () => {
+    expect(projectsRunning("no-javascript.spec.ts")).toEqual(noJavaScriptProjects);
+  });
+
+  test("runs the no-JavaScript spec only at the 320 phone and desktop without JavaScript on a Content change", () => {
+    expect(projectsRunning("no-javascript.spec.ts", "Content change")).toEqual(noJavaScriptProjects);
   });
 
   test("runs the print spec only in the print project on a Developer change", () => {
@@ -124,6 +135,7 @@ describe("projectsFor", () => {
     expect(projects.map(({ name }) => name)).toEqual([
       "Chromium desktop",
       "Chromium phone 320",
+      "Chromium phone 320 without JavaScript",
       "Chromium desktop without JavaScript",
     ]);
   });
@@ -147,6 +159,7 @@ describe("projectsFor", () => {
       "WebKit phone 390",
       "WebKit tablet portrait",
       "WebKit tablet landscape",
+      "Chromium phone 320 without JavaScript",
       "Chromium desktop without JavaScript",
       "Chromium Letter page in print",
     ]);

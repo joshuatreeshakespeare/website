@@ -1,6 +1,8 @@
-import { expect, test, type Locator } from "@playwright/test";
+import { expect, type Locator } from "@playwright/test";
 import { pageUrl } from "../harness/page-paths.ts";
+import { goToThirdPhoto } from "./carousel-steps.ts";
 import { builtPagePaths, pageJudgedTestSites, siteTag, unsearchableSite } from "./sites.ts";
+import { test } from "./width-test.ts";
 
 for (const site of pageJudgedTestSites) {
   for (const path of builtPagePaths(site)) {
@@ -35,12 +37,14 @@ test("the carousel shows its first photo", async ({ page }) => {
   await expect(photos.getByAltText("The first fixture photo")).toBeInViewport();
 });
 
-test("a photo's thumbnail scrolls the carousel to that photo", async ({ page }) => {
+test("the screen's own way to the third photo scrolls the carousel to it", async ({ page, wide }) => {
   await page.goto(workshopPage);
 
-  await page.getByRole("link", { name: "The third fixture photo" }).click();
+  await goToThirdPhoto(page, wide);
 
-  await expect(page.getByRole("list", { name: "Photos" }).getByAltText("The third fixture photo")).toBeInViewport();
+  await expect(page.getByRole("list", { name: "Photos" }).getByAltText("The third fixture photo")).toBeInViewport({
+    ratio: 1,
+  });
 });
 
 async function emailFallback(form: Locator) {
