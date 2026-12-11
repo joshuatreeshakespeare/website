@@ -6,10 +6,8 @@ test.beforeEach(async ({ page }) => {
   await page.goto(unsearchableSite.url);
 });
 
-test("the header shows Donate and sign-in beside the logo only on a wide screen", async ({ page, wide }) => {
-  const visibleLinks = page.getByRole("banner").getByRole("link").filter({ visible: true });
-
-  await expect(visibleLinks).toHaveCount(wide ? 3 : 1);
+test("the header shows its Donate link only on a wide screen", async ({ page, wide }) => {
+  await expect(page.getByRole("banner").getByRole("link", { name: "Donate" })).toBeVisible({ visible: wide });
 });
 
 test("the header shows its sign-in link only on a wide screen", async ({ page, wide }) => {
