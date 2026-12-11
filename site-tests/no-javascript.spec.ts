@@ -26,6 +26,15 @@ test("the site menu opens", async ({ page }) => {
   await expect(page.getByRole("navigation", { name: "Site" }).getByRole("link", { name: "About" })).toBeVisible();
 });
 
+test("the skip link moves focus to the main content", async ({ page }) => {
+  await page.goto(homePage);
+  await page.keyboard.press("Tab");
+
+  await page.keyboard.press("Enter");
+
+  await expect(page.getByRole("main")).toBeFocused();
+});
+
 test("the carousel shows its first photo", async ({ page }) => {
   await page.goto(workshopPage);
   const photos = page.getByRole("list", { name: "Photos" });
