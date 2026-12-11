@@ -64,6 +64,14 @@ describe("projectsFor", () => {
     expect({ isMobile, hasTouch }).toEqual({ isMobile: true, hasTouch: true });
   });
 
+  test("reports an Android Chrome user agent at the tablet portrait project", () => {
+    expect(developerChangeProject("Chromium tablet portrait").use.userAgent).toMatch(/Android.*Chrome/);
+  });
+
+  test("reports an Android Chrome user agent at the tablet landscape project", () => {
+    expect(developerChangeProject("Chromium tablet landscape").use.userAgent).toMatch(/Android.*Chrome/);
+  });
+
   test("runs Firefox at desktop and the 320 phone", () => {
     expect(developerChangeProjectsIn("firefox")).toEqual(["Firefox desktop", "Firefox phone 320"]);
   });

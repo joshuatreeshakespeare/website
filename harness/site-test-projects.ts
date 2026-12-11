@@ -23,7 +23,7 @@ const chromium: Engine = {
   name: "Chromium",
   settings: {
     phone: devices["Pixel 7"],
-    tablet: { ...devices["iPad Mini"], defaultBrowserType: "chromium" },
+    tablet: devices["Galaxy Tab S9"],
     desktop: devices["Desktop Chrome"],
   },
 };
