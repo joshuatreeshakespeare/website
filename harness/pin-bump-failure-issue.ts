@@ -1,6 +1,5 @@
+import type { Issue } from "./open-or-comment-on-issue.ts";
 import type { PinBumpChange } from "./pin-bump-change.ts";
-
-export type Issue = { title: string; body: string };
 
 export function pinBumpFailureIssue(change: PinBumpChange, error: Error): Issue {
   return {

@@ -1,6 +1,4 @@
-import type { ScreenWidth } from "./screens.ts";
-
-export function imageFolder(page: string, width: ScreenWidth): string {
+export function imageFolder(page: string, screen: string): string {
   const name = page.replace(/^\/|\/$/g, "").replaceAll("/", "-") || "home";
-  return `${width}/${name}`;
+  return `${screen}/${name}`;
 }

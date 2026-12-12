@@ -14,6 +14,8 @@ export const unsearchableSite: TestSite = {
   contentFolder: fixtureContentFolder,
 };
 
+export const workshopPage = new URL("workshop/", unsearchableSite.url).href;
+
 export const searchableSite: TestSite = {
   name: "searchable",
   url: "http://localhost:4802/website/",

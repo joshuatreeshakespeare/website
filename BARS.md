@@ -9,7 +9,7 @@ Each area is a `##` heading, and each Bar under it a `###` heading with these li
 - Measure: what is counted or judged.
 - Threshold: the level a change must meet.
 - Checks: the checks that enforce it, each in backticks. A check is a script in `package.json`, run with `bun run <name>`, or a file in the repo, such as a site test under `site-tests/` that `test:site` runs.
-- Runs: when the checks run. One of Every change, Developer change only, or Weekly against the Production site.
+- Runs: when the checks run. One of Every change, Developer change only, Weekly against the Production site, or Weekly on main.
 
 A Bar that may only rise writes `- Ratchet: <the level it has reached>` in place of its Threshold. The level is written down now; the checks don't compare it yet.
 
@@ -17,16 +17,90 @@ A Bar that may only rise writes `- Ratchet: <the level it has reached>` in place
 
 ### No accessibility violations
 
-- Measure: violations axe finds on each page of the Content site, at desktop and mobile widths
+- Measure: violations axe finds on each page of the Content site, in Chromium on a 320 × 568 phone and at desktop
 - Threshold: 0
 - Checks: `site-tests/accessibility.spec.ts`
 - Runs: Every change
 
 ### No accessibility violations in the theme
 
-- Measure: violations axe finds on each page of the Fixture site, at desktop and mobile widths
+- Measure: violations axe finds on each page of the Fixture site, in Chromium on 320 × 568 and 390 × 844 phones, a 768 × 1024 tablet in portrait, a 1024 × 768 tablet in landscape and at desktop, in WebKit on a 320 × 568 phone and at desktop, and in Firefox narrow at 320 and at desktop
 - Threshold: 0
 - Checks: `site-tests/accessibility.spec.ts`
+- Runs: Developer change only
+
+### No accessibility violations in any engine at any screen
+
+- Measure: violations axe finds on each page of the Content site and the Fixture site, in Chromium and WebKit on 320 × 568 and 390 × 844 phones, in Firefox narrow at 320 and 390, and in all three on a 768 × 1024 tablet in portrait, a 1024 × 768 tablet in landscape and at desktop
+- Threshold: 0
+- Checks: `site-tests/accessibility.spec.ts`, `test:full-matrix`
+- Runs: Weekly on main
+
+### Tap targets big enough to hit
+
+- Measure: tap targets on each page of the Content site that axe's `target-size` rule finds smaller than 24 × 24 CSS pixels without the spacing WCAG 2.2 allows instead, in Chromium on a 320 × 568 phone and at desktop
+- Threshold: 0
+- Checks: `site-tests/accessibility.spec.ts`
+- Runs: Every change
+
+### Tap targets big enough to hit in the theme
+
+- Measure: tap targets on each page of the Fixture site that axe's `target-size` rule finds smaller than 24 × 24 CSS pixels without the spacing WCAG 2.2 allows instead, in Chromium on 320 × 568 and 390 × 844 phones, a 768 × 1024 tablet in portrait, a 1024 × 768 tablet in landscape and at desktop, in WebKit on a 320 × 568 phone and at desktop, and in Firefox narrow at 320 and at desktop
+- Threshold: 0
+- Checks: `site-tests/accessibility.spec.ts`
+- Runs: Developer change only
+
+## Browsers
+
+### Features are Widely available
+
+- Measure: features that aren't Widely available, which every major browser has supported for at least 30 months: CSS features in the stylesheet outside an `@supports` block, JavaScript features in the site's scripts, and HTML features in the templates outside Hugo's `{{ }}`
+- Threshold: 0
+- Checks: `lint:css`, through the stylelint-plugin-use-baseline rule in `stylelint.config.js`, and `lint`, through the eslint-plugin-baseline-js rule `eslint.config.js` turns on for the scripts in assets/js and the @html-eslint/eslint-plugin use-baseline rule it turns on for the templates in layouts; both are Fast checks, so they also run before each commit
+- Runs: Developer change only
+
+### No sideways scroll
+
+- Measure: pages of the Content site wider than the screen, in Chromium on a 320 × 568 phone and at desktop
+- Threshold: 0
+- Checks: `site-tests/sideways-scroll.spec.ts`
+- Runs: Every change
+
+### No sideways scroll in the theme
+
+- Measure: pages of the Fixture site wider than the screen, in Chromium on 320 × 568 and 390 × 844 phones, a 768 × 1024 tablet in portrait, a 1024 × 768 tablet in landscape and at desktop, in WebKit on a 320 × 568 phone and at desktop, and in Firefox narrow at 320 and at desktop
+- Threshold: 0
+- Checks: `site-tests/sideways-scroll.spec.ts`
+- Runs: Developer change only
+
+### No sideways scroll in any engine at any screen
+
+- Measure: pages of the Content site and the Fixture site wider than the screen, in Chromium and WebKit on 320 × 568 and 390 × 844 phones, in Firefox narrow at 320 and 390, and in all three on a 768 × 1024 tablet in portrait, a 1024 × 768 tablet in landscape and at desktop
+- Threshold: 0
+- Checks: `site-tests/sideways-scroll.spec.ts`, `test:full-matrix`
+- Runs: Weekly on main
+
+## Readable everywhere
+
+### Readable without JavaScript
+
+- Measure: pages of the Content site whose main content doesn't show, in Chromium on a 320 × 568 phone and at desktop with JavaScript off
+- Threshold: 0
+- Checks: `site-tests/no-javascript.spec.ts`
+- Runs: Every change
+
+### The theme works without JavaScript
+
+- Measure: pages of the Fixture site whose main content doesn't show, and failures of the site menu to open, the carousel to show its photos or a mail form to leave the browser its email, in Chromium on a 320 × 568 phone and at desktop with JavaScript off
+- Threshold: 0
+- Checks: `site-tests/no-javascript.spec.ts`
+- Runs: Developer change only
+
+### The theme prints cleanly
+
+- Measure: Fixture site pages in Chromium on an 816 × 1056 Letter page in print that print the site menu, the banner, the carousel's controls or thumbnails or a mail form, that don't print the carousel's photo or the address of a link leaving the site, that print the address of an absolute link to the site itself, or that print an email link's address other than once and bare
+- Threshold: 0
+- Checks: `site-tests/print.spec.ts`
 - Runs: Developer change only
 
 ## Valid HTML
@@ -148,6 +222,15 @@ A Bar that may only rise writes `- Ratchet: <the level it has reached>` in place
 - Measure: Stylelint errors in the stylesheet
 - Threshold: 0
 - Checks: `lint:css`
+- Runs: Developer change only
+
+### Mobile-first stylesheet
+
+The mobile-first rule: the narrow screen gets every capability. A wide screen may add a convenience, but never the only way to do something. The site tests assert what each width shows under it (README, Developing).
+
+- Measure: upper-bound width queries (width <, width <= or max-width) in the stylesheet, whose styles are written for small screens first and widened with width >= queries
+- Threshold: 0
+- Checks: `lint:css`, through the repo's own Stylelint rules: `harness/no-upper-bound-width-query.ts` rejects width < and width <= in either order, ranges whose upper bound is width, and max-width, and `harness/one-width-breakpoint.ts` rejects any width but the site's one breakpoint in `harness/width-breakpoint.ts`, which the site tests read too
 - Runs: Developer change only
 
 ### Typecheck
