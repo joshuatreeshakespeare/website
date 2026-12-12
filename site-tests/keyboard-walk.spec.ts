@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { findFocusOrderProblems, type KeyboardWalk } from "../harness/focus-order.ts";
 import { pageUrl } from "../harness/page-paths.ts";
-import { pressTab } from "./keyboard-steps.ts";
+import { focusedElementIsUncovered, pressTab } from "./keyboard-steps.ts";
 import { builtPagePaths, pageJudgedTestSites, siteTag } from "./sites.ts";
 
 type FocusState = { readingOrder: string[]; focused: string | null };
@@ -46,6 +46,22 @@ async function walkByKeyboard(page: Page, browserName: string, pressLimit: numbe
   return { focused, leftThePage: false };
 }
 
+async function focusedElementsFailing(
+  page: Page,
+  browserName: string,
+  pressCount: number,
+  passes: () => Promise<boolean>,
+): Promise<string[]> {
+  const failing: string[] = [];
+  for (let press = 0; press < pressCount; press++) {
+    await pressTab(page, browserName);
+    const element = (await readFocusState(page)).focused;
+    if (element === null) break;
+    if (!(await passes())) failing.push(element);
+  }
+  return failing;
+}
+
 for (const site of pageJudgedTestSites) {
   for (const path of builtPagePaths(site)) {
     test(
@@ -58,6 +74,21 @@ for (const site of pageJudgedTestSites) {
         const walk = await walkByKeyboard(page, browserName, readingOrder.length + 2);
 
         expect(findFocusOrderProblems(readingOrder, walk), `${site.name} site's ${path}`).toEqual([]);
+      },
+    );
+
+    test(
+      `${site.name} site's ${path} keeps each element Tab reaches in view and uncovered`,
+      { tag: siteTag(site) },
+      async ({ page, browserName }) => {
+        await page.goto(pageUrl(path, site.url));
+        const { readingOrder } = await readFocusState(page);
+
+        const covered = await focusedElementsFailing(page, browserName, readingOrder.length, () =>
+          focusedElementIsUncovered(page),
+        );
+
+        expect(covered, `${site.name} site's ${path}`).toEqual([]);
       },
     );
   }
