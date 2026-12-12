@@ -2,6 +2,13 @@ import { chromium, type Browser } from "@playwright/test";
 import { appendFile, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { accessibilityTreeOfPage } from "../harness/accessibility-tree-of-page.ts";
+import {
+  formatAccessibilityTreeReport,
+  hasUnintendedAccessibilityTreeChange,
+  matchAccessibilityTreeChanges,
+  type PageTrees,
+} from "../harness/accessibility-tree-changes.ts";
 import { buildSite } from "../harness/build-site.ts";
 import { pagePathsIn, serveFolder } from "../harness/built-folder.ts";
 import { comparePage, type Shoot } from "../harness/compare-page.ts";
@@ -70,19 +77,29 @@ async function shootAndCompare(browser: Browser, pair: PagePair, screen: VisualC
   return comparison;
 }
 
-async function comparePages(pairs: PagePair[]): Promise<PageComparison[]> {
+async function readTrees(browser: Browser, { page }: PagePair, screen: VisualChangeScreen): Promise<PageTrees> {
+  const read = (siteUrl: string) => accessibilityTreeOfPage(browser, screen.settings, pageUrl(page, siteUrl));
+  return { page, screen: screen.name, before: await read(mainUrl), after: await read(changeUrl) };
+}
+
+type PagesCompared = { pages: PageComparison[]; trees: PageTrees[] };
+
+async function comparePages(pairs: PagePair[]): Promise<PagesCompared> {
   const browser = await chromium.launch();
-  const comparisons: PageComparison[] = [];
+  const compared: PagesCompared = { pages: [], trees: [] };
   for (const pair of pairs) {
     for (const screen of visualChangeScreens.screens) {
-      comparisons.push(await shootAndCompare(browser, pair, screen));
+      compared.pages.push(await shootAndCompare(browser, pair, screen));
+      if (pair.kind === "on both sites") {
+        compared.trees.push(await readTrees(browser, pair, screen));
+      }
     }
   }
   await browser.close();
-  return comparisons;
+  return compared;
 }
 
-async function serveAndComparePages(scratch: string, mainSite: MainSite): Promise<PageComparison[]> {
+async function serveAndComparePages(scratch: string, mainSite: MainSite): Promise<PagesCompared> {
   const mainPages = mainSite === "built" ? pagePathsIn(join(scratch, "main")) : [];
   const servers = [serveFolder(join(scratch, "main"), mainPort), serveFolder(join(scratch, "change"), changePort)];
   try {
@@ -97,8 +114,8 @@ async function buildAndComparePages() {
   try {
     const { mainSite, listedPages: mainListedPages } = await buildMain(scratch);
     const changeListedPages = await buildChange(scratch);
-    const pages = await serveAndComparePages(scratch, mainSite);
-    return { mainSite, mainListedPages, changeListedPages, pages };
+    const { pages, trees } = await serveAndComparePages(scratch, mainSite);
+    return { mainSite, mainListedPages, changeListedPages, pages, trees };
   } finally {
     await rm(scratch, { recursive: true, force: true });
   }
@@ -113,7 +130,7 @@ async function publishReport(report: string): Promise<void> {
 }
 
 await rm(reportFolder, { recursive: true, force: true });
-const { mainSite, mainListedPages, changeListedPages, pages } = await buildAndComparePages();
+const { mainSite, mainListedPages, changeListedPages, pages, trees } = await buildAndComparePages();
 const intendedPages = declareIntendedChanges({
   changedPaths: await readChangedPaths(base, git),
   description: process.env.PULL_REQUEST_DESCRIPTION ?? "",
@@ -124,7 +141,12 @@ const screensShot = {
   engine: visualChangeScreens.engine,
   screens: visualChangeScreens.screens.map(({ name }) => name),
 };
-await publishReport(formatVisualChangeReport({ mainSite, ...match, screensShot }));
-if (hasUnintendedVisualChange(match)) {
+const treeChanges = matchAccessibilityTreeChanges(trees, intendedPages);
+await publishReport(
+  [formatVisualChangeReport({ mainSite, ...match, screensShot }), formatAccessibilityTreeReport(treeChanges)].join(
+    "\n\n",
+  ),
+);
+if (hasUnintendedVisualChange(match) || hasUnintendedAccessibilityTreeChange(treeChanges)) {
   process.exitCode = 1;
 }
