@@ -27,6 +27,25 @@ test("the site menu opens", async ({ page }) => {
   await expect(page.getByRole("navigation", { name: "Site" }).getByRole("link", { name: "About" })).toBeVisible();
 });
 
+test("Enter on the menu button opens the site menu", async ({ page }) => {
+  await page.goto(homePage);
+  await page.locator("summary", { hasText: "Menu" }).focus();
+
+  await page.keyboard.press("Enter");
+
+  await expect(page.getByRole("navigation", { name: "Site" })).toBeVisible();
+});
+
+test("Enter on the close button closes the site menu", async ({ page }) => {
+  await page.goto(homePage);
+  await page.locator("summary", { hasText: "Menu" }).focus();
+  await page.keyboard.press("Enter");
+
+  await page.keyboard.press("Enter");
+
+  await expect(page.getByRole("navigation", { name: "Site" })).toBeHidden();
+});
+
 test("the skip link moves focus to the main content", async ({ page, browserName }) => {
   await page.goto(homePage);
   await pressTab(page, browserName);
