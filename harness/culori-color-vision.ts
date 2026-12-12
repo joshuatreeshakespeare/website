@@ -32,6 +32,10 @@ export function luminanceSeenWithColorBlindness(color: string, kind: Kind, sever
   });
 }
 
+export function luminanceSeenWithTypicalColorVision(color: string): number {
+  return wcagLuminance(toLinearRgb(color) ?? refuseColor(color));
+}
+
 function refuseColor(color: string): never {
   throw new Error(`"${color}" isn't a color culori can read`);
 }

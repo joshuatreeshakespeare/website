@@ -110,6 +110,19 @@ describe("colorBlindnessFailureLines", () => {
       "/ h1: #ff0000 on #000000, protan 0.4–1.0, worst 3.28:1 at 1.0, needs 4.5:1",
     ]);
   });
+
+  test("checks Typical color vision, which also covers Grayscale", () => {
+    const grayOnWhite = {
+      page: "/",
+      selector: "p",
+      pair: { foreground: "#777777", background: "#ffffff" },
+      threshold: 4.5,
+    };
+
+    expect(colorBlindnessFailureLines([grayOnWhite])).toContain(
+      "/ p: #777777 on #ffffff, typical + grayscale, 4.47:1, needs 4.5:1",
+    );
+  });
 });
 
 describe("thresholdAxeAssigned", () => {
