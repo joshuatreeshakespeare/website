@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import axe from "axe-core";
-import type { ForcedState, PairOnPage, PseudoElement } from "../harness/color-blindness.ts";
+import { forcedStates, type ForcedState, type PairOnPage, type PseudoElement } from "../harness/color-blindness.ts";
 import {
   graphicColorPairs,
   graphicsOverImagesOrGradients,
@@ -12,7 +12,7 @@ import {
   type ElementsBehindInPage,
   type PointOnPage,
 } from "./elements-behind.ts";
-import { forcedStates, inStateOfNode, pageDocument, type PageDocument } from "./forced-states.ts";
+import { inStateOfNode, pageDocument, type PageDocument } from "./forced-states.ts";
 import { linksAndControls } from "./keyboard-steps.ts";
 
 const controls = 'button, input:not([type="hidden"]), select, textarea, summary';

@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import axe, { type AxeResults, type NodeResult } from "axe-core";
-import type { Cues, ForcedState, LinkInText } from "../harness/color-blindness.ts";
+import { forcedStates, type Cues, type LinkInText } from "../harness/color-blindness.ts";
 import { inForcedState, pageDocument } from "./forced-states.ts";
 
 type ColorContrastData = { fgColor: string };
@@ -44,8 +44,6 @@ function linkInTextBlockResults(page: Page, selector: string): Promise<AxeResult
       (window as unknown as { axe: typeof axe }).axe.run(element, { runOnly: ["link-in-text-block"] }),
     );
 }
-
-const forcedStates: ForcedState[] = ["hover", "focus-visible"];
 
 async function cuesOf(page: Page, results: AxeResults, selector: string): Promise<Cues> {
   await page.evaluate(axe.source);

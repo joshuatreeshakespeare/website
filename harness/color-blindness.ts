@@ -7,7 +7,9 @@ export type Kind = "protan" | "deutan" | "tritan";
 
 export type ColorPair = { foreground: string; background: string };
 
-export type ForcedState = "hover" | "focus-visible";
+export const forcedStates = ["hover", "focus-visible"] as const;
+
+export type ForcedState = (typeof forcedStates)[number];
 
 export type PseudoElement = "::before" | "::after";
 
@@ -159,8 +161,6 @@ export function linkFailures({ page, selector, surroundingText, colors, cues }: 
     ...forcedStates.flatMap((state) => missingCue(pairOnPage, state, cues)),
   ];
 }
-
-const forcedStates: ForcedState[] = ["hover", "focus-visible"];
 
 // A link that color alone sets apart needs a non-color cue on hover and focus (WCAG technique G183), whatever the Vision.
 function missingCue(linkPair: PairOnPage, state: ForcedState, cues: Cues): ColorBlindnessFailure[] {

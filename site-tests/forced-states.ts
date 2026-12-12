@@ -1,6 +1,6 @@
 import type { CDPSession, Page } from "@playwright/test";
 import axe, { type AxeResults } from "axe-core";
-import type { ForcedState, PairOnPage } from "../harness/color-blindness.ts";
+import { forcedStates, type ForcedState, type PairOnPage } from "../harness/color-blindness.ts";
 import { textColorPairs } from "./color-pairs.ts";
 import { linksAndControls } from "./keyboard-steps.ts";
 
@@ -9,8 +9,6 @@ const pseudoClassesForced: Record<ForcedState, string[]> = {
   hover: ["hover"],
   "focus-visible": ["focus", "focus-visible"],
 };
-
-export const forcedStates = Object.keys(pseudoClassesForced) as ForcedState[];
 
 // axe runs in the page itself: AxeBuilder finishes each run in a new blank page, too slow to repeat for every link and control.
 function colorContrastResultsOfLinkOrControl(page: Page, index: number): Promise<AxeResults> {
