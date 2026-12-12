@@ -67,7 +67,7 @@ export async function colorPairsInForcedStates(page: Page, path: string): Promis
 export async function inForcedState<T>(
   page: Page,
   { session, nodeIdsOf }: PageDocument,
-  { selector, state }: PairOnPage,
+  { selector, state }: Pick<PairOnPage, "selector" | "state">,
   act: () => Promise<T>,
 ): Promise<T> {
   if (state === undefined) return act();
