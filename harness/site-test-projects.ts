@@ -36,6 +36,12 @@ const noJavaScriptSpec = "no-javascript.spec.ts";
 const printSpec = "print.spec.ts";
 const zoomSpec = "zoom.spec.ts";
 const keyboardWalkSpec = "keyboard-walk.spec.ts";
+const accessibilityTreeSpec = "accessibility-tree.spec.ts";
+const accessibilityTreeScreens: Screen[] = [phone320, desktop];
+
+function takesAccessibilityTrees(engine: Engine, screen: Screen): boolean {
+  return engine === chromium && accessibilityTreeScreens.includes(screen);
+}
 
 function screenUse(engine: Engine, screen: Screen) {
   return { ...screenSettings(engine, screen), wide: screen.viewport.width >= wideFrom };
@@ -57,6 +63,7 @@ function screenProject(engine: Engine, screen: Screen): Project {
       printSpec,
       zoomSpec,
       ...(engine === chromium ? [] : [keyboardWalkSpec]),
+      ...(takesAccessibilityTrees(engine, screen) ? [] : [accessibilityTreeSpec]),
       ...(runsWidthIndependentSpecs(engine, screen) ? [] : widthIndependentSpecs),
     ],
   };

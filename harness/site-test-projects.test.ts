@@ -114,6 +114,17 @@ describe("projectsFor", () => {
     ]);
   });
 
+  test("runs the accessibility-tree spec only in Chromium at the 320 phone and desktop on a Developer change", () => {
+    expect(projectsRunning("accessibility-tree.spec.ts")).toEqual(["Chromium desktop", "Chromium phone 320"]);
+  });
+
+  test("runs the accessibility-tree spec only in Chromium at the 320 phone and desktop weekly on main", () => {
+    expect(projectsRunning("accessibility-tree.spec.ts", "Weekly on main")).toEqual([
+      "Chromium desktop",
+      "Chromium phone 320",
+    ]);
+  });
+
   test("turns JavaScript off in both no-JavaScript projects", () => {
     const projects = noJavaScriptProjects.map((name) => developerChangeProject(name));
 
