@@ -1,7 +1,8 @@
 import { expect, test } from "@playwright/test";
 import { pageUrl } from "../harness/page-paths.ts";
 import { pressTab } from "./keyboard-steps.ts";
-import { builtPagePaths, pageJudgedTestSites, siteTag, unsearchableSite } from "./sites.ts";
+import { builtPagePaths, pageJudgedTestSites, siteTag } from "./sites.ts";
+import { testSkipLinkMovesFocusToMainContent } from "./skip-link-test.ts";
 
 for (const site of pageJudgedTestSites) {
   for (const path of builtPagePaths(site)) {
@@ -21,11 +22,4 @@ for (const site of pageJudgedTestSites) {
   }
 }
 
-test("pressing the skip link moves focus to the main content", async ({ page, browserName }) => {
-  await page.goto(unsearchableSite.url);
-  await pressTab(page, browserName);
-
-  await page.keyboard.press("Enter");
-
-  await expect(page.getByRole("main")).toBeFocused();
-});
+testSkipLinkMovesFocusToMainContent();

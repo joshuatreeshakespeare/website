@@ -1,19 +1,12 @@
 import { expect, type Page } from "@playwright/test";
 import { focusedElementIsUncovered, pressShiftTab, pressTab } from "./keyboard-steps.ts";
+import { menuButton, siteMenu } from "./site-menu-steps.ts";
 import { unsearchableSite } from "./sites.ts";
 import { test } from "./width-test.ts";
 
 test.beforeEach(async ({ page }) => {
   await page.goto(unsearchableSite.url);
 });
-
-function menuButton(page: Page) {
-  return page.locator("summary", { hasText: "Menu" });
-}
-
-function siteMenu(page: Page) {
-  return page.getByRole("navigation", { name: "Site" });
-}
 
 async function openWithKeyboard(page: Page): Promise<void> {
   await menuButton(page).focus();

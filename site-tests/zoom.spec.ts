@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { pageUrl } from "../harness/page-paths.ts";
+import { expectMainContentShown, pageWidths } from "./page-checks.ts";
 import { builtPagePaths, pageJudgedTestSites, siteTag } from "./sites.ts";
 
 for (const site of pageJudgedTestSites) {
@@ -10,9 +11,7 @@ for (const site of pageJudgedTestSites) {
       async ({ page }) => {
         await page.goto(pageUrl(path, site.url));
 
-        const main = page.getByRole("main");
-        await expect(main).toBeVisible();
-        await expect(main).toHaveText(/\S/, { useInnerText: true });
+        await expectMainContentShown(page);
       },
     );
 
@@ -22,10 +21,7 @@ for (const site of pageJudgedTestSites) {
       async ({ page }) => {
         await page.goto(pageUrl(path, site.url));
 
-        const { scrollWidth, viewportWidth } = await page.evaluate(() => ({
-          scrollWidth: document.documentElement.scrollWidth,
-          viewportWidth: document.documentElement.clientWidth,
-        }));
+        const { scrollWidth, viewportWidth } = await pageWidths(page);
 
         expect(scrollWidth).toBeLessThanOrEqual(viewportWidth);
       },
