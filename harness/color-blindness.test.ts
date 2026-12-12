@@ -8,6 +8,7 @@ import {
   failuresChromiumLacks,
   linkFailures,
   thresholdAxeAssigned,
+  variableOfColor,
   type PairOnPage,
 } from "./color-blindness.ts";
 
@@ -201,6 +202,15 @@ describe("failureLineToTheFix", () => {
     );
   });
 
+  test("names the stylesheet line that sets the value of the CSS variable a color comes from", () => {
+    const variable = { name: "--link", file: "static/css/site.css", line: 74 };
+    const details = { ...bandTextDetails, foregroundRule: { file: "static/css/site.css", line: 97, variable } };
+
+    expect(failureLineToTheFix(bandTextFailure, details, changePreview)).toContain(
+      "color from static/css/site.css:97 (--link set at static/css/site.css:74), background from",
+    );
+  });
+
   test("names the browser's default for a color no rule sets", () => {
     const details = { ...bandTextDetails, backgroundRule: undefined };
 
@@ -229,6 +239,16 @@ describe("failureLineToTheFix", () => {
       "/about/ .band > p: #c0392b on #ffffff, protan 1.0, worst 3.8:1 at 1.0, needs 4.5:1; " +
         "color from static/css/site.css:120, background from static/css/site.css:88",
     );
+  });
+});
+
+describe("variableOfColor", () => {
+  test("reads the CSS variable a declared color comes from", () => {
+    expect(variableOfColor("1px solid var(--link)")).toBe("--link");
+  });
+
+  test("reads no CSS variable from a color declared outright", () => {
+    expect(variableOfColor("rgb(130 117 96)")).toBeUndefined();
   });
 });
 

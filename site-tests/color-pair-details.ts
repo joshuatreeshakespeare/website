@@ -1,5 +1,12 @@
 import type { CDPSession, Page } from "@playwright/test";
-import type { ColorSource, PairDetails, PairOnPage, RuleLocation } from "../harness/color-blindness.ts";
+import {
+  variableOfColor,
+  type ColorSource,
+  type PairDetails,
+  type PairOnPage,
+  type RuleLocation,
+  type VariableLocation,
+} from "../harness/color-blindness.ts";
 import type { Part } from "../harness/element-on-page.ts";
 import { isDrawnOutside, propertiesSettingColor } from "../harness/controls-and-graphics.ts";
 import {
@@ -30,9 +37,26 @@ function lastRuleSetting(matchedRules: RuleMatch[], properties: string[]): RuleM
   return matchedRules.findLast((match) => declarationSetting(match, properties) !== undefined);
 }
 
-type ColorSetting = RuleMatch | "attribute" | undefined;
-
 type MatchedStyles = Awaited<ReturnType<typeof matchedStyles>>;
+
+// The rules matched from the element itself out to the root, nearest first, the way a CSS variable inherits.
+type Cascade = RuleMatch[][];
+
+type RuleInCascade = { match: RuleMatch; cascade: Cascade };
+
+type ColorSetting = RuleInCascade | "attribute" | undefined;
+
+function cascadeOf(styles: MatchedStyles, pseudoElement: string | undefined): Cascade {
+  const elementRules = styles.matchedCSSRules ?? [];
+  const inheritedRules = (styles.inherited ?? []).map((entry) => entry.matchedCSSRules);
+  return pseudoElement === undefined
+    ? [elementRules, ...inheritedRules]
+    : [pseudoElementRules(styles, pseudoElement), elementRules, ...inheritedRules];
+}
+
+function ruleInCascade(match: RuleMatch | undefined, cascade: Cascade): RuleInCascade | undefined {
+  return match === undefined ? undefined : { match, cascade };
+}
 
 const inheritedProperties = ["color", "fill", "stroke"];
 
@@ -63,16 +87,32 @@ async function ruleSettingColor(
 ): Promise<ColorSetting> {
   const properties = propertiesSettingColor(part);
   const styles = await matchedStyles(session, nodeId);
+  const cascade = cascadeOf(styles, pseudoElement);
   const ownRule = lastRuleSetting(ownRules(styles, pseudoElement), properties);
-  if (ownRule !== undefined) return ownRule;
+  if (ownRule !== undefined) return { match: ownRule, cascade };
   if (isSetByAttribute(styles, properties)) return "attribute";
-  return inheritedRuleSetting(styles, properties);
+  return ruleInCascade(inheritedRuleSetting(styles, properties), cascade);
 }
 
-async function ruleSettingBackground(session: CDPSession, nodeId: number | undefined): Promise<RuleMatch | undefined> {
+async function ruleSettingBackground(
+  session: CDPSession,
+  nodeId: number | undefined,
+): Promise<RuleInCascade | undefined> {
   if (nodeId === undefined) return undefined;
-  const { matchedCSSRules = [] } = await matchedStyles(session, nodeId);
-  return lastRuleSetting(matchedCSSRules, backgroundProperties);
+  const styles = await matchedStyles(session, nodeId);
+  return ruleInCascade(
+    lastRuleSetting(styles.matchedCSSRules ?? [], backgroundProperties),
+    cascadeOf(styles, undefined),
+  );
+}
+
+// The last rule declaring the variable on the element the color's rule matched, or the nearest ancestor that declares it.
+function ruleSettingVariable({ match, cascade }: RuleInCascade, variable: string): RuleMatch | undefined {
+  const matchedAt = cascade.findIndex((rules) => rules.includes(match));
+  return cascade
+    .slice(matchedAt)
+    .map((rules) => lastRuleSetting(rules, [variable]))
+    .find((setting) => setting !== undefined);
 }
 
 type ElementsOfPair = { text: string; element: number; background: number; surroundingText: number };
@@ -129,12 +169,26 @@ export async function colorPairDetailsReader(page: Page, siteUrl: string) {
     return stylesheetUrl;
   }
 
-  function ruleLocation(match: RuleMatch | undefined, properties: string[]): RuleLocation | undefined {
-    if (match?.rule.origin !== "regular") return undefined;
-    const range = declarationSetting(match, properties)?.range;
-    if (range === undefined)
+  function declarationLocation(match: RuleMatch, properties: string[]) {
+    const declaration = declarationSetting(match, properties);
+    if (declaration?.range === undefined)
       throw new Error(`The rule "${match.rule.selectorList.text}" has no line setting ${properties.join(" or ")}`);
-    return { file: staticFile(stylesheetUrlOf(match), siteUrl), line: range.startLine + 1 };
+    return { declaration, file: staticFile(stylesheetUrlOf(match), siteUrl), line: declaration.range.startLine + 1 };
+  }
+
+  function variableLocation(setting: RuleInCascade, name: string | undefined): VariableLocation | undefined {
+    if (name === undefined) return undefined;
+    const match = ruleSettingVariable(setting, name);
+    if (match === undefined) return undefined;
+    const { file, line } = declarationLocation(match, [name]);
+    return { name, file, line };
+  }
+
+  function ruleLocation(setting: RuleInCascade | undefined, properties: string[]): RuleLocation | undefined {
+    if (setting?.match.rule.origin !== "regular") return undefined;
+    const { declaration, file, line } = declarationLocation(setting.match, properties);
+    const variable = variableLocation(setting, variableOfColor(declaration.value));
+    return { file, line, ...(variable === undefined ? {} : { variable }) };
   }
 
   async function details(pairOnPage: PairOnPage): Promise<PairDetails> {

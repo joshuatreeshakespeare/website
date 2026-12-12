@@ -77,6 +77,16 @@ test("names the stylesheet line of the rule that sets a pair's color", async ({ 
   expect(details.foregroundRule).toEqual({ file: "static/css/stand-in.css", line: 6 });
 });
 
+test("names the stylesheet line that sets the CSS variable a pair's color comes from", async ({ page }) => {
+  const details = await detailsOnStandInPage(page, { selector: ".from-variable" });
+
+  expect(details.foregroundRule).toEqual({
+    file: "static/css/stand-in.css",
+    line: 10,
+    variable: { name: "--muted", file: "static/css/stand-in.css", line: 2 },
+  });
+});
+
 test("names the background behind a pseudo-element's own box, not its element's", async ({ page }) => {
   const details = await detailsOnStandInPage(page, {
     selector: ".marked",

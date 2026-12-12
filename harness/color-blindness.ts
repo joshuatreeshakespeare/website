@@ -160,7 +160,14 @@ function missingCue(linkPair: PairOnPage, state: ForcedState, cues: Cues): Color
   return [{ pairOnPage, vision: "typical", line }];
 }
 
-export type RuleLocation = { file: string; line: number };
+export function variableOfColor(declaredValue: string): string | undefined {
+  return /var\(\s*(--[\w-]+)/.exec(declaredValue)?.[1];
+}
+
+export type VariableLocation = { name: string; file: string; line: number };
+
+// variable names where the CSS variable a rule's color comes from gets its value, which is where a palette changes.
+export type RuleLocation = { file: string; line: number; variable?: VariableLocation };
 
 // A shape's color may come from its own attribute, such as fill, rather than a stylesheet rule.
 export type ColorSource = RuleLocation | "attribute";
@@ -169,7 +176,10 @@ export type PairDetails = { text: string; foregroundRule?: ColorSource; backgrou
 
 function ruleText(rule: ColorSource | undefined, part: Part | undefined): string {
   if (rule === "attribute") return `its ${part === undefined ? "color" : partText(part)} attribute`;
-  return rule === undefined ? "the browser's default" : `${rule.file}:${rule.line}`;
+  if (rule === undefined) return "the browser's default";
+  const variable =
+    rule.variable === undefined ? "" : ` (${rule.variable.name} set at ${rule.variable.file}:${rule.variable.line})`;
+  return `${rule.file}:${rule.line}${variable}`;
 }
 
 function linkToTheFlaggedText(pageAddress: string, text: string): string {
