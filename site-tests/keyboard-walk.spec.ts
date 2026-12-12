@@ -1,7 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
 import { findFocusOrderProblems, type KeyboardWalk } from "../harness/focus-order.ts";
 import { pageUrl } from "../harness/page-paths.ts";
-import { focusedElementIsUncovered, focusedElementLooksDifferentBlurred, pressTab } from "./keyboard-steps.ts";
+import {
+  focusedElementIsUncovered,
+  focusedElementLooksDifferentBlurred,
+  pressTab,
+  waitForFocusToSettle,
+} from "./keyboard-steps.ts";
 import { builtPagePaths, pageJudgedTestSites, siteTag } from "./sites.ts";
 
 type FocusState = { readingOrder: string[]; focused: string | null };
@@ -57,6 +62,7 @@ async function focusedElementsFailing(
     await pressTab(page, browserName);
     const element = (await readFocusState(page)).focused;
     if (element === null) break;
+    await waitForFocusToSettle(page);
     if (!(await passes())) failing.push(element);
   }
   return failing;

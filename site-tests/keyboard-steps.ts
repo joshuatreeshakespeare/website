@@ -13,6 +13,25 @@ export async function pressShiftTab(page: Page, browserName: string): Promise<vo
   await page.keyboard.press(`Shift+${tabKey(browserName)}`);
 }
 
+// Firefox can drop the scroll that brings a focused element into view when the next Tab comes within a frame, and
+// WebKit scrolls a focused form field into view up to about a tenth of a second after Tab. So this waits two frames,
+// then up to half a second for any part of the focused element to be in view, and returns either way.
+export async function waitForFocusToSettle(page: Page): Promise<void> {
+  await page.evaluate(
+    (allowance) =>
+      new Promise<void>((resolve) => {
+        const deadline = performance.now() + allowance;
+        const inView = () =>
+          [...(document.activeElement ?? document.body).getClientRects()].some(
+            (box) => box.bottom > 0 && box.top < window.innerHeight && box.right > 0 && box.left < window.innerWidth,
+          );
+        const check = () => (inView() || performance.now() > deadline ? resolve() : requestAnimationFrame(check));
+        requestAnimationFrame(() => requestAnimationFrame(check));
+      }),
+    500,
+  );
+}
+
 // WCAG 2.4.11 asks that focus isn't entirely hidden, so any line of a wrapped link, or any part of a field partly
 // scrolled into view, that is topmost at its centre counts.
 export async function focusedElementIsUncovered(page: Page): Promise<boolean> {
