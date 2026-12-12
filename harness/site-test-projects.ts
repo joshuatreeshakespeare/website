@@ -26,6 +26,7 @@ const widthIndependentSpecs = [
   "screenshot-page.spec.ts",
   "share-cards.spec.ts",
   "ratchets.spec.ts",
+  "forced-states.spec.ts",
   "band-looks.spec.ts",
 ];
 
