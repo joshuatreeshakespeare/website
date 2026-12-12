@@ -133,6 +133,10 @@ _Avoid_: Synthetic monitoring, Lighthouse score
 How a page loads in real visitors' browsers, with no identity attached.
 _Avoid_: RUM, real user monitoring, analytics
 
+**Color pair**:
+A foreground color and the background it's seen against, as they meet on a loaded page: text on its background, or a border, outline or icon on the color beside it.
+_Avoid_: Color combination, palette pair
+
 ## Browsers
 
 **Widely available**:
