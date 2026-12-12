@@ -2,6 +2,7 @@ import type { ChangeKind } from "./classify-change.ts";
 import {
   chromium,
   desktop,
+  desktopAt200PercentZoom,
   everyEngine,
   firefox,
   firefoxNarrow320,
@@ -33,6 +34,7 @@ function runsWidthIndependentSpecs(engine: Engine, screen: Screen): boolean {
 
 const noJavaScriptSpec = "no-javascript.spec.ts";
 const printSpec = "print.spec.ts";
+const zoomSpec = "zoom.spec.ts";
 
 function screenUse(engine: Engine, screen: Screen) {
   return { ...screenSettings(engine, screen), wide: screen.viewport.width >= wideFrom };
@@ -40,7 +42,7 @@ function screenUse(engine: Engine, screen: Screen) {
 
 type Project = {
   name: string;
-  use: ReturnType<typeof screenUse> & { javaScriptEnabled?: boolean };
+  use: ReturnType<typeof screenUse> & { javaScriptEnabled?: boolean; deviceScaleFactor?: number };
   testMatch?: string[];
   testIgnore: string[];
 };
@@ -52,6 +54,7 @@ function screenProject(engine: Engine, screen: Screen): Project {
     testIgnore: [
       noJavaScriptSpec,
       printSpec,
+      zoomSpec,
       ...(runsWidthIndependentSpecs(engine, screen) ? [] : widthIndependentSpecs),
     ],
   };
@@ -75,6 +78,13 @@ const printProject: Project = {
   testIgnore: [],
 };
 
+const zoomProject: Project = {
+  name: `${chromium.name} ${desktopAt200PercentZoom.name}`,
+  use: { ...screenUse(chromium, desktopAt200PercentZoom), deviceScaleFactor: 2 },
+  testMatch: [zoomSpec],
+  testIgnore: [],
+};
+
 const projectsByRun = {
   "Developer change": [
     screenProject(chromium, desktop),
@@ -88,12 +98,19 @@ const projectsByRun = {
     screenProject(webkit, phone320),
     ...noJavaScriptProjects,
     printProject,
+    zoomProject,
   ],
-  "Content change": [screenProject(chromium, desktop), screenProject(chromium, phone320), ...noJavaScriptProjects],
+  "Content change": [
+    screenProject(chromium, desktop),
+    screenProject(chromium, phone320),
+    ...noJavaScriptProjects,
+    zoomProject,
+  ],
   "Weekly on main": [
     ...everyEngine.flatMap((engine) => engine.screens.map((screen) => screenProject(engine, screen))),
     ...noJavaScriptProjects,
     printProject,
+    zoomProject,
   ],
 } satisfies Record<ChangeKind, Project[]> & Record<string, Project[]>;
 

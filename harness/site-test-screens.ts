@@ -22,6 +22,12 @@ const desktopViewport = devices["Desktop Chrome"].viewport;
 export const desktop = screen("desktop", "desktop", desktopViewport.width, desktopViewport.height);
 export const phone320 = screen("phone 320", "phone", 320, 568);
 export const phone390 = screen("phone 390", "phone", 390, 844);
+export const desktopAt200PercentZoom = screen(
+  "desktop at 200% zoom",
+  "desktop",
+  desktopViewport.width / 2,
+  desktopViewport.height / 2,
+);
 export const tabletPortrait = screen("tablet portrait", "tablet", 768, 1024);
 export const tabletLandscape = screen("tablet landscape", "tablet", 1024, 768);
 export const firefoxNarrow320 = renamed("narrow 320", phone320);

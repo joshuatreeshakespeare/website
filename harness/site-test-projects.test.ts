@@ -133,7 +133,27 @@ describe("projectsFor", () => {
     expect(developerChangeProject("Chromium Letter page in print").use.viewport).toEqual({ width: 816, height: 1056 });
   });
 
-  test("runs a Content change at desktop and the 320 phone, and without JavaScript", () => {
+  test("sizes the 200% zoom project as the desktop halved, 640 by 360", () => {
+    expect(developerChangeProject("Chromium desktop at 200% zoom").use.viewport).toEqual({ width: 640, height: 360 });
+  });
+
+  test("doubles the text of the 200% zoom project", () => {
+    expect(developerChangeProject("Chromium desktop at 200% zoom").use.deviceScaleFactor).toBe(2);
+  });
+
+  test("runs the zoom spec only in the 200% zoom project on a Developer change", () => {
+    expect(projectsRunning("zoom.spec.ts")).toEqual(["Chromium desktop at 200% zoom"]);
+  });
+
+  test("runs the zoom spec only in the 200% zoom project on a Content change", () => {
+    expect(projectsRunning("zoom.spec.ts", "Content change")).toEqual(["Chromium desktop at 200% zoom"]);
+  });
+
+  test("runs the zoom spec only in the 200% zoom project weekly on main", () => {
+    expect(projectsRunning("zoom.spec.ts", "Weekly on main")).toEqual(["Chromium desktop at 200% zoom"]);
+  });
+
+  test("runs a Content change at desktop, the 320 phone, without JavaScript and at 200% zoom", () => {
     const projects = projectsFor("Content change");
 
     expect(projects.map(({ name }) => name)).toEqual([
@@ -141,10 +161,11 @@ describe("projectsFor", () => {
       "Chromium phone 320",
       "Chromium phone 320 without JavaScript",
       "Chromium desktop without JavaScript",
+      "Chromium desktop at 200% zoom",
     ]);
   });
 
-  test("runs every engine at every screen weekly on main, with the no-JavaScript and print projects", () => {
+  test("runs every engine at every screen weekly on main, with the no-JavaScript, print and zoom projects", () => {
     const projects = projectsFor("Weekly on main");
 
     expect(projects.map(({ name }) => name)).toEqual([
@@ -166,6 +187,7 @@ describe("projectsFor", () => {
       "Chromium phone 320 without JavaScript",
       "Chromium desktop without JavaScript",
       "Chromium Letter page in print",
+      "Chromium desktop at 200% zoom",
     ]);
   });
 
