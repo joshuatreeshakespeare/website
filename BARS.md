@@ -200,21 +200,21 @@ Every Level A and AA success criterion of [WCAG 2.2](https://www.w3.org/TR/WCAG2
 
 ### No sideways scroll
 
-- Measure: pages of the Content site wider than the screen, which covers WCAG 1.4.10 Reflow at 320 CSS pixels, in Chromium on a 320 × 568 phone and at desktop
+- Measure: pages of the Content site wider than the screen, which covers part of WCAG 1.4.10 Reflow, no sideways scroll at 320 CSS pixels, in Chromium on a 320 × 568 phone and at desktop
 - Threshold: 0
 - Checks: `site-tests/sideways-scroll.spec.ts`
 - Runs: Every change
 
 ### No sideways scroll in the theme
 
-- Measure: pages of the Fixture site wider than the screen, which covers WCAG 1.4.10 Reflow at 320 CSS pixels, in Chromium on 320 × 568 and 390 × 844 phones, a 768 × 1024 tablet in portrait, a 1024 × 768 tablet in landscape and at desktop, in WebKit on a 320 × 568 phone and at desktop, and in Firefox narrow at 320 and at desktop
+- Measure: pages of the Fixture site wider than the screen, which covers part of WCAG 1.4.10 Reflow, no sideways scroll at 320 CSS pixels, in Chromium on 320 × 568 and 390 × 844 phones, a 768 × 1024 tablet in portrait, a 1024 × 768 tablet in landscape and at desktop, in WebKit on a 320 × 568 phone and at desktop, and in Firefox narrow at 320 and at desktop
 - Threshold: 0
 - Checks: `site-tests/sideways-scroll.spec.ts`
 - Runs: Developer change only
 
 ### No sideways scroll in any engine at any screen
 
-- Measure: pages of the Content site and the Fixture site wider than the screen, which covers WCAG 1.4.10 Reflow at 320 CSS pixels, in Chromium and WebKit on 320 × 568 and 390 × 844 phones, in Firefox narrow at 320 and 390, and in all three on a 768 × 1024 tablet in portrait, a 1024 × 768 tablet in landscape and at desktop
+- Measure: pages of the Content site and the Fixture site wider than the screen, which covers part of WCAG 1.4.10 Reflow, no sideways scroll at 320 CSS pixels, in Chromium and WebKit on 320 × 568 and 390 × 844 phones, in Firefox narrow at 320 and 390, and in all three on a 768 × 1024 tablet in portrait, a 1024 × 768 tablet in landscape and at desktop
 - Threshold: 0
 - Checks: `site-tests/sideways-scroll.spec.ts`, `test:full-matrix`
 - Runs: Weekly on main
