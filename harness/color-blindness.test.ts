@@ -1,5 +1,10 @@
 import { describe, expect, test } from "bun:test";
-import { colorBlindnessFailureLine, contrastRatioWithColorBlindness } from "./color-blindness.ts";
+import {
+  colorBlindnessFailureLine,
+  colorBlindnessFailureLines,
+  contrastRatioWithColorBlindness,
+  thresholdAxeAssigned,
+} from "./color-blindness.ts";
 
 const redOnWhite = { foreground: "#ff0000", background: "#ffffff" };
 
@@ -81,5 +86,34 @@ describe("colorBlindnessFailureLine", () => {
     const steps = stepsWithRatios([5, 5, 5, 5, 3.2, 3.9, 5, 5, 5, 5]);
 
     expect(colorBlindnessFailureLine(bandText, "deutan", steps)).toContain("worst 3.2:1 at 0.5,");
+  });
+});
+
+describe("colorBlindnessFailureLines", () => {
+  test("checks each Kind at every Severity step from 0.1 to 1.0", () => {
+    const redOnBlack = {
+      page: "/",
+      selector: "h1",
+      pair: { foreground: "#ff0000", background: "#000000" },
+      threshold: 4.5,
+    };
+
+    expect(colorBlindnessFailureLines([redOnBlack])).toEqual([
+      "/ h1: #ff0000 on #000000, protan 0.4–1.0, worst 3.28:1 at 1.0, needs 4.5:1",
+    ]);
+  });
+});
+
+describe("thresholdAxeAssigned", () => {
+  test("reads the threshold axe assigned a pair of normal text", () => {
+    expect(thresholdAxeAssigned("4.5:1")).toBe(4.5);
+  });
+
+  test("reads the threshold axe assigned a pair of large text", () => {
+    expect(thresholdAxeAssigned("3:1")).toBe(3);
+  });
+
+  test("refuses a threshold that isn't a WCAG AA contrast threshold", () => {
+    expect(() => thresholdAxeAssigned("7:1")).toThrow('axe assigned the threshold "7:1", which isn\'t 4.5:1 or 3:1');
   });
 });

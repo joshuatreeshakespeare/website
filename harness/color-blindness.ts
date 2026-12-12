@@ -1,4 +1,5 @@
 import { luminanceSeenWithColorBlindness } from "./culori-color-vision.ts";
+import { oneOf } from "./one-of.ts";
 
 export type Kind = "protan" | "deutan" | "tritan";
 
@@ -58,4 +59,27 @@ export function contrastRatioWithColorBlindness(pair: ColorPair, kind: Kind, sev
     .map((color) => luminanceSeenWithColorBlindness(color, kind, severity))
     .sort((first, second) => second - first) as [number, number];
   return (lighter + 0.05) / (darker + 0.05);
+}
+
+const kinds: Kind[] = ["protan", "deutan", "tritan"];
+
+const severitySteps = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0];
+
+const contrastThresholds = { text: 4.5, largeText: 3 };
+
+export function thresholdAxeAssigned(expectedContrastRatio: string): number {
+  const allowed = Object.values(contrastThresholds).map(ratioText);
+  if (!allowed.includes(expectedContrastRatio))
+    throw new Error(`axe assigned the threshold "${expectedContrastRatio}", which isn't ${oneOf(allowed)}`);
+  return Number.parseFloat(expectedContrastRatio);
+}
+
+function stepResults(pair: ColorPair, kind: Kind): StepResult[] {
+  return severitySteps.map((severity) => ({ severity, ratio: contrastRatioWithColorBlindness(pair, kind, severity) }));
+}
+
+export function colorBlindnessFailureLines(pairs: PairOnPage[]): string[] {
+  return pairs.flatMap((pairOnPage) =>
+    kinds.flatMap((kind) => colorBlindnessFailureLine(pairOnPage, kind, stepResults(pairOnPage.pair, kind)) ?? []),
+  );
 }
