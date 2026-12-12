@@ -87,6 +87,23 @@ function testRatchetOnEverySite(barName: string, count: (site: TestSite, browser
     });
 }
 
+type RatchetRun = {
+  site: TestSite;
+  level: number;
+  counted: string[];
+  failuresOnPages: FailuresOnPage[];
+  folder: string;
+};
+
+const colorBlindnessRatchetRuns = new Map<string, RatchetRun>();
+
+// A run counted above its Ratchet pictures its failures once the test has failed.
+test.afterEach(async ({ browser }, testInfo) => {
+  const run = colorBlindnessRatchetRuns.get(testInfo.testId);
+  if (run !== undefined && isAboveRatchet(run.level, run.counted))
+    await savePicturesOfFailuresOnPages(browser, run.site, run.failuresOnPages, run.folder);
+});
+
 // Every Color blindness check goes through here, so its failure lines lead to the fix and a failing run pictures them.
 function testColorBlindnessRatchet(
   barName: string,
@@ -94,20 +111,18 @@ function testColorBlindnessRatchet(
 ) {
   for (const { site, siteBarName } of barOnEverySite(barName))
     test(`${site.name} site holds the Ratchet of ${siteBarName}`, { tag: siteTag(site) }, async ({ browser }) => {
-      const picturesFolder = join(colorBlindnessPicturesFolder, siteBarName);
-      rmSync(picturesFolder, { recursive: true, force: true });
-      const failuresOnPages: FailuresOnPage[] = [];
+      const folder = join(colorBlindnessPicturesFolder, siteBarName);
+      rmSync(folder, { recursive: true, force: true });
+      const run: RatchetRun = { site, level: ratchetOf(siteBarName), counted: [], failuresOnPages: [], folder };
+      colorBlindnessRatchetRuns.set(test.info().testId, run);
 
-      const counted = await countOnEveryPageAtEveryScreen(browser, site, async (page, path, screen) => {
+      run.counted = await countOnEveryPageAtEveryScreen(browser, site, async (page, path, screen) => {
         const failures = await failuresOf(page, path);
-        failuresOnPages.push({ screen, path, failures });
+        run.failuresOnPages.push({ screen, path, failures });
         return colorBlindnessFailureLinesToTheFix(page, failures, site.url);
       });
-      const level = ratchetOf(siteBarName);
-      if (isAboveRatchet(level, counted))
-        await savePicturesOfFailuresOnPages(browser, site, failuresOnPages, picturesFolder);
 
-      expect(ratchetFailure(level, counted)).toBeUndefined();
+      expect(ratchetFailure(run.level, run.counted)).toBeUndefined();
     });
 }
 
