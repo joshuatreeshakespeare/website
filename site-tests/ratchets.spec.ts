@@ -3,7 +3,7 @@ import type { AxeResults } from "axe-core";
 import { readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { parseBars, ratchetLevel } from "../harness/bars.ts";
-import { colorBlindnessFailures, type ColorBlindnessFailure, type PairOnPage } from "../harness/color-blindness.ts";
+import { colorBlindnessFailures, type ColorBlindnessFailure } from "../harness/color-blindness.ts";
 import { pageUrl } from "../harness/page-paths.ts";
 import { isAboveRatchet, ratchetFailure } from "../harness/ratchet.ts";
 import { chromium, desktop, phone320, screenSettings, type Screen } from "../harness/site-test-screens.ts";
@@ -60,7 +60,10 @@ async function savePicturesOfFailuresOnPages(browser: Browser, failuresOnPages: 
 }
 
 // Every Color blindness check goes through here, so its failure lines lead to the fix and a failing run pictures them.
-function testColorBlindnessRatchet(barName: string, pairsOf: (page: Page, path: string) => Promise<PairOnPage[]>) {
+function testColorBlindnessRatchet(
+  barName: string,
+  failuresOf: (page: Page, path: string) => Promise<ColorBlindnessFailure[]>,
+) {
   test(
     `${contentSite.name} site holds the Ratchet of ${barName}`,
     { tag: siteTag(contentSite) },
@@ -69,7 +72,7 @@ function testColorBlindnessRatchet(barName: string, pairsOf: (page: Page, path: 
       const failuresOnPages: FailuresOnPage[] = [];
 
       const counted = await countOnEveryPageAtEveryScreen(browser, async (page, path, screen) => {
-        const failures = colorBlindnessFailures(await pairsOf(page, path));
+        const failures = await failuresOf(page, path);
         failuresOnPages.push({ screen, path, failures });
         return colorBlindnessFailureLinesToTheFix(page, failures, contentSite.url);
       });
@@ -81,10 +84,12 @@ function testColorBlindnessRatchet(barName: string, pairsOf: (page: Page, path: 
   );
 }
 
-testColorBlindnessRatchet("Text readable with Color blindness", async (page, path) => [
-  ...textColorPairs(path, await colorContrastResults(page)),
-  ...(await colorPairsInForcedStates(page, path)),
-]);
+testColorBlindnessRatchet("Text readable with Color blindness", async (page, path) =>
+  colorBlindnessFailures([
+    ...textColorPairs(path, await colorContrastResults(page)),
+    ...(await colorPairsInForcedStates(page, path)),
+  ]),
+);
 
 type IncompleteColorContrastData = { messageKey?: string };
 
