@@ -2,19 +2,50 @@ import { describe, expect, test } from "bun:test";
 import {
   backgroundBeside,
   graphicColorPairs,
+  graphicsOverImagesOrGradients,
   propertiesSettingColor,
   visibleBorders,
 } from "./controls-and-graphics.ts";
 
+const plain = (color: string) => ({ color, image: "none" });
+
 describe("backgroundBeside", () => {
   test("takes the nearest background that isn't transparent", () => {
-    const backgrounds = ["rgba(0, 0, 0, 0)", "rgb(255, 235, 205)", "rgb(255, 255, 255)"];
+    const layers = [plain("rgba(0, 0, 0, 0)"), plain("rgb(255, 235, 205)"), plain("rgb(255, 255, 255)")];
 
-    expect(backgroundBeside(backgrounds)).toBe("#ffebcd");
+    expect(backgroundBeside(layers)).toEqual({ color: "#ffebcd" });
   });
 
   test("takes the page's white canvas where no element paints a background", () => {
-    expect(backgroundBeside(["rgba(0, 0, 0, 0)"])).toBe("#ffffff");
+    expect(backgroundBeside([plain("rgba(0, 0, 0, 0)")])).toEqual({ color: "#ffffff" });
+  });
+
+  test("composites a see-through background over the background behind it", () => {
+    const layers = [plain("rgba(255, 0, 0, 0.5)"), plain("rgb(0, 0, 255)")];
+
+    expect(backgroundBeside(layers)).toEqual({ color: "#800080" });
+  });
+
+  test("composites a see-through background over the page's white canvas", () => {
+    expect(backgroundBeside([plain("rgba(0, 0, 0, 0.5)")])).toEqual({ color: "#808080" });
+  });
+
+  test("finds no single color where an image or gradient shows behind", () => {
+    const layers = [plain("rgba(0, 0, 0, 0)"), { color: "rgba(0, 0, 0, 0)", image: "url(stage.jpg)" }, plain("white")];
+
+    expect(backgroundBeside(layers)).toBe("image or gradient");
+  });
+
+  test("finds no single color where an image or gradient shows through a see-through background", () => {
+    const layers = [plain("rgba(255, 255, 255, 0.5)"), { color: "white", image: "linear-gradient(red, blue)" }];
+
+    expect(backgroundBeside(layers)).toBe("image or gradient");
+  });
+
+  test("ignores an image or gradient hidden behind an opaque background", () => {
+    const layers = [plain("rgb(255, 235, 205)"), { color: "white", image: "url(stage.jpg)" }];
+
+    expect(backgroundBeside(layers)).toEqual({ color: "#ffebcd" });
   });
 });
 
@@ -68,7 +99,11 @@ const fieldBorder = { top: noBorder, right: noBorder, bottom: line, left: noBord
 
 describe("graphicColorPairs", () => {
   test("pairs a control's border with the background outside it, at 3:1", () => {
-    const field = { selector: "#contact-email", drawnBy: { border: fieldBorder }, backgrounds: [white, peach] };
+    const field = {
+      selector: "#contact-email",
+      drawnBy: { border: fieldBorder },
+      layers: { ofElement: plain(white), behind: [plain(peach)] },
+    };
 
     expect(graphicColorPairs("/contact/", [field])).toEqual([
       {
@@ -86,7 +121,7 @@ describe("graphicColorPairs", () => {
       selector: ".mail-send > button",
       pseudoElement: "::before" as const,
       drawnBy: { border: fieldBorder },
-      backgrounds: [peach, white],
+      layers: { ofElement: plain(peach), behind: [plain(white)] },
     };
 
     expect(graphicColorPairs("/", [lines])).toEqual([
@@ -100,7 +135,7 @@ describe("graphicColorPairs", () => {
       selector: ".site-donate",
       state: "focus-visible" as const,
       drawnBy: { outline },
-      backgrounds: [white, peach],
+      layers: { ofElement: plain(white), behind: [plain(peach)] },
     };
 
     expect(graphicColorPairs("/", [link])).toEqual([
@@ -114,7 +149,11 @@ describe("graphicColorPairs", () => {
 
   test("pairs a shape's fill and its stroke with the background behind it", () => {
     const shape = { fill: "rgb(24, 119, 242)", stroke: "rgb(0, 0, 0)", strokeWidth: "1px" };
-    const icon = { selector: ".facebook > svg > path", drawnBy: { shape }, backgrounds: ["rgba(0, 0, 0, 0)", peach] };
+    const icon = {
+      selector: ".facebook > svg > path",
+      drawnBy: { shape },
+      layers: { ofElement: plain("rgba(0, 0, 0, 0)"), behind: [plain(peach)] },
+    };
 
     expect(graphicColorPairs("/", [icon]).map(({ part, pair }) => ({ part, pair }))).toEqual([
       { part: "fill", pair: { foreground: "#1877f2", background: "#ffebcd" } },
@@ -124,9 +163,35 @@ describe("graphicColorPairs", () => {
 
   test("leaves out a shape's fill or stroke that paints nothing", () => {
     const shape = { fill: "none", stroke: "rgb(0, 0, 0)", strokeWidth: "0px" };
-    const icon = { selector: "svg > path", drawnBy: { shape }, backgrounds: [white] };
+    const icon = { selector: "svg > path", drawnBy: { shape }, layers: { ofElement: plain(white), behind: [] } };
 
     expect(graphicColorPairs("/", [icon])).toEqual([]);
+  });
+
+  test("leaves out a graphic over an image or gradient", () => {
+    expect(graphicColorPairs("/", [iconOverPhoto])).toEqual([]);
+  });
+});
+
+const photo = { color: "rgba(0, 0, 0, 0)", image: "url(stage.jpg)" };
+const iconOverPhoto = {
+  selector: ".hero > svg > path",
+  drawnBy: { shape: { fill: "rgb(255, 255, 255)", stroke: "none", strokeWidth: "1px" } },
+  layers: { ofElement: plain("rgba(0, 0, 0, 0)"), behind: [photo] },
+};
+
+describe("graphicsOverImagesOrGradients", () => {
+  test("names each part a graphic draws over an image or gradient, for a person to review", () => {
+    expect(graphicsOverImagesOrGradients("/", [iconOverPhoto])).toEqual([
+      "/ .hero > svg > path fill: drawn over a background image or gradient, which no color check measures. " +
+        "Whoever raises this Ratchet reviews it under DevTools' vision emulation and records what they saw in the pull request",
+    ]);
+  });
+
+  test("leaves out a graphic over a single color", () => {
+    const icon = { ...iconOverPhoto, layers: { ofElement: plain(white), behind: [photo] } };
+
+    expect(graphicsOverImagesOrGradients("/", [icon])).toEqual([]);
   });
 });
 

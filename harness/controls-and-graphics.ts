@@ -1,12 +1,20 @@
 import { nonTextThreshold, type ForcedState, type PairOnPage, type PseudoElement } from "./color-blindness.ts";
-import { hexColor, opacity } from "./culori-color-vision.ts";
+import { colorOver, hexColor, opacity } from "./culori-color-vision.ts";
 
 // The page's canvas is white wherever no element paints a background.
 const canvas = "#ffffff";
 
-export function backgroundBeside(backgrounds: string[]): string {
-  const background = backgrounds.find((color) => opacity(color) > 0);
-  return background === undefined ? canvas : hexColor(background);
+// A layer is the computed background-color and background-image of an element painted behind a graphic.
+export type Layer = { color: string; image: string };
+
+export type Backdrop = { color: string } | "image or gradient";
+
+// layers runs from the nearest, painted last, to the farthest; the first opaque color hides everything behind it.
+export function backgroundBeside(layers: Layer[]): Backdrop {
+  const opaque = layers.findIndex(({ color, image }) => image === "none" && opacity(color) === 1);
+  const showing = opaque === -1 ? layers : layers.slice(0, opaque + 1);
+  if (showing.some(({ image }) => image !== "none")) return "image or gradient";
+  return { color: showing.reduceRight((behind, { color }) => colorOver(color, behind), canvas) };
 }
 
 export type Line = { style: string; width: string; color: string };
@@ -34,13 +42,14 @@ export type Shape = { fill: string; stroke: string; strokeWidth: string };
 
 export type DrawnBy = { border: BorderSides } | { outline: Line } | { shape: Shape };
 
-// backgrounds lists the computed background colors of the element and its ancestors, nearest first.
+// layers holds the background of the element the graphic is drawn in, and the layers painted behind that element on
+// screen, nearest first.
 export type GraphicOnPage = {
   selector: string;
   state?: ForcedState;
   pseudoElement?: PseudoElement;
   drawnBy: DrawnBy;
-  backgrounds: string[];
+  layers: { ofElement: Layer; behind: Layer[] };
 };
 
 function shapeDrawings({ fill, stroke, strokeWidth }: Shape): Drawing[] {
@@ -63,21 +72,48 @@ export function isDrawnOutside({ part, pseudoElement }: Pick<PairOnPage, "part" 
   return part !== undefined && pseudoElement === undefined && !shapeParts.includes(part);
 }
 
-export function graphicColorPairs(page: string, graphics: GraphicOnPage[]): PairOnPage[] {
-  return graphics.flatMap(({ selector, state, pseudoElement, backgrounds, ...graphic }) =>
+type DrawingOnPage = Pick<PairOnPage, "selector" | "state" | "pseudoElement"> & Drawing & { backdrop: Backdrop };
+
+function drawingsOnPage(graphics: GraphicOnPage[]): DrawingOnPage[] {
+  return graphics.flatMap(({ selector, state, pseudoElement, layers, ...graphic }) =>
     drawings(graphic).map(({ part, color }) => {
       const drawnOutside = isDrawnOutside({ part, ...(pseudoElement === undefined ? {} : { pseudoElement }) });
       return {
-        page,
         selector,
         ...(state === undefined ? {} : { state }),
         ...(pseudoElement === undefined ? {} : { pseudoElement }),
         part,
-        pair: { foreground: hexColor(color), background: backgroundBeside(backgrounds.slice(drawnOutside ? 1 : 0)) },
-        threshold: nonTextThreshold,
+        color,
+        backdrop: backgroundBeside(drawnOutside ? layers.behind : [layers.ofElement, ...layers.behind]),
       };
     }),
   );
+}
+
+export function graphicColorPairs(page: string, graphics: GraphicOnPage[]): PairOnPage[] {
+  return drawingsOnPage(graphics).flatMap(({ color, backdrop, ...drawing }) =>
+    backdrop === "image or gradient"
+      ? []
+      : [
+          {
+            page,
+            ...drawing,
+            pair: { foreground: hexColor(color), background: backdrop.color },
+            threshold: nonTextThreshold,
+          },
+        ],
+  );
+}
+
+export function graphicsOverImagesOrGradients(page: string, graphics: GraphicOnPage[]): string[] {
+  return drawingsOnPage(graphics)
+    .filter(({ backdrop }) => backdrop === "image or gradient")
+    .map(
+      ({ selector, state, pseudoElement, part }) =>
+        `${page} ${selector}${pseudoElement ?? ""}${state === undefined ? "" : `:${state}`} ${part}: ` +
+        "drawn over a background image or gradient, which no color check measures. " +
+        "Whoever raises this Ratchet reviews it under DevTools' vision emulation and records what they saw in the pull request",
+    );
 }
 
 // The declarations, shorthands first, any of which may set the color of a Color pair's part.

@@ -1,7 +1,12 @@
 import type { Page } from "@playwright/test";
 import axe from "axe-core";
 import type { PairOnPage } from "../harness/color-blindness.ts";
-import { graphicColorPairs, type GraphicOnPage } from "../harness/controls-and-graphics.ts";
+import {
+  graphicColorPairs,
+  graphicsOverImagesOrGradients,
+  type GraphicOnPage,
+} from "../harness/controls-and-graphics.ts";
+import { installElementsBehind, type ElementsBehindInPage } from "./elements-behind.ts";
 import { inForcedState, pageDocument } from "./forced-states.ts";
 import { linksAndControls } from "./keyboard-steps.ts";
 
@@ -26,10 +31,12 @@ function graphicsAtRest(page: Page): Promise<GraphicOnPage[]> {
   return page.evaluate(
     ({ decorativeShapes, controls, shapes }: Readings) => {
       const { utils } = (window as unknown as { axe: AxeInPage }).axe;
-      const ancestors = (from: Element | null): Element[] =>
-        from === null ? [] : [from, ...ancestors(from.parentElement)];
-      const backgrounds = (element: Element) =>
-        ancestors(element).map((candidate) => getComputedStyle(candidate).backgroundColor);
+      const { elementsBehind } = window as unknown as ElementsBehindInPage;
+      const layer = (element: Element) => {
+        const { backgroundColor, backgroundImage } = getComputedStyle(element);
+        return { color: backgroundColor, image: backgroundImage };
+      };
+      const layers = (element: Element) => ({ ofElement: layer(element), behind: elementsBehind(element).map(layer) });
       const borderSides = (style: CSSStyleDeclaration) => {
         const side = (name: string) => ({
           style: style.getPropertyValue(`border-${name}-style`),
@@ -46,14 +53,14 @@ function graphicsAtRest(page: Page): Promise<GraphicOnPage[]> {
       const controlBorders = visible(controls).map((element) => ({
         selector: utils.getSelector(element),
         drawnBy: { border: borderSides(getComputedStyle(element)) },
-        backgrounds: backgrounds(element),
+        layers: layers(element),
       }));
       const shapeColors = visible(shapes).map((element) => {
         const { fill, stroke, strokeWidth } = getComputedStyle(element);
         return {
           selector: utils.getSelector(element),
           drawnBy: { shape: { fill, stroke, strokeWidth } },
-          backgrounds: backgrounds(element),
+          layers: layers(element),
         };
       });
       const pseudoElementBorders = visible("body *").flatMap((element) =>
@@ -67,7 +74,7 @@ function graphicsAtRest(page: Page): Promise<GraphicOnPage[]> {
                 selector: utils.getSelector(element),
                 pseudoElement,
                 drawnBy: { border: borderSides(style) },
-                backgrounds: backgrounds(element),
+                layers: layers(element),
               },
             ];
           }),
@@ -80,14 +87,17 @@ function graphicsAtRest(page: Page): Promise<GraphicOnPage[]> {
 
 function outlineOf(page: Page, selector: string): Promise<GraphicOnPage> {
   return page.locator(selector).evaluate((element, selector) => {
-    const ancestors = (from: Element | null): Element[] =>
-      from === null ? [] : [from, ...ancestors(from.parentElement)];
+    const { elementsBehind } = window as unknown as ElementsBehindInPage;
+    const layer = (candidate: Element) => {
+      const { backgroundColor, backgroundImage } = getComputedStyle(candidate);
+      return { color: backgroundColor, image: backgroundImage };
+    };
     const { outlineStyle, outlineWidth, outlineColor } = getComputedStyle(element);
     return {
       selector,
       state: "focus-visible" as const,
       drawnBy: { outline: { style: outlineStyle, width: outlineWidth, color: outlineColor } },
-      backgrounds: ancestors(element).map((candidate) => getComputedStyle(candidate).backgroundColor),
+      layers: { ofElement: layer(element), behind: elementsBehind(element).map(layer) },
     };
   }, selector);
 }
@@ -113,10 +123,19 @@ async function focusOutlines(page: Page): Promise<GraphicOnPage[]> {
   return outlines;
 }
 
-export async function controlAndGraphicColorPairs(page: Page, path: string): Promise<PairOnPage[]> {
+async function controlsAndGraphics(page: Page): Promise<GraphicOnPage[]> {
   await page.evaluate(axe.source);
   await page.evaluate(() => (window as unknown as { axe: AxeInPage }).axe.setup());
+  await installElementsBehind(page);
   const graphics = [...(await graphicsAtRest(page)), ...(await focusOutlines(page))];
   await page.evaluate(() => (window as unknown as { axe: AxeInPage }).axe.teardown());
-  return graphicColorPairs(path, graphics);
+  return graphics;
+}
+
+export async function controlAndGraphicColorPairs(page: Page, path: string): Promise<PairOnPage[]> {
+  return graphicColorPairs(path, await controlsAndGraphics(page));
+}
+
+export async function controlsAndGraphicsOverImagesOrGradients(page: Page, path: string): Promise<string[]> {
+  return graphicsOverImagesOrGradients(path, await controlsAndGraphics(page));
 }

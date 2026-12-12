@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { controlAndGraphicColorPairs } from "./controls-and-graphics.ts";
+import { controlAndGraphicColorPairs, controlsAndGraphicsOverImagesOrGradients } from "./controls-and-graphics.ts";
 
 async function showStandInPage(page: Page, style: string, body: string): Promise<void> {
   await page.setContent(
@@ -88,4 +88,49 @@ test("reads a shape a pseudo-element draws beside the background of its element"
       pair: { foreground: "#e2e2e2", background: "#ffebcd" },
     }),
   );
+});
+
+test("reads a positioned shape beside the background behind it on screen, not its parent's", async ({ page }) => {
+  await showStandInPage(
+    page,
+    ".banner { height: 80px; background: rgb(27 27 27) } .mark { position: absolute; top: 20px; left: 20px }",
+    `<div class="banner"></div><p><svg class="mark" viewBox="0 0 24 24" width="40" height="40" aria-hidden="true">` +
+      `<rect id="mark" width="24" height="24" fill="rgb(226 226 226)"/></svg></p>`,
+  );
+
+  const pairs = await controlAndGraphicColorPairs(page, "/stand-in/");
+
+  expect(pairs).toContainEqual(
+    expect.objectContaining({ selector: "#mark", pair: { foreground: "#e2e2e2", background: "#1b1b1b" } }),
+  );
+});
+
+test("reads a see-through background composited over the background behind it", async ({ page }) => {
+  await showStandInPage(
+    page,
+    ".panel { background: rgb(0 0 0 / 50%) }",
+    `<div class="panel"><svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true">` +
+      `<rect id="mark" width="24" height="24" fill="rgb(226 226 226)"/></svg></div>`,
+  );
+
+  const pairs = await controlAndGraphicColorPairs(page, "/stand-in/");
+
+  expect(pairs).toContainEqual(
+    expect.objectContaining({ selector: "#mark", pair: { foreground: "#e2e2e2", background: "#807667" } }),
+  );
+});
+
+test("counts a shape over a gradient as unchecked", async ({ page }) => {
+  await showStandInPage(
+    page,
+    ".panel { background: linear-gradient(rgb(27 27 27), rgb(255 255 255)) }",
+    `<div class="panel"><svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true">` +
+      `<rect id="mark" width="24" height="24" fill="rgb(226 226 226)"/></svg></div>`,
+  );
+
+  const unchecked = await controlsAndGraphicsOverImagesOrGradients(page, "/stand-in/");
+
+  expect(unchecked).toEqual([
+    expect.stringMatching(/^\/stand-in\/ #mark fill: drawn over a background image or gradient/),
+  ]);
 });

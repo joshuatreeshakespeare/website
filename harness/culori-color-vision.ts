@@ -42,6 +42,17 @@ export function hexColor(color: string): string {
   return formatHex(parse(color) ?? refuseColor(color));
 }
 
+const toRgb = converter("rgb");
+
+// Browsers composite backgrounds in sRGB, blending each gamma-encoded channel by the front color's alpha.
+export function colorOver(front: string, back: string): string {
+  const frontRgb = toRgb(front) ?? refuseColor(front);
+  const backRgb = toRgb(back) ?? refuseColor(back);
+  const alpha = frontRgb.alpha ?? 1;
+  const blend = (channel: "r" | "g" | "b") => frontRgb[channel] * alpha + backRgb[channel] * (1 - alpha);
+  return formatHex({ mode: "rgb", r: blend("r"), g: blend("g"), b: blend("b") });
+}
+
 export function opacity(color: string): number {
   return (parse(color) ?? refuseColor(color)).alpha ?? 1;
 }
