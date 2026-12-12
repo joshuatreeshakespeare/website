@@ -94,6 +94,10 @@ describe("projectsFor", () => {
     expect(projectsRunning("share-cards.spec.ts")).toEqual(["Chromium phone 320"]);
   });
 
+  test("runs the ratchets spec only in Chromium at the 320 phone", () => {
+    expect(projectsRunning("ratchets.spec.ts")).toEqual(["Chromium phone 320"]);
+  });
+
   test("runs a layout spec in all nine projects", () => {
     expect(projectsRunning("carousel.spec.ts")).toEqual([
       "Chromium desktop",

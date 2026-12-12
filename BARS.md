@@ -11,7 +11,7 @@ Each area is a `##` heading, and each Bar under it a `###` heading with these li
 - Checks: the checks that enforce it, each in backticks. A check is a script in `package.json`, run with `bun run <name>`, or a file in the repo, such as a site test under `site-tests/` that `test:site` runs.
 - Runs: when the checks run. One of Every change, Developer change only, Weekly against the Production site, or Weekly on main.
 
-A Bar that may only rise writes `- Ratchet: <the level it has reached>` in place of its Threshold. The level is written down now; the checks don't compare it yet.
+A Bar that counts known failures it can't fix yet writes `- Ratchet: <the level>` in place of its Threshold, and may add a note after a comma. Its check reads the level from here and fails when the count is above it, or below it, naming the new level to write, so the level only comes down.
 
 ## Accessibility
 
@@ -52,9 +52,9 @@ A Bar that may only rise writes `- Ratchet: <the level it has reached>` in place
 
 ### Text readable with Color blindness
 
-- Measure: text Color pairs on each page of the Content site, from axe's `color-contrast` passes and violations, that fall below the contrast threshold axe assigned them for a color-blind visitor of any Kind (protan, deutan, tritan) at any Severity from 0.1 to 1.0, in Chromium on a 320 × 568 phone and at desktop
-- Threshold: 0
-- Checks: `site-tests/accessibility.spec.ts`
+- Measure: text Color pairs on each page of the Content site, from axe's `color-contrast` passes and violations, that fall below the contrast threshold axe assigned them for a color-blind visitor of any Kind (protan, deutan, tritan) at any Severity from 0.1 to 1.0, in Chromium on a 320 × 568 phone and at desktop, counted once for each Kind they fail at each Screen
+- Ratchet: 42, its colors tracked in [#153](https://github.com/joshuatreeshakespeare/website/issues/153)
+- Checks: `site-tests/ratchets.spec.ts`
 - Runs: Every change
 
 ### Still for a visitor who prefers reduced motion
