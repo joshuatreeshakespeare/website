@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { contrastRatioWithColorBlindness } from "./color-blindness.ts";
+import { colorBlindnessFailureLine, contrastRatioWithColorBlindness } from "./color-blindness.ts";
 
 const redOnWhite = { foreground: "#ff0000", background: "#ffffff" };
 
@@ -30,5 +30,56 @@ describe("contrastRatioWithColorBlindness", () => {
     const whiteOnRed = { foreground: "#ffffff", background: "#ff0000" };
 
     expect(contrastRatioWithColorBlindness(whiteOnRed, "protan", 1)).toBeCloseTo(6.392, 3);
+  });
+});
+
+const bandText = {
+  page: "/about/",
+  selector: ".band > p",
+  pair: { foreground: "#c0392b", background: "#ffffff" },
+  threshold: 4.5,
+};
+
+function stepsWithRatios(ratios: number[]) {
+  return ratios.map((ratio, index) => ({ severity: (index + 1) / 10, ratio }));
+}
+
+describe("colorBlindnessFailureLine", () => {
+  test("names the page, element, colors, Kind, failing Severity, worst ratio and threshold", () => {
+    const steps = stepsWithRatios([5, 5, 5, 5, 5, 5, 5, 5, 5, 3.8]);
+
+    expect(colorBlindnessFailureLine(bandText, "protan", steps)).toBe(
+      "/about/ .band > p: #c0392b on #ffffff, protan 1.0, worst 3.8:1 at 1.0, needs 4.5:1",
+    );
+  });
+
+  test("gives no line for a pair that meets its threshold at every Severity", () => {
+    const steps = stepsWithRatios([5, 5, 5, 5, 5, 5, 5, 5, 5, 4.5]);
+
+    expect(colorBlindnessFailureLine(bandText, "protan", steps)).toBeUndefined();
+  });
+
+  test("fails a ratio just under the threshold, without rounding it up", () => {
+    const steps = stepsWithRatios([5, 5, 5, 5, 5, 5, 5, 5, 5, 4.499]);
+
+    expect(colorBlindnessFailureLine(bandText, "protan", steps)).toContain("worst 4.49:1 at 1.0, needs 4.5:1");
+  });
+
+  test("joins neighboring failing Severity steps into a range", () => {
+    const steps = stepsWithRatios([5, 5, 5, 5, 5, 4, 4, 4, 4, 4]);
+
+    expect(colorBlindnessFailureLine(bandText, "protan", steps)).toContain("protan 0.6–1.0,");
+  });
+
+  test("lists failing Severity steps that aren't neighbors as separate ranges", () => {
+    const steps = stepsWithRatios([5, 4, 5, 5, 5, 4, 4, 4, 4, 4]);
+
+    expect(colorBlindnessFailureLine(bandText, "protan", steps)).toContain("protan 0.2, 0.6–1.0,");
+  });
+
+  test("names the Severity step with the worst ratio", () => {
+    const steps = stepsWithRatios([5, 5, 5, 5, 3.2, 3.9, 5, 5, 5, 5]);
+
+    expect(colorBlindnessFailureLine(bandText, "deutan", steps)).toContain("worst 3.2:1 at 0.5,");
   });
 });
