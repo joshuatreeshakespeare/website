@@ -228,8 +228,16 @@ export function colorBlindnessPictures(failures: ColorBlindnessFailure[]): Color
   );
 }
 
+function failingPairKey({ pairOnPage: { page, selector, state, pseudoElement, part }, vision }: ColorBlindnessFailure) {
+  return JSON.stringify([page, selector, state, pseudoElement, part, vision]);
+}
+
 // Color blindness is the same math in every engine, so another engine can only fail a pair Chromium passes by computing
-// one of its colors differently.
-export function failureLinesChromiumLacks(engineLines: string[], chromiumLines: string[]): string[] {
-  return engineLines.filter((line) => !chromiumLines.includes(line));
+// one of its colors differently. A pair both fail may still differ in its ratio, which isn't a difference.
+export function failuresChromiumLacks(
+  engineFailures: ColorBlindnessFailure[],
+  chromiumFailures: ColorBlindnessFailure[],
+): ColorBlindnessFailure[] {
+  const chromiumKeys = new Set(chromiumFailures.map(failingPairKey));
+  return engineFailures.filter((failure) => !chromiumKeys.has(failingPairKey(failure)));
 }

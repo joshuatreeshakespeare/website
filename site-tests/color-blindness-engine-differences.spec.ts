@@ -1,5 +1,9 @@
 import { test as base, expect, type Browser, type Page } from "@playwright/test";
-import { colorBlindnessFailures, failureLinesChromiumLacks } from "../harness/color-blindness.ts";
+import {
+  colorBlindnessFailures,
+  type ColorBlindnessFailure,
+  failuresChromiumLacks,
+} from "../harness/color-blindness.ts";
 import { pageUrl } from "../harness/page-paths.ts";
 import { colorContrastResults, textColorPairs } from "./color-pairs.ts";
 import { controlAndGraphicColorPairsInEveryEngine } from "./controls-and-graphics.ts";
@@ -17,13 +21,13 @@ const test = base.extend<object, { chromiumBrowser: Browser }>({
 });
 
 // The Color pairs any engine reads without Chromium's DevTools Protocol, at rest.
-async function failureLinesOnPage(page: Page, site: TestSite, path: string): Promise<string[]> {
+async function failuresOnPage(page: Page, site: TestSite, path: string): Promise<ColorBlindnessFailure[]> {
   await page.goto(pageUrl(path, site.url));
   const pairs = [
     ...textColorPairs(path, await colorContrastResults(page)),
     ...(await controlAndGraphicColorPairsInEveryEngine(page, path)),
   ];
-  return colorBlindnessFailures(pairs).map(({ line }) => line);
+  return colorBlindnessFailures(pairs);
 }
 
 for (const site of pageJudgedTestSites) {
@@ -39,12 +43,12 @@ for (const site of pageJudgedTestSites) {
           deviceScaleFactor,
           userAgent,
         });
-        const chromiumLines = await failureLinesOnPage(await chromiumContext.newPage(), site, path);
+        const chromiumFailures = await failuresOnPage(await chromiumContext.newPage(), site, path);
         await chromiumContext.close();
 
-        const lines = failureLinesChromiumLacks(await failureLinesOnPage(page, site, path), chromiumLines);
+        const failures = failuresChromiumLacks(await failuresOnPage(page, site, path), chromiumFailures);
 
-        expect(lines).toEqual([]);
+        expect(failures.map(({ line }) => line)).toEqual([]);
       },
     );
   }
