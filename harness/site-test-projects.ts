@@ -29,6 +29,7 @@ const widthIndependentSpecs = [
   "forced-states.spec.ts",
   "color-blindness-pictures.spec.ts",
   "links-in-text.spec.ts",
+  "controls-and-graphics.spec.ts",
   "band-looks.spec.ts",
 ];
 

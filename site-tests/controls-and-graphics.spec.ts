@@ -1,0 +1,91 @@
+import { expect, test, type Page } from "@playwright/test";
+import { controlAndGraphicColorPairs } from "./controls-and-graphics.ts";
+
+async function showStandInPage(page: Page, style: string, body: string): Promise<void> {
+  await page.setContent(
+    `<!doctype html><html lang="en"><title>Stand-in</title><style>${style}</style>` +
+      `<main style="background: #ffebcd">${body}</main></html>`,
+  );
+}
+
+test("reads a form field's border beside the background outside it", async ({ page }) => {
+  await showStandInPage(
+    page,
+    "input { border: 0; border-bottom: 1px solid rgb(226 226 226); background: white }",
+    `<label>Email <input id="email"></label>`,
+  );
+
+  const pairs = await controlAndGraphicColorPairs(page, "/stand-in/");
+
+  expect(pairs).toContainEqual(
+    expect.objectContaining({
+      selector: "#email",
+      part: "border-bottom",
+      pair: { foreground: "#e2e2e2", background: "#ffebcd" },
+    }),
+  );
+});
+
+test("reads an icon drawn in currentColor in the color of its link", async ({ page }) => {
+  await showStandInPage(
+    page,
+    "a { color: rgb(130 117 96) }",
+    `<a href="#sign-in" aria-label="Sign in"><svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true">` +
+      `<path fill="currentColor" d="M4 4h16v16H4z"/></svg></a>`,
+  );
+
+  const pairs = await controlAndGraphicColorPairs(page, "/stand-in/");
+
+  expect(pairs).toContainEqual(
+    expect.objectContaining({ part: "fill", pair: { foreground: "#827560", background: "#ffebcd" } }),
+  );
+});
+
+test("reads a link's focus outline in the forced focus-visible state", async ({ page }) => {
+  await showStandInPage(
+    page,
+    "a:focus-visible { outline: 2px solid rgb(27 27 27) }",
+    `<a href="#more" id="more">More</a>`,
+  );
+
+  const pairs = await controlAndGraphicColorPairs(page, "/stand-in/");
+
+  expect(pairs).toContainEqual(
+    expect.objectContaining({
+      selector: "#more",
+      state: "focus-visible",
+      part: "outline",
+      pair: { foreground: "#1b1b1b", background: "#ffebcd" },
+    }),
+  );
+});
+
+test("skips the decorative lines on the mail-send button", async ({ page }) => {
+  await showStandInPage(
+    page,
+    ".mail-send button { border: 0 } .mail-send button::before { width: 16px; border-top: 1px solid rgb(226 226 226); content: '' }",
+    `<p class="mail-send"><button type="submit">Send</button></p>`,
+  );
+
+  const pairs = await controlAndGraphicColorPairs(page, "/stand-in/");
+
+  expect(pairs.filter(({ state }) => state === undefined)).toEqual([]);
+});
+
+test("reads a shape a pseudo-element draws beside the background of its element", async ({ page }) => {
+  await showStandInPage(
+    page,
+    ".divider::after { display: block; width: 40px; border-top: 2px solid rgb(226 226 226); content: '' }",
+    `<p class="divider">Act one</p>`,
+  );
+
+  const pairs = await controlAndGraphicColorPairs(page, "/stand-in/");
+
+  expect(pairs).toContainEqual(
+    expect.objectContaining({
+      pseudoElement: "::after",
+      part: "border-top",
+      pair: { foreground: "#e2e2e2", background: "#ffebcd" },
+    }),
+  );
+});
