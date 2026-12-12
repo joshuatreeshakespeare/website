@@ -9,11 +9,16 @@ export type ColorPair = { foreground: string; background: string };
 
 export type ForcedState = "hover" | "focus-visible";
 
+export type PseudoElement = "::before" | "::after";
+
 // A link's Color pair is its color beside the color of the text around it, which surroundingText names.
+// A control's or graphic's Color pair is the color of the part it draws, such as its border, beside the background.
 export type PairOnPage = {
   page: string;
   selector: string;
   state?: ForcedState;
+  pseudoElement?: PseudoElement;
+  part?: string;
   pair: ColorPair;
   threshold: number;
   surroundingText?: string;
@@ -55,10 +60,11 @@ function worstStep(steps: StepResult[]): StepResult {
   return steps.reduce((worst, step) => (step.ratio < worst.ratio ? step : worst));
 }
 
-function pairText({ page, selector, state, pair, surroundingText }: PairOnPage): string {
+function pairText({ page, selector, state, pseudoElement, part, pair, surroundingText }: PairOnPage): string {
   const stateText = state === undefined ? "" : `:${state}`;
+  const partText = part === undefined ? "" : ` ${part}`;
   const meeting = surroundingText === undefined ? "on" : "beside the text's";
-  return `${page} ${selector}${stateText}: ${pair.foreground} ${meeting} ${pair.background}`;
+  return `${page} ${selector}${stateText}${pseudoElement ?? ""}${partText}: ${pair.foreground} ${meeting} ${pair.background}`;
 }
 
 function needsText({ threshold, surroundingText }: PairOnPage): string {

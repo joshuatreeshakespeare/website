@@ -97,6 +97,22 @@ describe("colorBlindnessFailureLine", () => {
       "/about/ .mail-send > button:hover: #c0392b on #ffffff, protan 0.1,",
     );
   });
+
+  test("names the part of a control or graphic the color draws", () => {
+    const fieldBorder = { ...bandText, selector: "#contact-email", part: "border-bottom" };
+
+    expect(colorBlindnessFailureLine(fieldBorder, "protan", stepsWithRatios([2.8]))).toStartWith(
+      "/about/ #contact-email border-bottom: #c0392b on #ffffff, protan 0.1,",
+    );
+  });
+
+  test("names the pseudo-element that draws a graphic after the state", () => {
+    const line = { ...bandText, selector: "button", state: "hover" as const, pseudoElement: "::before" as const };
+
+    expect(colorBlindnessFailureLine(line, "protan", stepsWithRatios([2.8]))).toStartWith(
+      "/about/ button:hover::before: #c0392b on #ffffff, protan 0.1,",
+    );
+  });
 });
 
 describe("colorBlindnessFailures", () => {
