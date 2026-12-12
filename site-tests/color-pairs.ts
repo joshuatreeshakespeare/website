@@ -3,9 +3,8 @@ import type { Page } from "@playwright/test";
 import type { AxeResults } from "axe-core";
 import { thresholdAxeAssigned, type ForcedState, type PairOnPage } from "../harness/color-blindness.ts";
 
-export function colorContrastResults(page: Page, include?: string): Promise<AxeResults> {
-  const builder = new AxeBuilder({ page }).withRules(["color-contrast"]);
-  return (include === undefined ? builder : builder.include(include)).analyze();
+export function colorContrastResults(page: Page): Promise<AxeResults> {
+  return new AxeBuilder({ page }).withRules(["color-contrast"]).analyze();
 }
 
 type ColorContrastData = { fgColor: string; bgColor: string; expectedContrastRatio: string };
