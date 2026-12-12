@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import {
   backgroundBeside,
+  drawnPseudoElements,
   graphicColorPairs,
   graphicsOverImagesOrGradients,
   propertiesSettingColor,
@@ -230,5 +231,41 @@ describe("propertiesSettingColor", () => {
 
   test("names the shape property a fill comes from", () => {
     expect(propertiesSettingColor("fill")).toEqual(["fill"]);
+  });
+});
+
+const footerBefore = {
+  element: 4,
+  pseudoElement: "::before" as const,
+  content: '""',
+  display: "block",
+  selectorsMatched: [],
+};
+
+describe("drawnPseudoElements", () => {
+  test("keeps a displayed pseudo-element with content", () => {
+    expect(drawnPseudoElements([footerBefore])).toEqual([{ element: 4, pseudoElement: "::before" }]);
+  });
+
+  test("leaves out a pseudo-element with no content", () => {
+    expect(drawnPseudoElements([{ ...footerBefore, content: "none" }])).toEqual([]);
+  });
+
+  test("leaves out a pseudo-element with the normal content", () => {
+    expect(drawnPseudoElements([{ ...footerBefore, content: "normal" }])).toEqual([]);
+  });
+
+  test("leaves out a pseudo-element that isn't displayed", () => {
+    expect(drawnPseudoElements([{ ...footerBefore, display: "none" }])).toEqual([]);
+  });
+
+  test("leaves out a decorative shape on the list", () => {
+    expect(drawnPseudoElements([{ ...footerBefore, selectorsMatched: [".site-footer"] }])).toEqual([]);
+  });
+
+  test("keeps a pseudo-element the list doesn't name on an element it does", () => {
+    const footerAfter = { ...footerBefore, pseudoElement: "::after" as const, selectorsMatched: [".site-footer"] };
+
+    expect(drawnPseudoElements([footerAfter])).toEqual([{ element: 4, pseudoElement: "::after" }]);
   });
 });

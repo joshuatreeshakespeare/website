@@ -124,3 +124,34 @@ export function propertiesSettingColor(part: string | undefined): string[] {
   const borderSides = part === "border" ? sides.map((side) => `border-${side}`) : part.split(" and ");
   return ["border", "border-color", ...borderSides.flatMap((side) => [side, `${side}-color`])];
 }
+
+// Shapes that only decorate, which WCAG 1.4.11 doesn't hold to 3:1.
+const decorativeShapes = [
+  { selector: ".site-footer", pseudoElement: "::before" },
+  { selector: ".mail-send button", pseudoElement: "::before" },
+  { selector: ".mail-send button", pseudoElement: "::after" },
+];
+
+export const decorativeShapeSelectors = [...new Set(decorativeShapes.map(({ selector }) => selector))];
+
+// A pseudo-element's element, indexed among every element in document order.
+export type DrawnPseudoElement = { element: number; pseudoElement: PseudoElement };
+
+// selectorsMatched are the decorative shapes' selectors its element matches.
+export type PseudoElementStyle = DrawnPseudoElement & { content: string; display: string; selectorsMatched: string[] };
+
+function isDecorative({ pseudoElement, selectorsMatched }: PseudoElementStyle): boolean {
+  return decorativeShapes.some(
+    (shape) => shape.pseudoElement === pseudoElement && selectorsMatched.includes(shape.selector),
+  );
+}
+
+function insertsContent({ content, display }: PseudoElementStyle): boolean {
+  return !["none", "normal"].includes(content) && display !== "none";
+}
+
+export function drawnPseudoElements(styles: PseudoElementStyle[]): DrawnPseudoElement[] {
+  return styles
+    .filter((style) => insertsContent(style) && !isDecorative(style))
+    .map(({ element, pseudoElement }) => ({ element, pseudoElement }));
+}

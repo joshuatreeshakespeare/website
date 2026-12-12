@@ -1,9 +1,13 @@
 import type { Page } from "@playwright/test";
-import { forcedStates, type ForcedState, type PairOnPage, type PseudoElement } from "../harness/color-blindness.ts";
+import { forcedStates, type ForcedState, type PairOnPage } from "../harness/color-blindness.ts";
 import {
+  decorativeShapeSelectors,
+  drawnPseudoElements,
   graphicColorPairs,
   graphicsOverImagesOrGradients,
+  type DrawnPseudoElement,
   type GraphicOnPage,
+  type PseudoElementStyle,
 } from "../harness/controls-and-graphics.ts";
 import { installAxe, type AxeInPage } from "./axe-in-page.ts";
 import {
@@ -19,15 +23,8 @@ const controls = 'button, input:not([type="hidden"]), select, textarea, summary'
 
 const shapes = "svg circle, svg ellipse, svg line, svg path, svg polygon, svg polyline, svg rect";
 
-// Shapes that only decorate, which WCAG 1.4.11 doesn't hold to 3:1.
-const decorativeShapes = [
-  { selector: ".site-footer", pseudoElement: "::before" },
-  { selector: ".mail-send button", pseudoElement: "::before" },
-  { selector: ".mail-send button", pseudoElement: "::after" },
-];
-
-type Readings = {
-  decorativeShapes: typeof decorativeShapes;
+type GraphicSelectors = {
+  decorativeShapeSelectors: string[];
   controls: string;
   shapes: string;
   linksAndControls: string;
@@ -36,16 +33,13 @@ type Readings = {
 // The whole page at rest, or one link or control, indexed among them, with a state forced on it.
 type Scope = { linkOrControl: number; state: ForcedState } | "page at rest";
 
-// A pseudo-element that draws on screen, its element indexed among every element in document order.
-type DrawnPseudoElement = { element: number; pseudoElement: PseudoElement };
-
-type PseudoElementAt = DrawnPseudoElement & { at: PointOnPage };
+type PseudoElementWithCenter = DrawnPseudoElement & { center: PointOnPage };
 
 type GraphicsReaderInPage = {
   graphicsReader: {
     visibleLinksAndControls(): number[];
-    drawnPseudoElements(scope: Scope): DrawnPseudoElement[];
-    graphics(scope: Scope, pseudoElements: PseudoElementAt[]): GraphicOnPage[];
+    pseudoElementStyles(scope: Scope): PseudoElementStyle[];
+    graphics(scope: Scope, pseudoElements: PseudoElementWithCenter[]): GraphicOnPage[];
   };
 };
 
@@ -53,7 +47,7 @@ type GraphicsReaderInPage = {
 // own results do. In a forced state it reads what the link or control and everything in it draws, and its outline.
 function installGraphicsReader(page: Page): Promise<void> {
   return page.evaluate(
-    ({ decorativeShapes, controls, shapes, linksAndControls }: Readings) => {
+    ({ decorativeShapeSelectors, controls, shapes, linksAndControls }: GraphicSelectors) => {
       const { utils } = (window as unknown as AxeInPage).axe;
       const { elementsBehind } = window as unknown as ElementsBehindInPage;
       const elements = () => [...document.querySelectorAll("*")];
@@ -63,15 +57,10 @@ function installGraphicsReader(page: Page): Promise<void> {
         return [linkOrControl, ...linkOrControl.querySelectorAll("*")];
       };
       const visibleInScope = (scope: Scope) => inScope(scope).filter((element) => element.checkVisibility());
-      const stateOf = (scope: Scope) => (scope === "page at rest" ? {} : { state: scope.state });
       const layer = (element: Element) => {
         const { backgroundColor, backgroundImage } = getComputedStyle(element);
         return { color: backgroundColor, image: backgroundImage };
       };
-      const layers = (element: Element, at?: PointOnPage) => ({
-        ofElement: layer(element),
-        behind: elementsBehind(element, at).map(layer),
-      });
       const borderSides = (style: CSSStyleDeclaration) => {
         const side = (name: string) => ({
           style: style.getPropertyValue(`border-${name}-style`),
@@ -80,83 +69,75 @@ function installGraphicsReader(page: Page): Promise<void> {
         });
         return { top: side("top"), right: side("right"), bottom: side("bottom"), left: side("left") };
       };
-      const isDecorative = (element: Element, pseudoElement: string) =>
-        decorativeShapes.some((shape) => shape.pseudoElement === pseudoElement && element.matches(shape.selector));
+      const outline = ({ outlineStyle, outlineWidth, outlineColor }: CSSStyleDeclaration) => ({
+        style: outlineStyle,
+        width: outlineWidth,
+        color: outlineColor,
+      });
+      const shape = ({ fill, stroke, strokeWidth }: CSSStyleDeclaration) => ({ fill, stroke, strokeWidth });
+      const graphic = (
+        scope: Scope,
+        element: Element,
+        drawnBy: GraphicOnPage["drawnBy"],
+        pseudoElement?: PseudoElementWithCenter,
+      ) => ({
+        selector: utils.getSelector(element),
+        ...(scope === "page at rest" ? {} : { state: scope.state }),
+        ...(pseudoElement === undefined ? {} : { pseudoElement: pseudoElement.pseudoElement }),
+        drawnBy,
+        layers: { ofElement: layer(element), behind: elementsBehind(element, pseudoElement?.center).map(layer) },
+      });
 
       (window as unknown as GraphicsReaderInPage).graphicsReader = {
         visibleLinksAndControls: () =>
           [...document.querySelectorAll(linksAndControls)].flatMap((element, index) =>
             element.checkVisibility() ? [index] : [],
           ),
-        drawnPseudoElements: (scope) =>
+        pseudoElementStyles: (scope) =>
           visibleInScope(scope).flatMap((element) =>
-            (["::before", "::after"] as const)
-              .filter((pseudoElement) => !isDecorative(element, pseudoElement))
-              .filter((pseudoElement) => {
-                const style = getComputedStyle(element, pseudoElement);
-                return !["none", "normal"].includes(style.content) && style.display !== "none";
-              })
-              .map((pseudoElement) => ({ element: elements().indexOf(element), pseudoElement })),
+            (["::before", "::after"] as const).map((pseudoElement) => {
+              const { content, display } = getComputedStyle(element, pseudoElement);
+              const selectorsMatched = decorativeShapeSelectors.filter((selector) => element.matches(selector));
+              return { element: elements().indexOf(element), pseudoElement, content, display, selectorsMatched };
+            }),
           ),
         graphics: (scope, pseudoElements) => {
           const visible = visibleInScope(scope);
-          const controlBorders = visible
-            .filter((element) => element.matches(controls))
-            .map((element) => ({
-              selector: utils.getSelector(element),
-              ...stateOf(scope),
-              drawnBy: { border: borderSides(getComputedStyle(element)) },
-              layers: layers(element),
-            }));
-          const shapeColors = visible
-            .filter((element) => element.matches(shapes))
-            .map((element) => {
-              const { fill, stroke, strokeWidth } = getComputedStyle(element);
-              return {
-                selector: utils.getSelector(element),
-                ...stateOf(scope),
-                drawnBy: { shape: { fill, stroke, strokeWidth } },
-                layers: layers(element),
-              };
-            });
-          const pseudoElementBorders = pseudoElements.map(({ element: index, pseudoElement, at }) => {
-            const element = elements()[index] as Element;
-            return {
-              selector: utils.getSelector(element),
-              ...stateOf(scope),
-              pseudoElement,
-              drawnBy: { border: borderSides(getComputedStyle(element, pseudoElement)) },
-              layers: layers(element, at),
-            };
-          });
-          const outlines = (scope === "page at rest" ? [] : visible.slice(0, 1)).map((element) => {
-            const { outlineStyle, outlineWidth, outlineColor } = getComputedStyle(element);
-            return {
-              selector: utils.getSelector(element),
-              ...stateOf(scope),
-              drawnBy: { outline: { style: outlineStyle, width: outlineWidth, color: outlineColor } },
-              layers: layers(element),
-            };
-          });
-          return [...controlBorders, ...shapeColors, ...pseudoElementBorders, ...outlines];
+          const graphicOf = (element: Element, drawnBy: GraphicOnPage["drawnBy"]) => graphic(scope, element, drawnBy);
+          return [
+            ...visible
+              .filter((element) => element.matches(controls))
+              .map((element) => graphicOf(element, { border: borderSides(getComputedStyle(element)) })),
+            ...visible
+              .filter((element) => element.matches(shapes))
+              .map((element) => graphicOf(element, { shape: shape(getComputedStyle(element)) })),
+            ...pseudoElements.map((pseudoElement) => {
+              const element = elements()[pseudoElement.element] as Element;
+              const drawnBy = { border: borderSides(getComputedStyle(element, pseudoElement.pseudoElement)) };
+              return graphic(scope, element, drawnBy, pseudoElement);
+            }),
+            ...(scope === "page at rest" ? [] : visible.slice(0, 1)).map((element) =>
+              graphicOf(element, { outline: outline(getComputedStyle(element)) }),
+            ),
+          ];
         },
       };
     },
-    { decorativeShapes, controls, shapes, linksAndControls },
+    { decorativeShapeSelectors, controls, shapes, linksAndControls },
   );
 }
 
 async function graphicsIn(page: Page, document: PageDocument, scope: Scope): Promise<GraphicOnPage[]> {
-  const drawn = await page.evaluate(
-    (scope) => (window as unknown as GraphicsReaderInPage).graphicsReader.drawnPseudoElements(scope),
+  const styles = await page.evaluate(
+    (scope) => (window as unknown as GraphicsReaderInPage).graphicsReader.pseudoElementStyles(scope),
     scope,
   );
-  const pseudoElements: PseudoElementAt[] = [];
-  for (const { element, pseudoElement } of drawn)
+  const pseudoElements: PseudoElementWithCenter[] = [];
+  for (const { element, pseudoElement } of drawnPseudoElements(styles))
     pseudoElements.push({
       element,
       pseudoElement,
-      at: await pseudoElementCenter(page, document, element, pseudoElement),
+      center: await pseudoElementCenter(page, document, element, pseudoElement),
     });
   return page.evaluate(
     ({ scope, pseudoElements }) =>
