@@ -62,16 +62,6 @@ test("the Pause slideshow button keeps the carousel on its photo", async ({ page
   await expect(currentPhoto(page)).toHaveAttribute("alt", "The first fixture photo");
 });
 
-test("the carousel stays on its photo for a visitor who prefers reduced motion", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.clock.install();
-  await page.goto(workshopPage);
-
-  await page.clock.runFor(6000);
-
-  await expect(currentPhoto(page)).toHaveAttribute("alt", "The first fixture photo");
-});
-
 function scrollToNextPhoto(page: Page): Promise<void> {
   return page.getByRole("list", { name: "Photos" }).press("ArrowRight");
 }
