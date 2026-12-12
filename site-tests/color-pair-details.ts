@@ -88,12 +88,16 @@ function elementsOfPair(page: Page, pairOnPage: PairOnPage, at: PointOnPage | un
       const backgroundElement = (drawnOutside ? behind : [element, ...behind]).find(
         (candidate) => getComputedStyle(candidate).backgroundColor !== "rgba(0, 0, 0, 0)",
       );
+      const indexOfTextAround = (block: string) => {
+        const textAround = element.closest(block);
+        if (textAround === null) throw new Error(`${block} doesn't hold ${element.outerHTML.slice(0, 120)}`);
+        return elements.indexOf(textAround);
+      };
       return {
         text: element.innerText ?? "",
         element: elements.indexOf(element),
         background: backgroundElement === undefined ? -1 : elements.indexOf(backgroundElement),
-        surroundingText:
-          surroundingText === undefined ? -1 : elements.indexOf(element.closest(surroundingText) as Element),
+        surroundingText: surroundingText === undefined ? -1 : indexOfTextAround(surroundingText),
       };
     },
     { surroundingText, drawnOutside: isDrawnOutside(pairOnPage), at },
@@ -120,11 +124,18 @@ export async function colorPairDetailsReader(page: Page, siteUrl: string) {
     return setting === "attribute" ? setting : ruleLocation(setting, propertiesSettingColor(part));
   }
 
+  function stylesheetUrlOf({ rule }: RuleMatch): string {
+    const stylesheetUrl = rule.styleSheetId === undefined ? undefined : stylesheetUrls.get(rule.styleSheetId);
+    if (stylesheetUrl === undefined) throw new Error(`No stylesheet address for the rule "${rule.selectorList.text}"`);
+    return stylesheetUrl;
+  }
+
   function ruleLocation(match: RuleMatch | undefined, properties: string[]): RuleLocation | undefined {
     if (match?.rule.origin !== "regular") return undefined;
-    const stylesheetUrl = stylesheetUrls.get(match.rule.styleSheetId as string) as string;
-    const startLine = declarationSetting(match, properties)?.range?.startLine as number;
-    return { file: staticFile(stylesheetUrl, siteUrl), line: startLine + 1 };
+    const range = declarationSetting(match, properties)?.range;
+    if (range === undefined)
+      throw new Error(`The rule "${match.rule.selectorList.text}" has no line setting ${properties.join(" or ")}`);
+    return { file: staticFile(stylesheetUrlOf(match), siteUrl), line: range.startLine + 1 };
   }
 
   async function details(pairOnPage: PairOnPage): Promise<PairDetails> {
