@@ -49,7 +49,8 @@ export async function focusedElementIsUncovered(page: Page): Promise<boolean> {
   });
 }
 
-// Blurs the focused element to compare it with itself unfocused. Chromium's next Tab still moves on from it.
+// Blurs the focused element to compare it with itself unfocused, then focuses it again, since WebKit's next Tab after a
+// blur starts over from the top of the page.
 export async function focusedElementLooksDifferentBlurred(page: Page): Promise<boolean> {
   const area = await page.evaluate(() => {
     const ringAllowance = 8;
@@ -61,7 +62,9 @@ export async function focusedElementLooksDifferentBlurred(page: Page): Promise<b
     return { x, y, width, height };
   });
   const focused = await page.screenshot({ clip: area });
-  await page.evaluate(() => (document.activeElement as HTMLElement).blur());
+  const element = await page.evaluateHandle(() => document.activeElement as HTMLElement);
+  await element.evaluate((focusedElement) => focusedElement.blur());
   const blurred = await page.screenshot({ clip: area });
+  await element.evaluate((blurredElement) => blurredElement.focus({ preventScroll: true }));
   return !focused.equals(blurred);
 }
