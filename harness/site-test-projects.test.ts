@@ -104,6 +104,16 @@ describe("projectsFor", () => {
     ]);
   });
 
+  test("runs the keyboard walk only in Chromium on a Developer change", () => {
+    expect(projectsRunning("keyboard-walk.spec.ts")).toEqual([
+      "Chromium desktop",
+      "Chromium phone 320",
+      "Chromium phone 390",
+      "Chromium tablet portrait",
+      "Chromium tablet landscape",
+    ]);
+  });
+
   test("turns JavaScript off in both no-JavaScript projects", () => {
     const projects = noJavaScriptProjects.map((name) => developerChangeProject(name));
 

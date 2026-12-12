@@ -35,6 +35,7 @@ function runsWidthIndependentSpecs(engine: Engine, screen: Screen): boolean {
 const noJavaScriptSpec = "no-javascript.spec.ts";
 const printSpec = "print.spec.ts";
 const zoomSpec = "zoom.spec.ts";
+const keyboardWalkSpec = "keyboard-walk.spec.ts";
 
 function screenUse(engine: Engine, screen: Screen) {
   return { ...screenSettings(engine, screen), wide: screen.viewport.width >= wideFrom };
@@ -55,6 +56,7 @@ function screenProject(engine: Engine, screen: Screen): Project {
       noJavaScriptSpec,
       printSpec,
       zoomSpec,
+      ...(engine === chromium ? [] : [keyboardWalkSpec]),
       ...(runsWidthIndependentSpecs(engine, screen) ? [] : widthIndependentSpecs),
     ],
   };
