@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { findMissingChecks, parseBars } from "./bars.ts";
+import { findMissingChecks, parseBars, ratchetLevel } from "./bars.ts";
 
 const accessibilityBar = `## Accessibility
 
@@ -106,5 +106,39 @@ describe("findMissingChecks", () => {
     expect(findMissingChecks(bars, checkExists)).toEqual([
       `BARS.md: the Bar "No accessibility violations" names the check "lint:spelling", which doesn't exist`,
     ]);
+  });
+});
+
+describe("ratchetLevel", () => {
+  test("reads the level of the named Bar's Ratchet", () => {
+    const register = accessibilityBar.replace("- Threshold: 0", "- Ratchet: 42");
+
+    expect(ratchetLevel(parseBars(register), "No accessibility violations")).toBe(42);
+  });
+
+  test("refuses a Bar that isn't in the register, naming it", () => {
+    expect(() => ratchetLevel(parseBars(accessibilityBar), "Fast pages")).toThrow(
+      `BARS.md: the Bar "Fast pages" isn't there`,
+    );
+  });
+
+  test("refuses a Bar held to a Threshold, naming it", () => {
+    expect(() => ratchetLevel(parseBars(accessibilityBar), "No accessibility violations")).toThrow(
+      `BARS.md: the Bar "No accessibility violations" has a Threshold, not a Ratchet`,
+    );
+  });
+
+  test("reads the level before a note beside it", () => {
+    const register = accessibilityBar.replace("- Threshold: 0", "- Ratchet: 42, its colors tracked in #153");
+
+    expect(ratchetLevel(parseBars(register), "No accessibility violations")).toBe(42);
+  });
+
+  test("refuses a Ratchet that doesn't start with a whole number, naming its Bar", () => {
+    const register = accessibilityBar.replace("- Threshold: 0", "- Ratchet: some");
+
+    expect(() => ratchetLevel(parseBars(register), "No accessibility violations")).toThrow(
+      `BARS.md: the Bar "No accessibility violations" has the Ratchet "some", which doesn't start with a whole number`,
+    );
   });
 });
