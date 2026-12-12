@@ -5,7 +5,6 @@ import {
   colorBlindnessPictures,
   contrastRatioWithColorBlindness,
   failureLineToTheFix,
-  failuresChromiumLacks,
   linkFailures,
   thresholdAxeAssigned,
   variableOfColor,
@@ -342,35 +341,5 @@ describe("colorBlindnessPictures", () => {
 
   test("names the pseudo-element before the part", () => {
     expect(pictureNames(pseudoElementLines)).toContain("about-mail-send-button-before-border-top-tritan.png");
-  });
-});
-
-describe("failuresChromiumLacks", () => {
-  const grayText = {
-    pairOnPage: { ...bandText, pair: { foreground: "#777777", background: "#ffffff" } },
-    vision: "typical" as const,
-    line: "/about/ .band > p: #777777 on #ffffff, typical + grayscale, 4.48:1, needs 4.5:1",
-  };
-
-  test("keeps a failing pair Chromium passes", () => {
-    expect(failuresChromiumLacks([grayText], [])).toEqual([grayText]);
-  });
-
-  test("drops a failing pair Chromium also fails", () => {
-    expect(failuresChromiumLacks([grayText], [grayText])).toEqual([]);
-  });
-
-  test("drops a failing pair Chromium also fails at a different ratio", () => {
-    const chromiumGrayText = {
-      pairOnPage: { ...grayText.pairOnPage, pair: { foreground: "#787878", background: "#ffffff" } },
-      vision: "typical" as const,
-      line: "/about/ .band > p: #787878 on #ffffff, typical + grayscale, 4.42:1, needs 4.5:1",
-    };
-
-    expect(failuresChromiumLacks([grayText], [chromiumGrayText])).toEqual([]);
-  });
-
-  test("keeps a failing pair Chromium fails under another Vision only", () => {
-    expect(failuresChromiumLacks([grayText], [{ ...grayText, vision: "protan" }])).toEqual([grayText]);
   });
 });

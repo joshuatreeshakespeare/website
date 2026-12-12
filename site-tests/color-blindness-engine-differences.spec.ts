@@ -1,9 +1,6 @@
 import { test as base, expect, type Browser, type Page } from "@playwright/test";
-import {
-  colorBlindnessFailures,
-  type ColorBlindnessFailure,
-  failuresChromiumLacks,
-} from "../harness/color-blindness.ts";
+import { colorBlindnessFailures, type ColorBlindnessFailure } from "../harness/color-blindness.ts";
+import { failuresChromiumLacks } from "../harness/color-blindness-engine-differences.ts";
 import { pageUrl } from "../harness/page-paths.ts";
 import { colorContrastResults, textColorPairs } from "./color-pairs.ts";
 import { controlAndGraphicColorPairsInEveryEngine } from "./controls-and-graphics.ts";
