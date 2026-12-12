@@ -169,3 +169,22 @@ test("reads a background on an element that lets the pointer through", async ({ 
     expect.objectContaining({ selector: "#mark", pair: { foreground: "#e2e2e2", background: "#1b1b1b" } }),
   );
 });
+
+test("reads a control's border in the forced hover state", async ({ page }) => {
+  await showStandInPage(
+    page,
+    "button { border: 2px solid rgb(27 27 27) } button:hover { border-color: rgb(254 222 169) }",
+    `<button type="button" id="send">Send</button>`,
+  );
+
+  const pairs = await controlAndGraphicColorPairs(page, "/stand-in/");
+
+  expect(pairs).toContainEqual(
+    expect.objectContaining({
+      selector: "#send",
+      state: "hover",
+      part: "border",
+      pair: { foreground: "#fedea9", background: "#ffebcd" },
+    }),
+  );
+});

@@ -10,6 +10,8 @@ const pseudoClassesForced: Record<ForcedState, string[]> = {
   "focus-visible": ["focus", "focus-visible"],
 };
 
+export const forcedStates = Object.keys(pseudoClassesForced) as ForcedState[];
+
 // axe runs in the page itself: AxeBuilder finishes each run in a new blank page, too slow to repeat for every link and control.
 function colorContrastResultsOfLinkOrControl(page: Page, index: number): Promise<AxeResults> {
   return page
@@ -34,7 +36,7 @@ export async function pageDocument(session: CDPSession): Promise<PageDocument> {
   };
 }
 
-async function inStateOfNode<T>(
+export async function inStateOfNode<T>(
   session: CDPSession,
   nodeId: number,
   state: ForcedState,
@@ -52,7 +54,7 @@ export async function colorPairsInForcedStates(page: Page, path: string): Promis
   const { nodeIdsOf } = await pageDocument(session);
   const pairs: PairOnPage[] = [];
   for (const [index, nodeId] of (await nodeIdsOf(linksAndControls)).entries()) {
-    for (const state of Object.keys(pseudoClassesForced) as ForcedState[]) {
+    for (const state of forcedStates) {
       const results = await inStateOfNode(session, nodeId, state, () =>
         colorContrastResultsOfLinkOrControl(page, index),
       );
