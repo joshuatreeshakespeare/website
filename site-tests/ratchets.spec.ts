@@ -13,7 +13,7 @@ import { colorContrastResults, textColorPairs } from "./color-pairs.ts";
 import { controlAndGraphicColorPairs, controlsAndGraphicsOverImagesOrGradients } from "./controls-and-graphics.ts";
 import { colorPairsInForcedStates } from "./forced-states.ts";
 import { linksInText } from "./links-in-text.ts";
-import { builtPagePaths, contentSite, siteTag } from "./sites.ts";
+import { builtPagePaths, contentSite, siteTag, type TestSite } from "./sites.ts";
 
 const countedScreens = [phone320, desktop];
 
@@ -29,20 +29,20 @@ async function pageAt(browser: Browser, screen: Screen): Promise<Page> {
   return context.newPage();
 }
 
-async function countAt(browser: Browser, screen: Screen, count: PageCount): Promise<string[]> {
+async function countAt(browser: Browser, site: TestSite, screen: Screen, count: PageCount): Promise<string[]> {
   const page = await pageAt(browser, screen);
   const counted: string[] = [];
-  for (const path of builtPagePaths(contentSite)) {
-    await page.goto(pageUrl(path, contentSite.url));
+  for (const path of builtPagePaths(site)) {
+    await page.goto(pageUrl(path, site.url));
     counted.push(...(await count(page, path, screen)).map((line) => `${screen.name} ${line}`));
   }
   await page.context().close();
   return counted;
 }
 
-async function countOnEveryPageAtEveryScreen(browser: Browser, count: PageCount): Promise<string[]> {
+async function countOnEveryPageAtEveryScreen(browser: Browser, site: TestSite, count: PageCount): Promise<string[]> {
   const counted: string[] = [];
-  for (const screen of countedScreens) counted.push(...(await countAt(browser, screen, count)));
+  for (const screen of countedScreens) counted.push(...(await countAt(browser, site, screen, count)));
   return counted;
 }
 
@@ -50,15 +50,37 @@ type FailuresOnPage = { screen: Screen; path: string; failures: ColorBlindnessFa
 
 const colorBlindnessPicturesFolder = "color-blindness-pictures";
 
-async function savePicturesOfFailuresOnPages(browser: Browser, failuresOnPages: FailuresOnPage[]): Promise<void> {
+async function savePicturesOfFailuresOnPages(
+  browser: Browser,
+  site: TestSite,
+  failuresOnPages: FailuresOnPage[],
+): Promise<void> {
   for (const screen of countedScreens) {
     const page = await pageAt(browser, screen);
     for (const { path, failures } of failuresOnPages.filter((failuresOnPage) => failuresOnPage.screen === screen)) {
-      await page.goto(pageUrl(path, contentSite.url));
+      await page.goto(pageUrl(path, site.url));
       await savePicturesOfFailures(page, failures, join(colorBlindnessPicturesFolder, screen.name));
     }
     await page.context().close();
   }
+}
+
+// A site's Bars are named after the Content site's, with what sets them apart, such as " in the theme".
+type RatchetedSite = { site: TestSite; barNameEnding: string };
+
+const ratchetedSites: RatchetedSite[] = [{ site: contentSite, barNameEnding: "" }];
+
+function barOnEverySite(barName: string): { site: TestSite; siteBarName: string }[] {
+  return ratchetedSites.map(({ site, barNameEnding }) => ({ site, siteBarName: `${barName}${barNameEnding}` }));
+}
+
+function testRatchetOnEverySite(barName: string, count: (site: TestSite, browser: Browser) => Promise<string[]>) {
+  for (const { site, siteBarName } of barOnEverySite(barName))
+    test(`${site.name} site holds the Ratchet of ${siteBarName}`, { tag: siteTag(site) }, async ({ browser }) => {
+      const counted = await count(site, browser);
+
+      expect(ratchetFailure(ratchetOf(siteBarName), counted)).toBeUndefined();
+    });
 }
 
 // Every Color blindness check goes through here, so its failure lines lead to the fix and a failing run pictures them.
@@ -66,24 +88,21 @@ function testColorBlindnessRatchet(
   barName: string,
   failuresOf: (page: Page, path: string) => Promise<ColorBlindnessFailure[]>,
 ) {
-  test(
-    `${contentSite.name} site holds the Ratchet of ${barName}`,
-    { tag: siteTag(contentSite) },
-    async ({ browser }) => {
+  for (const { site, siteBarName } of barOnEverySite(barName))
+    test(`${site.name} site holds the Ratchet of ${siteBarName}`, { tag: siteTag(site) }, async ({ browser }) => {
       rmSync(colorBlindnessPicturesFolder, { recursive: true, force: true });
       const failuresOnPages: FailuresOnPage[] = [];
 
-      const counted = await countOnEveryPageAtEveryScreen(browser, async (page, path, screen) => {
+      const counted = await countOnEveryPageAtEveryScreen(browser, site, async (page, path, screen) => {
         const failures = await failuresOf(page, path);
         failuresOnPages.push({ screen, path, failures });
-        return colorBlindnessFailureLinesToTheFix(page, failures, contentSite.url);
+        return colorBlindnessFailureLinesToTheFix(page, failures, site.url);
       });
-      const level = ratchetOf(barName);
-      if (isAboveRatchet(level, counted)) await savePicturesOfFailuresOnPages(browser, failuresOnPages);
+      const level = ratchetOf(siteBarName);
+      if (isAboveRatchet(level, counted)) await savePicturesOfFailuresOnPages(browser, site, failuresOnPages);
 
       expect(ratchetFailure(level, counted)).toBeUndefined();
-    },
-  );
+    });
 }
 
 testColorBlindnessRatchet("Text readable with Color blindness", async (page, path) =>
@@ -120,28 +139,16 @@ function textOverImagesOrGradients(path: string, { incomplete }: AxeResults): st
 
 const uncheckedTextOverImagesOrGradients = "Unchecked text over images or gradients";
 
-test(
-  `${contentSite.name} site holds the Ratchet of ${uncheckedTextOverImagesOrGradients}`,
-  { tag: siteTag(contentSite) },
-  async ({ browser }) => {
-    const counted = await countOnEveryPageAtEveryScreen(browser, async (page, path) =>
-      textOverImagesOrGradients(path, await colorContrastResults(page)),
-    );
-
-    expect(ratchetFailure(ratchetOf(uncheckedTextOverImagesOrGradients), counted)).toBeUndefined();
-  },
+testRatchetOnEverySite(uncheckedTextOverImagesOrGradients, (site, browser) =>
+  countOnEveryPageAtEveryScreen(browser, site, async (page, path) =>
+    textOverImagesOrGradients(path, await colorContrastResults(page)),
+  ),
 );
 
 const uncheckedControlsAndGraphicsOverImagesOrGradients = "Unchecked controls and graphics over images or gradients";
 
-test(
-  `${contentSite.name} site holds the Ratchet of ${uncheckedControlsAndGraphicsOverImagesOrGradients}`,
-  { tag: siteTag(contentSite) },
-  async ({ browser }) => {
-    const counted = await countOnEveryPageAtEveryScreen(browser, controlsAndGraphicsOverImagesOrGradients);
-
-    expect(ratchetFailure(ratchetOf(uncheckedControlsAndGraphicsOverImagesOrGradients), counted)).toBeUndefined();
-  },
+testRatchetOnEverySite(uncheckedControlsAndGraphicsOverImagesOrGradients, (site, browser) =>
+  countOnEveryPageAtEveryScreen(browser, site, controlsAndGraphicsOverImagesOrGradients),
 );
 
 function textTheCssInserts(page: Page, path: string): Promise<string[]> {
@@ -169,12 +176,6 @@ function textTheCssInserts(page: Page, path: string): Promise<string[]> {
 
 const uncheckedTextTheCssInserts = "Unchecked text the CSS inserts";
 
-test(
-  `${contentSite.name} site holds the Ratchet of ${uncheckedTextTheCssInserts}`,
-  { tag: siteTag(contentSite) },
-  async ({ browser }) => {
-    const counted = await countOnEveryPageAtEveryScreen(browser, textTheCssInserts);
-
-    expect(ratchetFailure(ratchetOf(uncheckedTextTheCssInserts), counted)).toBeUndefined();
-  },
+testRatchetOnEverySite(uncheckedTextTheCssInserts, (site, browser) =>
+  countOnEveryPageAtEveryScreen(browser, site, textTheCssInserts),
 );
