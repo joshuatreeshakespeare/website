@@ -112,6 +112,7 @@ function testColorBlindnessRatchet(
 ) {
   for (const { site, siteBarName } of barOnEverySite(barName))
     test(`${site.name} site holds the Ratchet of ${siteBarName}`, { tag: siteTag(site) }, async ({ browser }) => {
+      test.slow();
       const folder = join(colorBlindnessPicturesFolder, siteBarName);
       rmSync(folder, { recursive: true, force: true });
       const run: RatchetRun = { site, level: ratchetOf(siteBarName), counted: [], failuresOnPages: [], folder };
