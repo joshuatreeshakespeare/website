@@ -28,6 +28,7 @@ const widthIndependentSpecs = [
   "ratchets.spec.ts",
   "forced-states.spec.ts",
   "color-blindness-pictures.spec.ts",
+  "color-pair-details.spec.ts",
   "links-in-text.spec.ts",
   "controls-and-graphics.spec.ts",
   "band-looks.spec.ts",
