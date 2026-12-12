@@ -54,12 +54,13 @@ async function savePicturesOfFailuresOnPages(
   browser: Browser,
   site: TestSite,
   failuresOnPages: FailuresOnPage[],
+  folder: string,
 ): Promise<void> {
   for (const screen of countedScreens) {
     const page = await pageAt(browser, screen);
     for (const { path, failures } of failuresOnPages.filter((failuresOnPage) => failuresOnPage.screen === screen)) {
       await page.goto(pageUrl(path, site.url));
-      await savePicturesOfFailures(page, failures, join(colorBlindnessPicturesFolder, screen.name));
+      await savePicturesOfFailures(page, failures, join(folder, screen.name));
     }
     await page.context().close();
   }
@@ -90,7 +91,8 @@ function testColorBlindnessRatchet(
 ) {
   for (const { site, siteBarName } of barOnEverySite(barName))
     test(`${site.name} site holds the Ratchet of ${siteBarName}`, { tag: siteTag(site) }, async ({ browser }) => {
-      rmSync(colorBlindnessPicturesFolder, { recursive: true, force: true });
+      const picturesFolder = join(colorBlindnessPicturesFolder, siteBarName);
+      rmSync(picturesFolder, { recursive: true, force: true });
       const failuresOnPages: FailuresOnPage[] = [];
 
       const counted = await countOnEveryPageAtEveryScreen(browser, site, async (page, path, screen) => {
@@ -99,7 +101,8 @@ function testColorBlindnessRatchet(
         return colorBlindnessFailureLinesToTheFix(page, failures, site.url);
       });
       const level = ratchetOf(siteBarName);
-      if (isAboveRatchet(level, counted)) await savePicturesOfFailuresOnPages(browser, site, failuresOnPages);
+      if (isAboveRatchet(level, counted))
+        await savePicturesOfFailuresOnPages(browser, site, failuresOnPages, picturesFolder);
 
       expect(ratchetFailure(level, counted)).toBeUndefined();
     });
