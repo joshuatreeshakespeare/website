@@ -4,6 +4,7 @@ import { pageUrl } from "../harness/page-paths.ts";
 import {
   focusedElementIsUncovered,
   focusedElementLooksDifferentBlurred,
+  linksAndControls,
   pressTab,
   waitForFocusToSettle,
 } from "./keyboard-steps.ts";
@@ -12,12 +13,8 @@ import { builtPagePaths, pageJudgedTestSites, siteTag } from "./sites.ts";
 type FocusState = { readingOrder: string[]; focused: string | null };
 
 function readFocusState(page: Page): Promise<FocusState> {
-  return page.evaluate(() => {
-    const linksAndControls = [
-      ...document.querySelectorAll<HTMLElement>(
-        'a[href], button, input:not([type="hidden"]), select, textarea, summary, [tabindex]:not([tabindex="-1"])',
-      ),
-    ];
+  return page.evaluate((linksAndControlsSelector) => {
+    const linksAndControls = [...document.querySelectorAll<HTMLElement>(linksAndControlsSelector)];
     const describe = (element: HTMLElement) => {
       const name = [
         element.getAttribute("aria-label"),
@@ -35,7 +32,7 @@ function readFocusState(page: Page): Promise<FocusState> {
     const active = document.activeElement;
     const focused = active instanceof HTMLElement && active !== document.body ? describe(active) : null;
     return { readingOrder, focused };
-  });
+  }, linksAndControls);
 }
 
 async function walkByKeyboard(page: Page, browserName: string, pressLimit: number): Promise<KeyboardWalk> {

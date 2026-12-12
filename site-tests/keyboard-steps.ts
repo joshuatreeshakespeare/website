@@ -1,5 +1,8 @@
 import type { Page } from "@playwright/test";
 
+export const linksAndControls =
+  'a[href], button, input:not([type="hidden"]), select, textarea, summary, [tabindex]:not([tabindex="-1"])';
+
 // WebKit's plain Tab skips links, so it presses Alt+Tab, as a keyboard user with full keyboard access does.
 function tabKey(browserName: string): string {
   return browserName === "webkit" ? "Alt+Tab" : "Tab";
