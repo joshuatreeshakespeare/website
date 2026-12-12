@@ -17,7 +17,9 @@ const canvas = "#ffffff";
 // A layer is the computed background-color and background-image of an element painted behind a graphic.
 export type Layer = { color: string; image: string };
 
-export type Backdrop = { color: string } | "image or gradient";
+export type ImageOrGradient = "image or gradient";
+
+export type Backdrop = { color: string } | ImageOrGradient;
 
 // layers runs from the nearest, painted last, to the farthest; the first opaque color hides everything behind it.
 export function backgroundBeside(layers: Layer[]): Backdrop {
@@ -27,13 +29,14 @@ export function backgroundBeside(layers: Layer[]): Backdrop {
   return { color: showing.reduceRight((behind, { color }) => colorOver(color, behind), canvas) };
 }
 
-export type Line = { style: string; width: string; color: string };
+// A border side or an outline: a line drawn along an element's edge.
+export type EdgeLine = { style: string; width: string; color: string };
 
-export type BorderSides = Record<BorderSide, Line>;
+export type BorderSides = Record<BorderSide, EdgeLine>;
 
 export type Drawing = { part: Part; color: string };
 
-export function isDrawn({ style, width, color }: Line): boolean {
+export function isDrawn({ style, width, color }: EdgeLine): boolean {
   return !["none", "hidden"].includes(style) && width !== "0px" && opacity(color) > 0;
 }
 
@@ -45,7 +48,7 @@ export function visibleBorders(sides: BorderSides): Drawing[] {
 
 export type Shape = { fill: string; stroke: string; strokeWidth: string };
 
-export type DrawnBy = { border: BorderSides } | { outline: Line } | { shape: Shape };
+export type DrawnBy = { border: BorderSides } | { outline: EdgeLine } | { shape: Shape };
 
 // layers holds the background of the element the graphic is drawn in, and the layers painted behind that element on
 // screen, nearest first.

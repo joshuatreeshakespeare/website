@@ -32,7 +32,9 @@ type GraphicSelectors = {
 };
 
 // The whole page at rest, or one link or control, indexed among them, with a state forced on it.
-type Scope = { linkOrControl: number; state: ForcedState } | "page at rest";
+type PageAtRest = "page at rest";
+
+type Scope = { linkOrControl: number; state: ForcedState } | PageAtRest;
 
 type PseudoElementWithCenter = DrawnPseudoElement & { center: PointOnPage };
 

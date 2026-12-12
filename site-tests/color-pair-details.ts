@@ -1,5 +1,5 @@
 import type { CDPSession, Page } from "@playwright/test";
-import type { PairDetails, PairOnPage, RuleLocation } from "../harness/color-blindness.ts";
+import type { ColorSource, PairDetails, PairOnPage, RuleLocation } from "../harness/color-blindness.ts";
 import type { Part } from "../harness/element-on-page.ts";
 import { isDrawnOutside, propertiesSettingColor } from "../harness/controls-and-graphics.ts";
 import {
@@ -80,12 +80,12 @@ type ElementsOfPair = { text: string; element: number; background: number; surro
 
 // Indexes into every element in document order, the order CDP's querySelectorAll("*") lists them in.
 // A graphic has no innerText, and a field's innerText is empty.
-function elementsOfPair(page: Page, pairOnPage: PairOnPage, at: PointOnPage | undefined): Promise<ElementsOfPair> {
+function elementsOfPair(page: Page, pairOnPage: PairOnPage, center: PointOnPage | undefined): Promise<ElementsOfPair> {
   const { selector, surroundingText } = pairOnPage;
   return page.locator(selector).evaluate(
-    (element: HTMLElement, { surroundingText, drawnOutside, at }) => {
+    (element: HTMLElement, { surroundingText, drawnOutside, center }) => {
       const elements = [...document.querySelectorAll("*")];
-      const behind = (window as unknown as ElementsBehindInPage).elementsBehind(element, at);
+      const behind = (window as unknown as ElementsBehindInPage).elementsBehind(element, center);
       const backgroundElement = (drawnOutside ? behind : [element, ...behind]).find(
         (candidate) => getComputedStyle(candidate).backgroundColor !== "rgba(0, 0, 0, 0)",
       );
@@ -101,7 +101,7 @@ function elementsOfPair(page: Page, pairOnPage: PairOnPage, at: PointOnPage | un
         surroundingText: surroundingText === undefined ? -1 : indexOfTextAround(surroundingText),
       };
     },
-    { surroundingText, drawnOutside: isDrawnOutside(pairOnPage), at },
+    { surroundingText, drawnOutside: isDrawnOutside(pairOnPage), center },
   );
 }
 
@@ -121,7 +121,7 @@ export async function colorPairDetailsReader(page: Page, siteUrl: string) {
   const document = await pageDocument(session);
   await installElementsBehind(page);
 
-  function settingLocation(setting: ColorSetting, part: Part | undefined): RuleLocation | "attribute" | undefined {
+  function settingLocation(setting: ColorSetting, part: Part | undefined): ColorSource | undefined {
     return setting === "attribute" ? setting : ruleLocation(setting, propertiesSettingColor(part));
   }
 
@@ -142,11 +142,11 @@ export async function colorPairDetailsReader(page: Page, siteUrl: string) {
   async function details(pairOnPage: PairOnPage): Promise<PairDetails> {
     return inForcedState(page, document, pairOnPage, async () => {
       const { selector, pseudoElement } = pairOnPage;
-      const at =
+      const center =
         pseudoElement === undefined
           ? undefined
           : await pseudoElementCenter(page, document, await indexAmongElements(page, selector), pseudoElement);
-      const { text, element, background, surroundingText } = await elementsOfPair(page, pairOnPage, at);
+      const { text, element, background, surroundingText } = await elementsOfPair(page, pairOnPage, center);
       const nodeIds = await document.nodeIdsOf("*");
       const foregroundRule = settingLocation(
         await ruleSettingColor(session, nodeIds[element] as number, pairOnPage),

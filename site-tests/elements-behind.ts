@@ -5,7 +5,7 @@ import type { PageDocument } from "./forced-states.ts";
 // A point on the page, from its top left corner however far it's scrolled.
 export type PointOnPage = { x: number; y: number };
 
-export type ElementsBehindInPage = { elementsBehind(element: Element, at?: PointOnPage): Element[] };
+export type ElementsBehindInPage = { elementsBehind(element: Element, point?: PointOnPage): Element[] };
 
 // Defines window.elementsBehind in the page: the elements painted behind an element on screen, at its center or at a
 // point it draws, such as its pseudo-element's, nearest first, so a positioned element meets what's under it rather
@@ -19,9 +19,9 @@ export async function installElementsBehind(page: Page): Promise<void> {
       const { x, y, width, height } = element.getBoundingClientRect();
       return { x: x + width / 2, y: y + height / 2 };
     };
-    const pointOnScreen = (at: PointOnPage) => {
-      window.scrollTo({ left: at.x - innerWidth / 2, top: at.y - innerHeight / 2, behavior: "instant" });
-      return { x: at.x - scrollX, y: at.y - scrollY };
+    const pointOnScreen = (point: PointOnPage) => {
+      window.scrollTo({ left: point.x - innerWidth / 2, top: point.y - innerHeight / 2, behavior: "instant" });
+      return { x: point.x - scrollX, y: point.y - scrollY };
     };
     const everyElementTakesThePointer = new CSSStyleSheet();
     everyElementTakesThePointer.replaceSync("*, *::before, *::after { pointer-events: auto !important }");
@@ -33,8 +33,8 @@ export async function installElementsBehind(page: Page): Promise<void> {
       );
       return stack;
     };
-    (window as unknown as ElementsBehindInPage).elementsBehind = (element, at) => {
-      const { x, y } = at === undefined ? centerOnScreen(element) : pointOnScreen(at);
+    (window as unknown as ElementsBehindInPage).elementsBehind = (element, point) => {
+      const { x, y } = point === undefined ? centerOnScreen(element) : pointOnScreen(point);
       const stack = elementsFromPoint(x, y);
       const hit = stack.findIndex((candidate) => candidate.contains(element));
       if (hit === -1) throw new Error(`Nothing on screen at (${x}, ${y}) for ${element.outerHTML.slice(0, 120)}`);
