@@ -35,7 +35,6 @@ function runsWidthIndependentSpecs(engine: Engine, screen: Screen): boolean {
 const noJavaScriptSpec = "no-javascript.spec.ts";
 const printSpec = "print.spec.ts";
 const zoomSpec = "zoom.spec.ts";
-const keyboardWalkSpec = "keyboard-walk.spec.ts";
 const accessibilityTreeSpec = "accessibility-tree.spec.ts";
 const accessibilityTreeScreens: Screen[] = [phone320, desktop];
 
@@ -62,7 +61,6 @@ function screenProject(engine: Engine, screen: Screen): Project {
       noJavaScriptSpec,
       printSpec,
       zoomSpec,
-      ...(engine === chromium ? [] : [keyboardWalkSpec]),
       ...(takesAccessibilityTrees(engine, screen) ? [] : [accessibilityTreeSpec]),
       ...(runsWidthIndependentSpecs(engine, screen) ? [] : widthIndependentSpecs),
     ],

@@ -104,13 +104,37 @@ describe("projectsFor", () => {
     ]);
   });
 
-  test("runs the keyboard walk only in Chromium on a Developer change", () => {
+  test("runs the keyboard walk in all nine projects on a Developer change", () => {
     expect(projectsRunning("keyboard-walk.spec.ts")).toEqual([
       "Chromium desktop",
       "Chromium phone 320",
       "Chromium phone 390",
       "Chromium tablet portrait",
       "Chromium tablet landscape",
+      "Firefox desktop",
+      "Firefox narrow 320",
+      "WebKit desktop",
+      "WebKit phone 320",
+    ]);
+  });
+
+  test("runs the keyboard walk at every engine's every screen weekly on main", () => {
+    expect(projectsRunning("keyboard-walk.spec.ts", "Weekly on main")).toEqual([
+      "Chromium desktop",
+      "Chromium phone 320",
+      "Chromium phone 390",
+      "Chromium tablet portrait",
+      "Chromium tablet landscape",
+      "Firefox desktop",
+      "Firefox narrow 320",
+      "Firefox narrow 390",
+      "Firefox tablet portrait",
+      "Firefox tablet landscape",
+      "WebKit desktop",
+      "WebKit phone 320",
+      "WebKit phone 390",
+      "WebKit tablet portrait",
+      "WebKit tablet landscape",
     ]);
   });
 
