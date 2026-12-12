@@ -9,6 +9,7 @@
     <script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" defer></script>
     {{- end }}
     <meta name="description" content="{{ .Description }}">
+    {{ partial "share-card.html" . }}
     {{- if not site.Params.searchable }}
     <meta name="robots" content="noindex">
     {{- end }}
