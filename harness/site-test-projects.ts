@@ -26,6 +26,7 @@ const widthIndependentSpecs = [
   "screenshot-page.spec.ts",
   "share-cards.spec.ts",
   "ratchets.spec.ts",
+  "band-looks.spec.ts",
 ];
 
 const widthIndependentSpecsRunAt = { engine: chromium, screen: phone320 };
