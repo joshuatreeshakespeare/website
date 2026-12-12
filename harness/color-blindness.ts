@@ -209,8 +209,8 @@ function picturedVisions(failedVisions: Vision[]): PictureVision[] {
   return ["typical", ...failedVisions.filter((vision) => vision !== "typical"), ...grayscale];
 }
 
-function pictureFileName({ page, selector, state }: PairOnPage, vision: PictureVision): string {
-  const pairName = [page, selector, state ?? ""]
+function pictureFileName({ page, selector, state, pseudoElement, part }: PairOnPage, vision: PictureVision): string {
+  const pairName = [page, selector, state ?? "", pseudoElement ?? "", part ?? ""]
     .join(" ")
     .replace(/[^A-Za-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");

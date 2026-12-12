@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import {
   colorBlindnessFailureLine,
   colorBlindnessFailures,
+  colorBlindnessPictures,
   contrastRatioWithColorBlindness,
   failureLineToTheFix,
   linkFailures,
@@ -276,5 +277,23 @@ describe("linkFailures", () => {
       "/about/ .band-story p > a:focus-visible: #c0392b beside the text's #1b1b1b, no non-color cue, " +
         "needs one since color alone sets it apart",
     );
+  });
+});
+
+describe("colorBlindnessPictures", () => {
+  test("names a picture after the part and pseudo-element of the graphic it shows", () => {
+    const pairOnPage = {
+      ...bandText,
+      selector: ".mail-send > button",
+      pseudoElement: "::before" as const,
+      part: "border-top",
+    };
+
+    expect(
+      colorBlindnessPictures([{ pairOnPage, vision: "tritan", line: "" }]).map(({ fileName }) => fileName),
+    ).toEqual([
+      "about-mail-send-button-before-border-top-typical.png",
+      "about-mail-send-button-before-border-top-tritan.png",
+    ]);
   });
 });
