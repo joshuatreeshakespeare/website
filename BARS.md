@@ -113,6 +113,20 @@ A Bar that may only rise writes `- Ratchet: <the level it has reached>` in place
 - Checks: `site-tests/keyboard-walk.spec.ts`
 - Runs: Developer change only
 
+### What a screen reader hears changes only where intended
+
+- Measure: accessibility-tree changes, what a screen reader hears of headings, landmarks and names, on pages of the Content site, compared with `main` built in the same run, in Chromium on a 320 × 568 phone and at desktop, on pages the proposed change doesn't declare as Intended changes
+- Threshold: 0
+- Checks: `report:visual-changes`
+- Runs: Every change
+
+### What a screen reader hears in the theme matches its saved snapshot
+
+- Measure: pages of the Fixture site whose accessibility tree differs from the ARIA snapshot saved in the repo, in Chromium on a 320 × 568 phone and at desktop
+- Threshold: 0
+- Checks: `site-tests/accessibility-tree.spec.ts`
+- Runs: Developer change only
+
 ## Browsers
 
 ### Features are Widely available
