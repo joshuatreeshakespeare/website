@@ -134,3 +134,23 @@ test("counts a shape over a gradient as unchecked", async ({ page }) => {
     expect.stringMatching(/^\/stand-in\/ #mark fill: drawn over a background image or gradient/),
   ]);
 });
+
+test("reads a positioned pseudo-element's shape beside the background behind its own box", async ({ page }) => {
+  await showStandInPage(
+    page,
+    ".banner { height: 80px; background: rgb(27 27 27) } .tag { position: relative; margin: 0 }" +
+      " .tag::after { position: absolute; top: -60px; left: 0; width: 20px; height: 20px;" +
+      " border: 2px solid rgb(226 226 226); content: '' }",
+    `<div class="banner"></div><p class="tag" id="tag">Act one</p>`,
+  );
+
+  const pairs = await controlAndGraphicColorPairs(page, "/stand-in/");
+
+  expect(pairs).toContainEqual(
+    expect.objectContaining({
+      selector: "#tag",
+      pseudoElement: "::after",
+      pair: { foreground: "#e2e2e2", background: "#1b1b1b" },
+    }),
+  );
+});
