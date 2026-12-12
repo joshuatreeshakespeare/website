@@ -17,7 +17,7 @@ async function picturesSavedOfStandInPage(page: Page, folder: string): Promise<s
   return readdirSync(folder).sort();
 }
 
-test("pictures a failing Color pair under Typical color vision and each Kind it fails", async ({ page }, testInfo) => {
+test("pictures each Kind a failing Color pair fails beside Typical color vision", async ({ page }, testInfo) => {
   await showStandInPage(page, "#2f6fd6");
 
   const pictures = await picturesSavedOfStandInPage(page, testInfo.outputPath("pictures"));
