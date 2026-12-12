@@ -1,5 +1,13 @@
 import { nonTextThreshold, type PairOnPage } from "./color-blindness.ts";
-import { elementOnPageText, type ElementOnPage, type ForcedState, type PseudoElement } from "./element-on-page.ts";
+import {
+  borderSides,
+  elementOnPageText,
+  type BorderSide,
+  type ElementOnPage,
+  type ForcedState,
+  type Part,
+  type PseudoElement,
+} from "./element-on-page.ts";
 import { reviewUnderVisionEmulation } from "./unchecked-colors.ts";
 import { colorOver, hexColor, opacity } from "./culori-color-vision.ts";
 
@@ -21,23 +29,18 @@ export function backgroundBeside(layers: Layer[]): Backdrop {
 
 export type Line = { style: string; width: string; color: string };
 
-const sides = ["top", "right", "bottom", "left"] as const;
+export type BorderSides = Record<BorderSide, Line>;
 
-export type BorderSides = Record<(typeof sides)[number], Line>;
-
-export type Drawing = { part: string; color: string };
+export type Drawing = { part: Part; color: string };
 
 export function isDrawn({ style, width, color }: Line): boolean {
   return !["none", "hidden"].includes(style) && width !== "0px" && opacity(color) > 0;
 }
 
-export function visibleBorders(borderSides: BorderSides): Drawing[] {
-  const drawnSides = sides.filter((side) => isDrawn(borderSides[side]));
-  const sidesOfColors = Map.groupBy(drawnSides, (side) => borderSides[side].color);
-  return [...sidesOfColors].map(([color, sidesOfColor]) => ({
-    part: sidesOfColor.length === sides.length ? "border" : sidesOfColor.map((side) => `border-${side}`).join(" and "),
-    color,
-  }));
+export function visibleBorders(sides: BorderSides): Drawing[] {
+  const drawnSides = borderSides.filter((side) => isDrawn(sides[side]));
+  const sidesOfColors = Map.groupBy(drawnSides, (side) => sides[side].color);
+  return [...sidesOfColors].map(([color, sidesOfColor]) => ({ part: { border: sidesOfColor }, color }));
 }
 
 export type Shape = { fill: string; stroke: string; strokeWidth: string };
@@ -56,8 +59,8 @@ export type GraphicOnPage = {
 
 function shapeDrawings({ fill, stroke, strokeWidth }: Shape): Drawing[] {
   return [
-    ...(fill === "none" ? [] : [{ part: "fill", color: fill }]),
-    ...(stroke === "none" || strokeWidth === "0px" ? [] : [{ part: "stroke", color: stroke }]),
+    ...(fill === "none" ? [] : [{ part: "fill" as const, color: fill }]),
+    ...(stroke === "none" || strokeWidth === "0px" ? [] : [{ part: "stroke" as const, color: stroke }]),
   ];
 }
 
@@ -67,11 +70,9 @@ function drawings({ drawnBy }: Pick<GraphicOnPage, "drawnBy">): Drawing[] {
   return shapeDrawings(drawnBy.shape);
 }
 
-const shapeParts = ["fill", "stroke"];
-
 // An element's own border or outline is drawn at its edge or outside it, so the background beside it is its parent's.
 export function isDrawnOutside({ part, pseudoElement }: Pick<ElementOnPage, "part" | "pseudoElement">): boolean {
-  return part !== undefined && pseudoElement === undefined && !shapeParts.includes(part);
+  return pseudoElement === undefined && (part === "outline" || typeof part === "object");
 }
 
 type DrawingOnPage = { elementOnPage: ElementOnPage; color: string; backdrop: Backdrop };
@@ -117,12 +118,12 @@ export function graphicsOverImagesOrGradients(page: string, graphics: GraphicOnP
 }
 
 // The declarations, shorthands first, any of which may set the color of a Color pair's part.
-export function propertiesSettingColor(part: string | undefined): string[] {
+export function propertiesSettingColor(part: Part | undefined): string[] {
   if (part === undefined) return ["color"];
-  if (shapeParts.includes(part)) return [part];
   if (part === "outline") return ["outline", "outline-color"];
-  const borderSides = part === "border" ? sides.map((side) => `border-${side}`) : part.split(" and ");
-  return ["border", "border-color", ...borderSides.flatMap((side) => [side, `${side}-color`])];
+  if (typeof part === "string") return [part];
+  const sides = part.border.map((side) => `border-${side}`);
+  return ["border", "border-color", ...sides.flatMap((side) => [side, `${side}-color`])];
 }
 
 // Shapes that only decorate, which WCAG 1.4.11 doesn't hold to 3:1.

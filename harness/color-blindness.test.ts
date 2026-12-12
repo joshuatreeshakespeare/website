@@ -116,7 +116,7 @@ describe("colorBlindnessFailureLine", () => {
   });
 
   test("names the part of a control or graphic the color draws", () => {
-    const fieldBorder = { ...bandText, selector: "#contact-email", part: "border-bottom" };
+    const fieldBorder = { ...bandText, selector: "#contact-email", part: { border: ["bottom" as const] } };
 
     expect(colorBlindnessFailureLine(fieldBorder, "protan", stepsWithRatios([2.8]))).toStartWith(
       "/about/ #contact-email border-bottom: #c0392b on #ffffff, protan 0.1,",
@@ -210,7 +210,7 @@ describe("failureLineToTheFix", () => {
   });
 
   test("names the attribute that sets a shape's color", () => {
-    const iconFailure = { ...bandTextFailure, pairOnPage: { ...bandText, part: "fill" } };
+    const iconFailure = { ...bandTextFailure, pairOnPage: { ...bandText, part: "fill" as const } };
     const details = { ...bandTextDetails, foregroundRule: "attribute" as const };
 
     expect(failureLineToTheFix(iconFailure, details, changePreview)).toContain("color from its fill attribute,");
@@ -301,7 +301,7 @@ describe("colorBlindnessPictures", () => {
     ...bandText,
     selector: ".mail-send > button",
     pseudoElement: "::before" as const,
-    part: "border-top",
+    part: { border: ["top" as const] },
   };
 
   function pictureNames(pairOnPage: PairOnPage): string[] {
@@ -317,7 +317,7 @@ describe("colorBlindnessPictures", () => {
   });
 
   test("names a picture after the part of the graphic it shows", () => {
-    expect(pictureNames({ ...bandText, part: "border-top" })).toContain("about-band-p-border-top-typical.png");
+    expect(pictureNames({ ...bandText, part: { border: ["top"] } })).toContain("about-band-p-border-top-typical.png");
   });
 
   test("names the pseudo-element before the part", () => {

@@ -1,5 +1,12 @@
 import { luminanceSeenWithColorBlindness, luminanceSeenWithTypicalColorVision } from "./culori-color-vision.ts";
-import { elementOnPageText, forcedStates, type ElementOnPage, type ForcedState } from "./element-on-page.ts";
+import {
+  elementOnPageText,
+  forcedStates,
+  partText,
+  type ElementOnPage,
+  type ForcedState,
+  type Part,
+} from "./element-on-page.ts";
 import { oneOf } from "./one-of.ts";
 import { pageUrl } from "./page-paths.ts";
 import { textFragmentLink } from "./text-fragment.ts";
@@ -163,8 +170,8 @@ export type PairDetails = {
   backgroundRule?: RuleLocation | "attribute";
 };
 
-function ruleText(rule: RuleLocation | "attribute" | undefined, part: string | undefined): string {
-  if (rule === "attribute") return `its ${part} attribute`;
+function ruleText(rule: RuleLocation | "attribute" | undefined, part: Part | undefined): string {
+  if (rule === "attribute") return `its ${part === undefined ? "color" : partText(part)} attribute`;
   return rule === undefined ? "the browser's default" : `${rule.file}:${rule.line}`;
 }
 

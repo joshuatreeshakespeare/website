@@ -20,7 +20,7 @@ test("reads a form field's border beside the background outside it", async ({ pa
   expect(pairs).toContainEqual(
     expect.objectContaining({
       selector: "#email",
-      part: "border-bottom",
+      part: { border: ["bottom"] },
       pair: { foreground: "#e2e2e2", background: "#ffebcd" },
     }),
   );
@@ -84,7 +84,7 @@ test("reads a shape a pseudo-element draws beside the background of its element"
   expect(pairs).toContainEqual(
     expect.objectContaining({
       pseudoElement: "::after",
-      part: "border-top",
+      part: { border: ["top"] },
       pair: { foreground: "#e2e2e2", background: "#ffebcd" },
     }),
   );
@@ -183,7 +183,7 @@ test("reads a control's border in the forced hover state", async ({ page }) => {
     expect.objectContaining({
       selector: "#send",
       state: "hover",
-      part: "border",
+      part: { border: ["top", "right", "bottom", "left"] },
       pair: { foreground: "#fedea9", background: "#ffebcd" },
     }),
   );

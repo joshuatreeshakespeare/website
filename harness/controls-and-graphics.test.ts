@@ -61,14 +61,14 @@ describe("visibleBorders", () => {
       left: noBorder,
     };
 
-    expect(visibleBorders(sides)).toEqual([{ part: "border-bottom", color: "rgb(226, 226, 226)" }]);
+    expect(visibleBorders(sides)).toEqual([{ part: { border: ["bottom"] }, color: "rgb(226, 226, 226)" }]);
   });
 
   test("names a border drawn the same on all four sides once", () => {
     const side = { style: "solid", width: "1px", color: "rgb(130, 117, 96)" };
 
     expect(visibleBorders({ top: side, right: side, bottom: side, left: side })).toEqual([
-      { part: "border", color: "rgb(130, 117, 96)" },
+      { part: { border: ["top", "right", "bottom", "left"] }, color: "rgb(130, 117, 96)" },
     ]);
   });
 
@@ -81,14 +81,14 @@ describe("visibleBorders", () => {
       left: transparent,
     };
 
-    expect(visibleBorders(sides)).toEqual([{ part: "border-bottom", color: "rgb(238, 238, 238)" }]);
+    expect(visibleBorders(sides)).toEqual([{ part: { border: ["bottom"] }, color: "rgb(238, 238, 238)" }]);
   });
 
   test("names the sides that share a color together", () => {
     const side = { style: "solid", width: "1px", color: "rgb(0, 0, 0)" };
 
     expect(visibleBorders({ top: side, right: noBorder, bottom: side, left: noBorder })).toEqual([
-      { part: "border-top and border-bottom", color: "rgb(0, 0, 0)" },
+      { part: { border: ["top", "bottom"] }, color: "rgb(0, 0, 0)" },
     ]);
   });
 });
@@ -110,7 +110,7 @@ describe("graphicColorPairs", () => {
       {
         page: "/contact/",
         selector: "#contact-email",
-        part: "border-bottom",
+        part: { border: ["bottom"] },
         pair: { foreground: "#e2e2e2", background: "#ffebcd" },
         threshold: 3,
       },
@@ -229,7 +229,7 @@ describe("propertiesSettingColor", () => {
   });
 
   test("names the properties that can set the color of each border side drawn", () => {
-    expect(propertiesSettingColor("border-top and border-bottom")).toEqual([
+    expect(propertiesSettingColor({ border: ["top", "bottom"] })).toEqual([
       "border",
       "border-color",
       "border-top",

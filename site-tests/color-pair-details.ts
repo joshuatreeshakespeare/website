@@ -1,5 +1,6 @@
 import type { CDPSession, Page } from "@playwright/test";
 import type { PairDetails, PairOnPage, RuleLocation } from "../harness/color-blindness.ts";
+import type { Part } from "../harness/element-on-page.ts";
 import { isDrawnOutside, propertiesSettingColor } from "../harness/controls-and-graphics.ts";
 import {
   installElementsBehind,
@@ -120,7 +121,7 @@ export async function colorPairDetailsReader(page: Page, siteUrl: string) {
   const document = await pageDocument(session);
   await installElementsBehind(page);
 
-  function settingLocation(setting: ColorSetting, part: string | undefined): RuleLocation | "attribute" | undefined {
+  function settingLocation(setting: ColorSetting, part: Part | undefined): RuleLocation | "attribute" | undefined {
     return setting === "attribute" ? setting : ruleLocation(setting, propertiesSettingColor(part));
   }
 
