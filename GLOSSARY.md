@@ -129,6 +129,12 @@ _Avoid_: Synthetic monitoring, Lighthouse score
 How a page loads in real visitors' browsers, with no identity attached.
 _Avoid_: RUM, real user monitoring, analytics
 
+## Browsers
+
+**Widely available**:
+Said of a web feature that every major browser has supported for at least 30 months.
+_Avoid_: Baseline (the Timing record), browser support
+
 ## Growth
 
 **Feature class**:
