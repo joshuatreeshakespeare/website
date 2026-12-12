@@ -9,7 +9,15 @@ export type ColorPair = { foreground: string; background: string };
 
 export type ForcedState = "hover" | "focus-visible";
 
-export type PairOnPage = { page: string; selector: string; state?: ForcedState; pair: ColorPair; threshold: number };
+// A link's Color pair is its color beside the color of the text around it, which surroundingText names.
+export type PairOnPage = {
+  page: string;
+  selector: string;
+  state?: ForcedState;
+  pair: ColorPair;
+  threshold: number;
+  surroundingText?: string;
+};
 
 export type StepResult = { severity: number; ratio: number };
 
@@ -47,9 +55,15 @@ function worstStep(steps: StepResult[]): StepResult {
   return steps.reduce((worst, step) => (step.ratio < worst.ratio ? step : worst));
 }
 
-function pairText({ page, selector, state, pair }: PairOnPage): string {
+function pairText({ page, selector, state, pair, surroundingText }: PairOnPage): string {
   const stateText = state === undefined ? "" : `:${state}`;
-  return `${page} ${selector}${stateText}: ${pair.foreground} on ${pair.background}`;
+  const meeting = surroundingText === undefined ? "on" : "beside the text's";
+  return `${page} ${selector}${stateText}: ${pair.foreground} ${meeting} ${pair.background}`;
+}
+
+function needsText({ threshold, surroundingText }: PairOnPage): string {
+  const cue = surroundingText === undefined ? "" : " or a non-color cue";
+  return `needs ${ratioText(threshold)}${cue}`;
 }
 
 export function colorBlindnessFailureLine(pairOnPage: PairOnPage, kind: Kind, steps: StepResult[]): string | undefined {
@@ -59,7 +73,7 @@ export function colorBlindnessFailureLine(pairOnPage: PairOnPage, kind: Kind, st
   const worst = worstStep(runs.flat());
   return (
     `${pairText(pairOnPage)}, ${kind} ${runs.map(rangeText).join(", ")}, ` +
-    `worst ${ratioText(worst.ratio)} at ${severityText(worst.severity)}, needs ${ratioText(threshold)}`
+    `worst ${ratioText(worst.ratio)} at ${severityText(worst.severity)}, ${needsText(pairOnPage)}`
   );
 }
 
@@ -78,7 +92,7 @@ export function contrastRatioWithColorBlindness(pair: ColorPair, kind: Kind, sev
 function typicalColorVisionFailureLine(pairOnPage: PairOnPage): string | undefined {
   const ratio = contrastRatio(pairOnPage.pair, luminanceSeenWithTypicalColorVision);
   if (ratio >= pairOnPage.threshold) return undefined;
-  return `${pairText(pairOnPage)}, typical + grayscale, ${ratioText(ratio)}, needs ${ratioText(pairOnPage.threshold)}`;
+  return `${pairText(pairOnPage)}, typical + grayscale, ${ratioText(ratio)}, ${needsText(pairOnPage)}`;
 }
 
 const kinds: Kind[] = ["protan", "deutan", "tritan"];
@@ -109,6 +123,43 @@ export function colorBlindnessFailures(pairs: PairOnPage[]): ColorBlindnessFailu
       failuresUnder(pairOnPage, kind, colorBlindnessFailureLine(pairOnPage, kind, stepResults(pairOnPage.pair, kind))),
     ),
   ]);
+}
+
+export type Cues = { rest: boolean } & Record<ForcedState, boolean>;
+
+export type LinkInText = {
+  page: string;
+  selector: string;
+  surroundingText: string;
+  colors: { link: string; text: string };
+  cues: Cues;
+};
+
+const linkThreshold = 3;
+
+export function linkFailures({ page, selector, surroundingText, colors, cues }: LinkInText): ColorBlindnessFailure[] {
+  if (cues.rest) return [];
+  const pairOnPage = {
+    page,
+    selector,
+    pair: { foreground: colors.link, background: colors.text },
+    threshold: linkThreshold,
+    surroundingText,
+  };
+  return [
+    ...colorBlindnessFailures([pairOnPage]),
+    ...forcedStates.flatMap((state) => missingCue(pairOnPage, state, cues)),
+  ];
+}
+
+const forcedStates: ForcedState[] = ["hover", "focus-visible"];
+
+// A link that color alone sets apart needs a non-color cue on hover and focus (WCAG technique G183), whatever the Vision.
+function missingCue(linkPair: PairOnPage, state: ForcedState, cues: Cues): ColorBlindnessFailure[] {
+  if (cues[state]) return [];
+  const pairOnPage = { ...linkPair, state };
+  const line = `${pairText(pairOnPage)}, no non-color cue, needs one since color alone sets it apart`;
+  return [{ pairOnPage, vision: "typical", line }];
 }
 
 export type RuleLocation = { file: string; line: number };
