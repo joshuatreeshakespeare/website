@@ -1,6 +1,7 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 import { pageUrl } from "../harness/page-paths.ts";
 import { goToThirdPhoto } from "./carousel-steps.ts";
+import { pressTab } from "./keyboard-steps.ts";
 import { builtPagePaths, pageJudgedTestSites, siteTag, unsearchableSite, workshopPage } from "./sites.ts";
 import { test } from "./width-test.ts";
 
@@ -26,9 +27,9 @@ test("the site menu opens", async ({ page }) => {
   await expect(page.getByRole("navigation", { name: "Site" }).getByRole("link", { name: "About" })).toBeVisible();
 });
 
-test("the skip link moves focus to the main content", async ({ page }) => {
+test("the skip link moves focus to the main content", async ({ page, browserName }) => {
   await page.goto(homePage);
-  await page.keyboard.press("Tab");
+  await pressTab(page, browserName);
 
   await page.keyboard.press("Enter");
 
