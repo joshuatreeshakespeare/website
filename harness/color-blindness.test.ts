@@ -8,6 +8,7 @@ import {
   failuresChromiumLacks,
   linkFailures,
   thresholdAxeAssigned,
+  type PairOnPage,
 } from "./color-blindness.ts";
 
 const redOnWhite = { foreground: "#ff0000", background: "#ffffff" };
@@ -53,13 +54,27 @@ function stepsWithRatios(ratios: number[]) {
   return ratios.map((ratio, index) => ({ severity: (index + 1) / 10, ratio }));
 }
 
-describe("colorBlindnessFailureLine", () => {
-  test("names the page, element, colors, Kind, failing Severity, worst ratio and threshold", () => {
-    const steps = stepsWithRatios([5, 5, 5, 5, 5, 5, 5, 5, 5, 3.8]);
+const failingAtFullSeverity = stepsWithRatios([5, 5, 5, 5, 5, 5, 5, 5, 5, 3.8]);
 
-    expect(colorBlindnessFailureLine(bandText, "protan", steps)).toBe(
-      "/about/ .band > p: #c0392b on #ffffff, protan 1.0, worst 3.8:1 at 1.0, needs 4.5:1",
-    );
+describe("colorBlindnessFailureLine", () => {
+  test("starts with the element on its page", () => {
+    expect(colorBlindnessFailureLine(bandText, "protan", failingAtFullSeverity)).toStartWith("/about/ .band > p:");
+  });
+
+  test("names the pair's colors", () => {
+    expect(colorBlindnessFailureLine(bandText, "protan", failingAtFullSeverity)).toContain(": #c0392b on #ffffff,");
+  });
+
+  test("names the Kind with its failing Severity", () => {
+    expect(colorBlindnessFailureLine(bandText, "protan", failingAtFullSeverity)).toContain(", protan 1.0,");
+  });
+
+  test("names the worst ratio at its Severity", () => {
+    expect(colorBlindnessFailureLine(bandText, "protan", failingAtFullSeverity)).toContain(", worst 3.8:1 at 1.0,");
+  });
+
+  test("ends with the threshold the pair needs", () => {
+    expect(colorBlindnessFailureLine(bandText, "protan", failingAtFullSeverity)).toEndWith(", needs 4.5:1");
   });
 
   test("gives no line for a pair that meets its threshold at every Severity", () => {
@@ -282,20 +297,31 @@ describe("linkFailures", () => {
 });
 
 describe("colorBlindnessPictures", () => {
-  test("names a picture after the part and pseudo-element of the graphic it shows", () => {
-    const pairOnPage = {
-      ...bandText,
-      selector: ".mail-send > button",
-      pseudoElement: "::before" as const,
-      part: "border-top",
-    };
+  const pseudoElementLines = {
+    ...bandText,
+    selector: ".mail-send > button",
+    pseudoElement: "::before" as const,
+    part: "border-top",
+  };
 
-    expect(
-      colorBlindnessPictures([{ pairOnPage, vision: "tritan", line: "" }]).map(({ fileName }) => fileName),
-    ).toEqual([
-      "about-mail-send-button-before-border-top-typical.png",
-      "about-mail-send-button-before-border-top-tritan.png",
-    ]);
+  function pictureNames(pairOnPage: PairOnPage): string[] {
+    return colorBlindnessPictures([{ pairOnPage, vision: "tritan", line: "" }]).map(({ fileName }) => fileName);
+  }
+
+  test("names a picture after the element on its page under each Vision pictured", () => {
+    expect(pictureNames(bandText)).toEqual(["about-band-p-typical.png", "about-band-p-tritan.png"]);
+  });
+
+  test("names a picture after the pseudo-element that draws the graphic", () => {
+    expect(pictureNames({ ...bandText, pseudoElement: "::before" })).toContain("about-band-p-before-typical.png");
+  });
+
+  test("names a picture after the part of the graphic it shows", () => {
+    expect(pictureNames({ ...bandText, part: "border-top" })).toContain("about-band-p-border-top-typical.png");
+  });
+
+  test("names the pseudo-element before the part", () => {
+    expect(pictureNames(pseudoElementLines)).toContain("about-mail-send-button-before-border-top-tritan.png");
   });
 });
 

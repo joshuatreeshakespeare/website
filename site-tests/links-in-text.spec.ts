@@ -17,10 +17,26 @@ test("reads a link's color beside the color of the text around it", async ({ pag
   expect(links).toEqual([expect.objectContaining({ colors: { link: "#c0392b", text: "#1b1b1b" } })]);
 });
 
-test("reads whether a link has a non-color cue at rest and in each forced state", async ({ page }) => {
+test("reads that a link set apart by color alone has no non-color cue at rest", async ({ page }) => {
   await showStandInPage(page);
 
   const links = await linksInText(page, "/stand-in/");
 
-  expect(links).toEqual([expect.objectContaining({ cues: { rest: false, hover: false, "focus-visible": true } })]);
+  expect(links.map(({ cues }) => cues.rest)).toEqual([false]);
+});
+
+test("reads that a link gains no non-color cue on hover", async ({ page }) => {
+  await showStandInPage(page);
+
+  const links = await linksInText(page, "/stand-in/");
+
+  expect(links.map(({ cues }) => cues.hover)).toEqual([false]);
+});
+
+test("reads that a link gains a non-color cue on focus, from the browser's focus outline", async ({ page }) => {
+  await showStandInPage(page);
+
+  const links = await linksInText(page, "/stand-in/");
+
+  expect(links.map(({ cues }) => cues["focus-visible"])).toEqual([true]);
 });

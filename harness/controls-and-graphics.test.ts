@@ -147,23 +147,36 @@ describe("graphicColorPairs", () => {
     ]);
   });
 
-  test("pairs a shape's fill and its stroke with the background behind it", () => {
-    const shape = { fill: "rgb(24, 119, 242)", stroke: "rgb(0, 0, 0)", strokeWidth: "1px" };
-    const icon = {
-      selector: ".facebook > svg > path",
-      drawnBy: { shape },
-      layers: { ofElement: plain("rgba(0, 0, 0, 0)"), behind: [plain(peach)] },
-    };
+  const iconOn = (shape: { fill: string; stroke: string; strokeWidth: string }) => ({
+    selector: ".facebook > svg > path",
+    drawnBy: { shape },
+    layers: { ofElement: plain("rgba(0, 0, 0, 0)"), behind: [plain(peach)] },
+  });
+
+  test("pairs a shape's fill with the background behind it", () => {
+    const icon = iconOn({ fill: "rgb(24, 119, 242)", stroke: "none", strokeWidth: "1px" });
 
     expect(graphicColorPairs("/", [icon]).map(({ part, pair }) => ({ part, pair }))).toEqual([
       { part: "fill", pair: { foreground: "#1877f2", background: "#ffebcd" } },
+    ]);
+  });
+
+  test("pairs a shape's stroke with the background behind it", () => {
+    const icon = iconOn({ fill: "none", stroke: "rgb(0, 0, 0)", strokeWidth: "1px" });
+
+    expect(graphicColorPairs("/", [icon]).map(({ part, pair }) => ({ part, pair }))).toEqual([
       { part: "stroke", pair: { foreground: "#000000", background: "#ffebcd" } },
     ]);
   });
 
-  test("leaves out a shape's fill or stroke that paints nothing", () => {
-    const shape = { fill: "none", stroke: "rgb(0, 0, 0)", strokeWidth: "0px" };
-    const icon = { selector: "svg > path", drawnBy: { shape }, layers: { ofElement: plain(white), behind: [] } };
+  test("leaves out a shape's stroke of no width", () => {
+    const icon = iconOn({ fill: "none", stroke: "rgb(0, 0, 0)", strokeWidth: "0px" });
+
+    expect(graphicColorPairs("/", [icon])).toEqual([]);
+  });
+
+  test("leaves out a shape's stroke of none", () => {
+    const icon = iconOn({ fill: "none", stroke: "none", strokeWidth: "1px" });
 
     expect(graphicColorPairs("/", [icon])).toEqual([]);
   });
