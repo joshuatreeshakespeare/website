@@ -50,31 +50,32 @@ function shapeDrawings({ fill, stroke, strokeWidth }: Shape): Drawing[] {
   ];
 }
 
-function drawings({ drawnBy }: GraphicOnPage): Drawing[] {
+function drawings({ drawnBy }: Pick<GraphicOnPage, "drawnBy">): Drawing[] {
   if ("border" in drawnBy) return visibleBorders(drawnBy.border);
   if ("outline" in drawnBy) return isDrawn(drawnBy.outline) ? [{ part: "outline", color: drawnBy.outline.color }] : [];
   return shapeDrawings(drawnBy.shape);
 }
 
-// An element's own border or outline is drawn at its edge or outside it, so the background beside it is its parent's.
-export function isDrawnOutside({ pseudoElement, drawnBy }: GraphicOnPage): boolean {
-  return pseudoElement === undefined && !("shape" in drawnBy);
-}
+const shapeParts = ["fill", "stroke"];
 
-function backgroundsBeside(graphic: GraphicOnPage): string[] {
-  return isDrawnOutside(graphic) ? graphic.backgrounds.slice(1) : graphic.backgrounds;
+// An element's own border or outline is drawn at its edge or outside it, so the background beside it is its parent's.
+export function isDrawnOutside({ part, pseudoElement }: Pick<PairOnPage, "part" | "pseudoElement">): boolean {
+  return part !== undefined && pseudoElement === undefined && !shapeParts.includes(part);
 }
 
 export function graphicColorPairs(page: string, graphics: GraphicOnPage[]): PairOnPage[] {
-  return graphics.flatMap((graphic) =>
-    drawings(graphic).map(({ part, color }) => ({
-      page,
-      selector: graphic.selector,
-      ...(graphic.state === undefined ? {} : { state: graphic.state }),
-      ...(graphic.pseudoElement === undefined ? {} : { pseudoElement: graphic.pseudoElement }),
-      part,
-      pair: { foreground: hexColor(color), background: backgroundBeside(backgroundsBeside(graphic)) },
-      threshold: nonTextThreshold,
-    })),
+  return graphics.flatMap(({ selector, state, pseudoElement, backgrounds, ...graphic }) =>
+    drawings(graphic).map(({ part, color }) => {
+      const drawnOutside = isDrawnOutside({ part, ...(pseudoElement === undefined ? {} : { pseudoElement }) });
+      return {
+        page,
+        selector,
+        ...(state === undefined ? {} : { state }),
+        ...(pseudoElement === undefined ? {} : { pseudoElement }),
+        part,
+        pair: { foreground: hexColor(color), background: backgroundBeside(backgrounds.slice(drawnOutside ? 1 : 0)) },
+        threshold: nonTextThreshold,
+      };
+    }),
   );
 }
