@@ -3,6 +3,7 @@ import {
   colorBlindnessFailureLine,
   colorBlindnessFailureLines,
   contrastRatioWithColorBlindness,
+  failureLineToTheFix,
   thresholdAxeAssigned,
 } from "./color-blindness.ts";
 
@@ -121,6 +122,49 @@ describe("colorBlindnessFailureLines", () => {
 
     expect(colorBlindnessFailureLines([grayOnWhite])).toContain(
       "/ p: #777777 on #ffffff, typical + grayscale, 4.47:1, needs 4.5:1",
+    );
+  });
+});
+
+const bandTextFailure = {
+  pairOnPage: bandText,
+  vision: "protan" as const,
+  line: "/about/ .band > p: #c0392b on #ffffff, protan 1.0, worst 3.8:1 at 1.0, needs 4.5:1",
+};
+
+const bandTextDetails = {
+  text: "Our story",
+  foregroundRule: { file: "static/css/site.css", line: 120 },
+  backgroundRule: { file: "static/css/site.css", line: 88 },
+};
+
+const changePreview = "https://joshuatreeshakespeare.github.io/website-previews/pr-124/";
+
+describe("failureLineToTheFix", () => {
+  test("links to the flagged text on the page's Change preview", () => {
+    expect(failureLineToTheFix(bandTextFailure, bandTextDetails, changePreview)).toEndWith(
+      "; https://joshuatreeshakespeare.github.io/website-previews/pr-124/about/#:~:text=Our%20story",
+    );
+  });
+
+  test("names the stylesheet line of the rule that sets each of the pair's colors", () => {
+    expect(failureLineToTheFix(bandTextFailure, bandTextDetails, changePreview)).toContain(
+      "needs 4.5:1; color from static/css/site.css:120, background from static/css/site.css:88;",
+    );
+  });
+
+  test("names the browser's default for a color no rule sets", () => {
+    const details = { ...bandTextDetails, backgroundRule: undefined };
+
+    expect(failureLineToTheFix(bandTextFailure, details, changePreview)).toContain(
+      "background from the browser's default;",
+    );
+  });
+
+  test("leaves the link out without a Change preview, since the line names the page's path", () => {
+    expect(failureLineToTheFix(bandTextFailure, bandTextDetails, undefined)).toBe(
+      "/about/ .band > p: #c0392b on #ffffff, protan 1.0, worst 3.8:1 at 1.0, needs 4.5:1; " +
+        "color from static/css/site.css:120, background from static/css/site.css:88",
     );
   });
 });

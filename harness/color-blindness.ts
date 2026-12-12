@@ -1,5 +1,7 @@
 import { luminanceSeenWithColorBlindness, luminanceSeenWithTypicalColorVision } from "./culori-color-vision.ts";
 import { oneOf } from "./one-of.ts";
+import { pageUrl } from "./page-paths.ts";
+import { textFragmentLink } from "./text-fragment.ts";
 
 export type Kind = "protan" | "deutan" | "tritan";
 
@@ -99,4 +101,26 @@ export function colorBlindnessFailureLines(pairs: PairOnPage[]): string[] {
       ...kinds.map((kind) => colorBlindnessFailureLine(pairOnPage, kind, stepResults(pairOnPage.pair, kind))),
     ].filter((line) => line !== undefined),
   );
+}
+
+export type Vision = "typical" | Kind;
+
+export type ColorBlindnessFailure = { pairOnPage: PairOnPage; vision: Vision; line: string };
+
+export type RuleLocation = { file: string; line: number };
+
+export type PairDetails = { text: string; foregroundRule?: RuleLocation; backgroundRule?: RuleLocation };
+
+function ruleText(rule: RuleLocation | undefined): string {
+  return rule === undefined ? "the browser's default" : `${rule.file}:${rule.line}`;
+}
+
+export function failureLineToTheFix(
+  { pairOnPage, line }: ColorBlindnessFailure,
+  { text, foregroundRule, backgroundRule }: PairDetails,
+  changePreview: string | undefined,
+): string {
+  const rules = `color from ${ruleText(foregroundRule)}, background from ${ruleText(backgroundRule)}`;
+  const link = changePreview === undefined ? [] : [textFragmentLink(pageUrl(pairOnPage.page, changePreview), text)];
+  return [line, rules, ...link].join("; ");
 }
