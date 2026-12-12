@@ -7,6 +7,7 @@ import { pageUrl } from "../harness/page-paths.ts";
 import { ratchetFailure } from "../harness/ratchet.ts";
 import { chromium, desktop, phone320, screenSettings, type Screen } from "../harness/site-test-screens.ts";
 import { colorContrastResults, textColorPairs } from "./color-pairs.ts";
+import { colorPairsInForcedStates } from "./forced-states.ts";
 import { builtPagePaths, contentSite, siteTag } from "./sites.ts";
 
 const countedScreens = [phone320, desktop];
@@ -43,7 +44,10 @@ test(
   { tag: siteTag(contentSite) },
   async ({ browser }) => {
     const counted = await countOnEveryPageAtEveryScreen(browser, async (page, path) =>
-      colorBlindnessFailureLines(textColorPairs(path, await colorContrastResults(page))),
+      colorBlindnessFailureLines([
+        ...textColorPairs(path, await colorContrastResults(page)),
+        ...(await colorPairsInForcedStates(page, path)),
+      ]),
     );
 
     expect(ratchetFailure(ratchetOf(textReadableWithColorBlindness), counted)).toBeUndefined();
