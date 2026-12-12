@@ -2,6 +2,7 @@ name: change-preview
 
 # The job that runs a PR's code holds no secret. The jobs that hold the previews App's key run only the base branch's code,
 # checked out by its commit, and take the built Change preview from the build job as an artifact.
+# A Dependabot PR gets no Change preview: its runs see only Dependabot's secrets, which don't hold the App's key.
 on:
   pull_request:
     types: [opened, synchronize, reopened, closed]
@@ -17,7 +18,9 @@ concurrency:
 
 jobs:
   build-change-preview:
-    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.action != 'closed'
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository && github.event.action != 'closed' &&
+      github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -67,7 +70,9 @@ jobs:
           repository: ${{ env.PREVIEWS_REPOSITORY }}
 
   remove-change-preview:
-    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.action == 'closed'
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository && github.event.action == 'closed' &&
+      github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-latest
     permissions:
       contents: read
