@@ -101,3 +101,38 @@ test(
     expect(ratchetFailure(ratchetOf(uncheckedTextOverImagesOrGradients), counted)).toBeUndefined();
   },
 );
+
+function textTheCssInserts(page: Page, path: string): Promise<string[]> {
+  return page.evaluate(
+    (path) =>
+      [...document.body.querySelectorAll("*")]
+        .filter((element) => element.checkVisibility())
+        .flatMap((element) =>
+          ["::before", "::after"].flatMap((pseudoElement) => {
+            const { content, display } = getComputedStyle(element, pseudoElement);
+            const text = content
+              .replace(/url\([^)]*\)/g, "")
+              .replace(/"\s*"/g, "")
+              .trim();
+            if (display === "none" || ["", "none", "normal"].includes(text)) return [];
+            const name = element.id
+              ? `#${element.id}`
+              : [element.localName, ...[...element.classList].map((className) => `.${className}`)].join("");
+            return [`${path} ${name}${pseudoElement}: the CSS inserts ${content}, which no color check reads`];
+          }),
+        ),
+    path,
+  );
+}
+
+const uncheckedTextTheCssInserts = "Unchecked text the CSS inserts";
+
+test(
+  `${contentSite.name} site holds the Ratchet of ${uncheckedTextTheCssInserts}`,
+  { tag: siteTag(contentSite) },
+  async ({ browser }) => {
+    const counted = await countOnEveryPageAtEveryScreen(browser, textTheCssInserts);
+
+    expect(ratchetFailure(ratchetOf(uncheckedTextTheCssInserts), counted)).toBeUndefined();
+  },
+);

@@ -64,6 +64,13 @@ A Bar that counts known failures it can't fix yet writes `- Ratchet: <the level>
 - Checks: `site-tests/ratchets.spec.ts`
 - Runs: Every change
 
+### Unchecked text the CSS inserts
+
+- Measure: `::before` and `::after` elements on each page of the Content site whose `content` puts text on screen, which no color check reads, in Chromium on a 320 × 568 phone and at desktop. Text inserted only in print isn't counted
+- Ratchet: 0
+- Checks: `site-tests/ratchets.spec.ts`
+- Runs: Every change
+
 ### Still for a visitor who prefers reduced motion
 
 - Measure: pages of the Content site that, with `prefers-reduced-motion: reduce` emulated, run an animation or advance a carousel over time, in Chromium on a 320 × 568 phone and at desktop
