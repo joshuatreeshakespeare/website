@@ -3,7 +3,7 @@ import type { AxeResults } from "axe-core";
 import { readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { parseBars, ratchetLevel } from "../harness/bars.ts";
-import { colorBlindnessFailures, type ColorBlindnessFailure } from "../harness/color-blindness.ts";
+import { colorBlindnessFailures, linkFailures, type ColorBlindnessFailure } from "../harness/color-blindness.ts";
 import { pageUrl } from "../harness/page-paths.ts";
 import { isAboveRatchet, ratchetFailure } from "../harness/ratchet.ts";
 import { chromium, desktop, phone320, screenSettings, type Screen } from "../harness/site-test-screens.ts";
@@ -11,6 +11,7 @@ import { colorBlindnessFailureLinesToTheFix } from "./color-blindness-failure-li
 import { savePicturesOfFailures } from "./color-blindness-pictures.ts";
 import { colorContrastResults, textColorPairs } from "./color-pairs.ts";
 import { colorPairsInForcedStates } from "./forced-states.ts";
+import { linksInText } from "./links-in-text.ts";
 import { builtPagePaths, contentSite, siteTag } from "./sites.ts";
 
 const countedScreens = [phone320, desktop];
@@ -89,6 +90,10 @@ testColorBlindnessRatchet("Text readable with Color blindness", async (page, pat
     ...textColorPairs(path, await colorContrastResults(page)),
     ...(await colorPairsInForcedStates(page, path)),
   ]),
+);
+
+testColorBlindnessRatchet("Links stand apart from their text", async (page, path) =>
+  (await linksInText(page, path)).flatMap(linkFailures),
 );
 
 type IncompleteColorContrastData = { messageKey?: string };
