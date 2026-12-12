@@ -1,6 +1,7 @@
 import type { CDPSession, Page } from "@playwright/test";
 import type { PairDetails, PairOnPage, RuleLocation } from "../harness/color-blindness.ts";
 import { isDrawnOutside, propertiesSettingColor } from "../harness/controls-and-graphics.ts";
+import { installElementsBehind, type ElementsBehindInPage } from "./elements-behind.ts";
 import { inForcedState, pageDocument } from "./forced-states.ts";
 
 function matchedStyles(session: CDPSession, nodeId: number) {
@@ -78,9 +79,8 @@ function elementsOfPair(page: Page, pairOnPage: PairOnPage): Promise<ElementsOfP
   return page.locator(selector).evaluate(
     (element: HTMLElement, { surroundingText, drawnOutside }) => {
       const elements = [...document.querySelectorAll("*")];
-      const ancestors = (from: Element | null): Element[] =>
-        from === null ? [] : [from, ...ancestors(from.parentElement)];
-      const backgroundElement = ancestors(drawnOutside ? element.parentElement : element).find(
+      const behind = (window as unknown as ElementsBehindInPage).elementsBehind(element);
+      const backgroundElement = (drawnOutside ? behind : [element, ...behind]).find(
         (candidate) => getComputedStyle(candidate).backgroundColor !== "rgba(0, 0, 0, 0)",
       );
       return {
@@ -105,6 +105,7 @@ export async function colorPairDetailsReader(page: Page, siteUrl: string) {
   const stylesheetUrls = new Map<string, string>();
   session.on("CSS.styleSheetAdded", ({ header }) => stylesheetUrls.set(header.styleSheetId, header.sourceURL));
   const document = await pageDocument(session);
+  await installElementsBehind(page);
 
   function settingLocation(setting: ColorSetting, part: string | undefined): RuleLocation | "attribute" | undefined {
     return setting === "attribute" ? setting : ruleLocation(setting, propertiesSettingColor(part));
