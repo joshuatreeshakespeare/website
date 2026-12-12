@@ -1,12 +1,12 @@
 import type { CDPSession, Page } from "@playwright/test";
+import type { PairOnPage } from "../harness/color-blindness.ts";
 import {
   variableOfColor,
   type ColorSource,
   type PairDetails,
-  type PairOnPage,
   type RuleLocation,
   type VariableLocation,
-} from "../harness/color-blindness.ts";
+} from "../harness/failure-line-to-the-fix.ts";
 import type { Part } from "../harness/element-on-page.ts";
 import { isDrawnOutside, propertiesSettingColor } from "../harness/controls-and-graphics.ts";
 import {

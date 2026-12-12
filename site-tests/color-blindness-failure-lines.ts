@@ -1,11 +1,7 @@
 import type { Page } from "@playwright/test";
 import { changePreviewOfRun } from "../harness/change-preview.ts";
-import {
-  failureLineToTheFix,
-  type ColorBlindnessFailure,
-  type PairDetails,
-  type PairOnPage,
-} from "../harness/color-blindness.ts";
+import type { ColorBlindnessFailure, PairOnPage } from "../harness/color-blindness.ts";
+import { failureLineToTheFix, type PairDetails } from "../harness/failure-line-to-the-fix.ts";
 import { colorPairDetailsReader } from "./color-pair-details.ts";
 
 export async function colorBlindnessFailureLinesToTheFix(

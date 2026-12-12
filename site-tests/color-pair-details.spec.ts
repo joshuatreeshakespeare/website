@@ -1,7 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
-import type { PairDetails, PairOnPage } from "../harness/color-blindness.ts";
+import type { PairOnPage } from "../harness/color-blindness.ts";
+import type { PairDetails } from "../harness/failure-line-to-the-fix.ts";
 import { colorPairDetailsReader } from "./color-pair-details.ts";
 
 const standInStylesheet = `:root {
