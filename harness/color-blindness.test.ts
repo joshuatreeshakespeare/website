@@ -87,6 +87,14 @@ describe("colorBlindnessFailureLine", () => {
 
     expect(colorBlindnessFailureLine(bandText, "deutan", steps)).toContain("worst 3.2:1 at 0.5,");
   });
+
+  test("names the state the element was forced into", () => {
+    const hoveredButton = { ...bandText, selector: ".mail-send > button", state: "hover" as const };
+
+    expect(colorBlindnessFailureLine(hoveredButton, "protan", stepsWithRatios([3.8]))).toStartWith(
+      "/about/ .mail-send > button:hover: #c0392b on #ffffff, protan 0.1,",
+    );
+  });
 });
 
 describe("colorBlindnessFailureLines", () => {

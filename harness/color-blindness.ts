@@ -5,7 +5,9 @@ export type Kind = "protan" | "deutan" | "tritan";
 
 export type ColorPair = { foreground: string; background: string };
 
-export type PairOnPage = { page: string; selector: string; pair: ColorPair; threshold: number };
+export type ForcedState = "hover" | "focus-visible";
+
+export type PairOnPage = { page: string; selector: string; state?: ForcedState; pair: ColorPair; threshold: number };
 
 export type StepResult = { severity: number; ratio: number };
 
@@ -40,15 +42,16 @@ function worstStep(steps: StepResult[]): StepResult {
 }
 
 export function colorBlindnessFailureLine(
-  { page, selector, pair, threshold }: PairOnPage,
+  { page, selector, state, pair, threshold }: PairOnPage,
   kind: Kind,
   steps: StepResult[],
 ): string | undefined {
   const runs = neighborRuns(steps, ({ ratio }) => ratio < threshold);
   if (runs.length === 0) return undefined;
   const worst = worstStep(runs.flat());
+  const stateText = state === undefined ? "" : `:${state}`;
   return (
-    `${page} ${selector}: ${pair.foreground} on ${pair.background}, ` +
+    `${page} ${selector}${stateText}: ${pair.foreground} on ${pair.background}, ` +
     `${kind} ${runs.map(rangeText).join(", ")}, ` +
     `worst ${ratioText(worst.ratio)} at ${severityText(worst.severity)}, needs ${ratioText(threshold)}`
   );
