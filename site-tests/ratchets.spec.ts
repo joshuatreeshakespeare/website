@@ -70,3 +70,34 @@ test(
     expect(ratchetFailure(ratchetOf(textReadableWithColorBlindness), counted)).toBeUndefined();
   },
 );
+
+type IncompleteColorContrastData = { messageKey?: string };
+
+const backgroundsAxeCantRead = ["bgImage", "bgGradient"];
+
+function textOverImagesOrGradients(path: string, { incomplete }: AxeResults): string[] {
+  return incomplete
+    .flatMap(({ nodes }) => nodes)
+    .filter(({ any }) =>
+      any.some(({ data }) => backgroundsAxeCantRead.includes((data as IncompleteColorContrastData).messageKey ?? "")),
+    )
+    .map(
+      ({ target }) =>
+        `${path} ${target.join(" ")}: text over a background image or gradient, which axe can't check. ` +
+        "Whoever raises this Ratchet reviews it under DevTools' vision emulation and records what they saw in the pull request",
+    );
+}
+
+const uncheckedTextOverImagesOrGradients = "Unchecked text over images or gradients";
+
+test(
+  `${contentSite.name} site holds the Ratchet of ${uncheckedTextOverImagesOrGradients}`,
+  { tag: siteTag(contentSite) },
+  async ({ browser }) => {
+    const counted = await countOnEveryPageAtEveryScreen(browser, async (page, path) =>
+      textOverImagesOrGradients(path, await colorContrastResults(page)),
+    );
+
+    expect(ratchetFailure(ratchetOf(uncheckedTextOverImagesOrGradients), counted)).toBeUndefined();
+  },
+);

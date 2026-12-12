@@ -57,6 +57,13 @@ A Bar that counts known failures it can't fix yet writes `- Ratchet: <the level>
 - Checks: `site-tests/ratchets.spec.ts`
 - Runs: Every change
 
+### Unchecked text over images or gradients
+
+- Measure: text on each page of the Content site that axe's `color-contrast` rule can't check, reporting it as needing review because it sits over a background image or gradient, in Chromium on a 320 × 568 phone and at desktop. Whoever raises the Ratchet reviews the text under DevTools' vision emulation and records what they saw in the pull request
+- Ratchet: 0
+- Checks: `site-tests/ratchets.spec.ts`
+- Runs: Every change
+
 ### Still for a visitor who prefers reduced motion
 
 - Measure: pages of the Content site that, with `prefers-reduced-motion: reduce` emulated, run an animation or advance a carousel over time, in Chromium on a 320 × 568 phone and at desktop
