@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { colorBlindnessPictures, type ColorBlindnessFailure, type PictureVision } from "../harness/color-blindness.ts";
-import { inForcedState } from "./forced-states.ts";
+import { inForcedState, pageDocument } from "./forced-states.ts";
 
 // Chromium's vision emulation, the one DevTools uses, shows each Kind at full Severity only.
 const emulatedVisionDeficiencies = {
@@ -36,9 +36,10 @@ export async function savePicturesOfFailures(
 ): Promise<void> {
   mkdirSync(folder, { recursive: true });
   const session = await page.context().newCDPSession(page);
+  const document = await pageDocument(session);
   for (const { pairOnPage, vision, fileName } of colorBlindnessPictures(failures)) {
     await session.send("Emulation.setEmulatedVisionDeficiency", { type: emulatedVisionDeficiencies[vision] });
-    await inForcedState(page, session, pairOnPage, async () => {
+    await inForcedState(page, document, pairOnPage, async () => {
       await page.screenshot({ path: join(folder, fileName), clip: await clipAround(page, pairOnPage.selector) });
     });
   }

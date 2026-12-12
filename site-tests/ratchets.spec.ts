@@ -1,33 +1,40 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import type { AxeResults } from "axe-core";
-import { readFileSync } from "node:fs";
+import { readFileSync, rmSync } from "node:fs";
+import { join } from "node:path";
 import { parseBars, ratchetLevel } from "../harness/bars.ts";
-import { colorBlindnessFailures } from "../harness/color-blindness.ts";
+import { colorBlindnessFailures, type ColorBlindnessFailure, type PairOnPage } from "../harness/color-blindness.ts";
 import { pageUrl } from "../harness/page-paths.ts";
-import { ratchetFailure } from "../harness/ratchet.ts";
+import { isAboveRatchet, ratchetFailure } from "../harness/ratchet.ts";
 import { chromium, desktop, phone320, screenSettings, type Screen } from "../harness/site-test-screens.ts";
+import { colorBlindnessFailureLinesToTheFix } from "./color-blindness-failure-lines.ts";
+import { savePicturesOfFailures } from "./color-blindness-pictures.ts";
 import { colorContrastResults, textColorPairs } from "./color-pairs.ts";
 import { colorPairsInForcedStates } from "./forced-states.ts";
 import { builtPagePaths, contentSite, siteTag } from "./sites.ts";
 
 const countedScreens = [phone320, desktop];
 
-type PageCount = (page: Page, path: string) => Promise<string[]>;
+type PageCount = (page: Page, path: string, screen: Screen) => Promise<string[]>;
 
 function ratchetOf(barName: string): number {
   return ratchetLevel(parseBars(readFileSync("BARS.md", "utf8")), barName);
 }
 
-async function countAt(browser: Browser, screen: Screen, count: PageCount): Promise<string[]> {
+async function pageAt(browser: Browser, screen: Screen): Promise<Page> {
   const { viewport, deviceScaleFactor, isMobile, hasTouch, userAgent } = screenSettings(chromium, screen);
   const context = await browser.newContext({ viewport, deviceScaleFactor, isMobile, hasTouch, userAgent });
-  const page = await context.newPage();
+  return context.newPage();
+}
+
+async function countAt(browser: Browser, screen: Screen, count: PageCount): Promise<string[]> {
+  const page = await pageAt(browser, screen);
   const counted: string[] = [];
   for (const path of builtPagePaths(contentSite)) {
     await page.goto(pageUrl(path, contentSite.url));
-    counted.push(...(await count(page, path)).map((line) => `${screen.name} ${line}`));
+    counted.push(...(await count(page, path, screen)).map((line) => `${screen.name} ${line}`));
   }
-  await context.close();
+  await page.context().close();
   return counted;
 }
 
@@ -37,22 +44,47 @@ async function countOnEveryPageAtEveryScreen(browser: Browser, count: PageCount)
   return counted;
 }
 
-const textReadableWithColorBlindness = "Text readable with Color blindness";
+type FailuresOnPage = { screen: Screen; path: string; failures: ColorBlindnessFailure[] };
 
-test(
-  `${contentSite.name} site holds the Ratchet of ${textReadableWithColorBlindness}`,
-  { tag: siteTag(contentSite) },
-  async ({ browser }) => {
-    const counted = await countOnEveryPageAtEveryScreen(browser, async (page, path) =>
-      colorBlindnessFailures([
-        ...textColorPairs(path, await colorContrastResults(page)),
-        ...(await colorPairsInForcedStates(page, path)),
-      ]).map(({ line }) => line),
-    );
+const colorBlindnessPicturesFolder = "color-blindness-pictures";
 
-    expect(ratchetFailure(ratchetOf(textReadableWithColorBlindness), counted)).toBeUndefined();
-  },
-);
+async function savePicturesOfFailuresOnPages(browser: Browser, failuresOnPages: FailuresOnPage[]): Promise<void> {
+  for (const screen of countedScreens) {
+    const page = await pageAt(browser, screen);
+    for (const { path, failures } of failuresOnPages.filter((failuresOnPage) => failuresOnPage.screen === screen)) {
+      await page.goto(pageUrl(path, contentSite.url));
+      await savePicturesOfFailures(page, failures, join(colorBlindnessPicturesFolder, screen.name));
+    }
+    await page.context().close();
+  }
+}
+
+// Every Color blindness check goes through here, so its failure lines lead to the fix and a failing run pictures them.
+function testColorBlindnessRatchet(barName: string, pairsOf: (page: Page, path: string) => Promise<PairOnPage[]>) {
+  test(
+    `${contentSite.name} site holds the Ratchet of ${barName}`,
+    { tag: siteTag(contentSite) },
+    async ({ browser }) => {
+      rmSync(colorBlindnessPicturesFolder, { recursive: true, force: true });
+      const failuresOnPages: FailuresOnPage[] = [];
+
+      const counted = await countOnEveryPageAtEveryScreen(browser, async (page, path, screen) => {
+        const failures = colorBlindnessFailures(await pairsOf(page, path));
+        failuresOnPages.push({ screen, path, failures });
+        return colorBlindnessFailureLinesToTheFix(page, failures, contentSite.url);
+      });
+      const level = ratchetOf(barName);
+      if (isAboveRatchet(level, counted)) await savePicturesOfFailuresOnPages(browser, failuresOnPages);
+
+      expect(ratchetFailure(level, counted)).toBeUndefined();
+    },
+  );
+}
+
+testColorBlindnessRatchet("Text readable with Color blindness", async (page, path) => [
+  ...textColorPairs(path, await colorContrastResults(page)),
+  ...(await colorPairsInForcedStates(page, path)),
+]);
 
 type IncompleteColorContrastData = { messageKey?: string };
 

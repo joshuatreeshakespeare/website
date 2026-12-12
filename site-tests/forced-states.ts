@@ -20,12 +20,18 @@ function colorContrastResultsOfLinkOrControl(page: Page, index: number): Promise
     );
 }
 
-async function nodeIdsOfLinksAndControls(session: CDPSession): Promise<number[]> {
+export type PageDocument = { session: CDPSession; nodeIdsOf: (selector: string) => Promise<number[]> };
+
+// Node ids last until the next DOM.getDocument, so a session fetches the document once.
+export async function pageDocument(session: CDPSession): Promise<PageDocument> {
   await session.send("DOM.enable");
   await session.send("CSS.enable");
   const { root } = await session.send("DOM.getDocument", { depth: 0 });
-  const { nodeIds } = await session.send("DOM.querySelectorAll", { nodeId: root.nodeId, selector: linksAndControls });
-  return nodeIds;
+  return {
+    session,
+    nodeIdsOf: async (selector) =>
+      (await session.send("DOM.querySelectorAll", { nodeId: root.nodeId, selector })).nodeIds,
+  };
 }
 
 async function inStateOfNode<T>(
@@ -43,8 +49,9 @@ async function inStateOfNode<T>(
 export async function colorPairsInForcedStates(page: Page, path: string): Promise<PairOnPage[]> {
   await page.evaluate(axe.source);
   const session = await page.context().newCDPSession(page);
+  const { nodeIdsOf } = await pageDocument(session);
   const pairs: PairOnPage[] = [];
-  for (const [index, nodeId] of (await nodeIdsOfLinksAndControls(session)).entries()) {
+  for (const [index, nodeId] of (await nodeIdsOf(linksAndControls)).entries()) {
     for (const state of Object.keys(pseudoClassesForced) as ForcedState[]) {
       const results = await inStateOfNode(session, nodeId, state, () =>
         colorContrastResultsOfLinkOrControl(page, index),
@@ -59,7 +66,7 @@ export async function colorPairsInForcedStates(page: Page, path: string): Promis
 // A pair found in a forced state was found with the state forced on the link or control holding its element.
 export async function inForcedState<T>(
   page: Page,
-  session: CDPSession,
+  { session, nodeIdsOf }: PageDocument,
   { selector, state }: PairOnPage,
   act: () => Promise<T>,
 ): Promise<T> {
@@ -71,6 +78,6 @@ export async function inForcedState<T>(
         [...document.querySelectorAll(linksAndControls)].indexOf(element.closest(linksAndControls) as Element),
       linksAndControls,
     );
-  const nodeId = (await nodeIdsOfLinksAndControls(session))[index] as number;
+  const nodeId = (await nodeIdsOf(linksAndControls))[index] as number;
   return inStateOfNode(session, nodeId, state, act);
 }
