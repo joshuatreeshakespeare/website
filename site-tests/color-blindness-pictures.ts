@@ -1,7 +1,8 @@
 import type { Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { colorBlindnessPictures, type ColorBlindnessFailure, type PictureVision } from "../harness/color-blindness.ts";
+import type { ColorBlindnessFailure } from "../harness/color-blindness.ts";
+import { colorBlindnessPictures, type PictureVision } from "../harness/color-blindness-pictures.ts";
 import { installElementsBehind, type BoxOnScreen, type ElementsBehindInPage } from "./elements-behind.ts";
 import { inForcedState, pageDocument } from "./forced-states.ts";
 

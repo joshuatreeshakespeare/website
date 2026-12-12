@@ -2,13 +2,11 @@ import { describe, expect, test } from "bun:test";
 import {
   colorBlindnessFailureLine,
   colorBlindnessFailures,
-  colorBlindnessPictures,
   contrastRatioWithColorBlindness,
   failureLineToTheFix,
   linkFailures,
   thresholdAxeAssigned,
   variableOfColor,
-  type PairOnPage,
 } from "./color-blindness.ts";
 
 const redOnWhite = { foreground: "#ff0000", background: "#ffffff" };
@@ -312,34 +310,5 @@ describe("linkFailures", () => {
       "/about/ .band-story p > a:focus-visible: #c0392b beside the text's #1b1b1b, no non-color cue, " +
         "needs one since color alone sets it apart",
     );
-  });
-});
-
-describe("colorBlindnessPictures", () => {
-  const pseudoElementLines = {
-    ...bandText,
-    selector: ".mail-send > button",
-    pseudoElement: "::before" as const,
-    part: { border: ["top" as const] },
-  };
-
-  function pictureNames(pairOnPage: PairOnPage): string[] {
-    return colorBlindnessPictures([{ pairOnPage, vision: "tritan", line: "" }]).map(({ fileName }) => fileName);
-  }
-
-  test("names a picture after the element on its page under each Vision pictured", () => {
-    expect(pictureNames(bandText)).toEqual(["about-band-p-typical.png", "about-band-p-tritan.png"]);
-  });
-
-  test("names a picture after the pseudo-element that draws the graphic", () => {
-    expect(pictureNames({ ...bandText, pseudoElement: "::before" })).toContain("about-band-p-before-typical.png");
-  });
-
-  test("names a picture after the part of the graphic it shows", () => {
-    expect(pictureNames({ ...bandText, part: { border: ["top"] } })).toContain("about-band-p-border-top-typical.png");
-  });
-
-  test("names the pseudo-element before the part", () => {
-    expect(pictureNames(pseudoElementLines)).toContain("about-mail-send-button-before-border-top-tritan.png");
   });
 });
