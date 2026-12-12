@@ -1,12 +1,11 @@
 import { describe, expect, test } from "bun:test";
 import {
   formatAccessibilityTreeReport,
-  hasUnintendedAccessibilityTreeChange,
   matchAccessibilityTreeChanges,
   type PageTrees,
 } from "./accessibility-tree-changes.ts";
 import type { ListedPage } from "./content-change-pages.ts";
-import { declareIntendedChanges } from "./intended-changes.ts";
+import { declareIntendedChanges, hasUnintendedChange } from "./intended-changes.ts";
 
 const renamedHeading: PageTrees = {
   page: "/workshop/",
@@ -35,18 +34,6 @@ describe("matchAccessibilityTreeChanges", () => {
   });
 });
 
-describe("hasUnintendedAccessibilityTreeChange", () => {
-  test("is true when a tree changed on a page that isn't intended", () => {
-    expect(hasUnintendedAccessibilityTreeChange(matchAccessibilityTreeChanges([renamedHeading], []))).toBe(true);
-  });
-
-  test("is false when every tree change is on an intended page", () => {
-    const changes = matchAccessibilityTreeChanges([renamedHeading], ["/workshop/"]);
-
-    expect(hasUnintendedAccessibilityTreeChange(changes)).toBe(false);
-  });
-});
-
 describe("a Content change's accessibility-tree changes", () => {
   const listedPages: ListedPage[] = [
     { source: "content/about/index.md", page: "/about/" },
@@ -62,7 +49,7 @@ describe("a Content change's accessibility-tree changes", () => {
 
     const changes = matchAccessibilityTreeChanges([renamedHeading], intendedPages);
 
-    expect(hasUnintendedAccessibilityTreeChange(changes)).toBe(false);
+    expect(hasUnintendedChange(changes)).toBe(false);
   });
 
   test("fail when the tree changes on a page the change doesn't touch", () => {
@@ -74,7 +61,7 @@ describe("a Content change's accessibility-tree changes", () => {
 
     const changes = matchAccessibilityTreeChanges([renamedHeading], intendedPages);
 
-    expect(hasUnintendedAccessibilityTreeChange(changes)).toBe(true);
+    expect(hasUnintendedChange(changes)).toBe(true);
   });
 });
 

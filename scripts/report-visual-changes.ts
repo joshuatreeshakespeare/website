@@ -5,7 +5,6 @@ import { join } from "node:path";
 import { accessibilityTreeOfPage } from "../harness/accessibility-tree-of-page.ts";
 import {
   formatAccessibilityTreeReport,
-  hasUnintendedAccessibilityTreeChange,
   matchAccessibilityTreeChanges,
   type PageTrees,
 } from "../harness/accessibility-tree-changes.ts";
@@ -16,11 +15,7 @@ import { compareScreenshots } from "../harness/compare-screenshots.ts";
 import { readChangedPaths } from "../harness/changed-paths.ts";
 import type { ListedPage } from "../harness/content-change-pages.ts";
 import { git } from "../harness/git.ts";
-import {
-  declareIntendedChanges,
-  hasUnintendedVisualChange,
-  matchIntendedChanges,
-} from "../harness/intended-changes.ts";
+import { declareIntendedChanges, hasUnintendedChange, matchIntendedChanges } from "../harness/intended-changes.ts";
 import { listPages } from "../harness/list-pages.ts";
 import { pageUrl } from "../harness/page-paths.ts";
 import { pairPages, type PagePair } from "../harness/page-pairs.ts";
@@ -147,6 +142,6 @@ await publishReport(
     "\n\n",
   ),
 );
-if (hasUnintendedVisualChange(match) || hasUnintendedAccessibilityTreeChange(treeChanges)) {
+if (hasUnintendedChange([...match.visualChanges, ...treeChanges])) {
   process.exitCode = 1;
 }

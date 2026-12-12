@@ -1,20 +1,18 @@
+import { hasUnintendedChange, markIntended, type MarkedChange } from "./intended-changes.ts";
 import type { VisualChangeScreenName } from "./visual-change-screens.ts";
 
 export type PageTrees = { page: string; screen: VisualChangeScreenName; before: string; after: string };
 
-export type MarkedAccessibilityTreeChange = PageTrees & { intended: boolean };
+export type MarkedAccessibilityTreeChange = MarkedChange<PageTrees>;
 
 export function matchAccessibilityTreeChanges(
   trees: PageTrees[],
   intendedPages: string[],
 ): MarkedAccessibilityTreeChange[] {
-  return trees
-    .filter(({ before, after }) => before !== after)
-    .map((tree) => ({ ...tree, intended: intendedPages.includes(tree.page) }));
-}
-
-export function hasUnintendedAccessibilityTreeChange(changes: MarkedAccessibilityTreeChange[]): boolean {
-  return changes.some((change) => !change.intended);
+  return markIntended(
+    trees.filter(({ before, after }) => before !== after),
+    intendedPages,
+  );
 }
 
 const howToFix =
@@ -51,6 +49,6 @@ export function formatAccessibilityTreeReport(changes: MarkedAccessibilityTreeCh
   if (changes.length === 0) {
     return ["## Accessibility-tree changes", "", "No accessibility-tree changes."].join("\n");
   }
-  const fix = hasUnintendedAccessibilityTreeChange(changes) ? [howToFix] : [];
+  const fix = hasUnintendedChange(changes) ? [howToFix] : [];
   return ["## Accessibility-tree changes", "", ...changes.flatMap(sectionOf), ...fix].join("\n").trimEnd();
 }
