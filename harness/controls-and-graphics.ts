@@ -1,4 +1,5 @@
 import { nonTextThreshold, type ForcedState, type PairOnPage, type PseudoElement } from "./color-blindness.ts";
+import { reviewUnderVisionEmulation } from "./unchecked-colors.ts";
 import { colorOver, hexColor, opacity } from "./culori-color-vision.ts";
 
 // The page's canvas is white wherever no element paints a background.
@@ -111,8 +112,7 @@ export function graphicsOverImagesOrGradients(page: string, graphics: GraphicOnP
     .map(
       ({ selector, state, pseudoElement, part }) =>
         `${page} ${selector}${pseudoElement ?? ""}${state === undefined ? "" : `:${state}`} ${part}: ` +
-        "drawn over a background image or gradient, which no color check measures. " +
-        "Whoever raises this Ratchet reviews it under DevTools' vision emulation and records what they saw in the pull request",
+        `drawn over a background image or gradient, which no color check measures. ${reviewUnderVisionEmulation}`,
     );
 }
 

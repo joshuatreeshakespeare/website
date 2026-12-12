@@ -1,11 +1,11 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
-import type { AxeResults } from "axe-core";
 import { readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { parseBars, ratchetLevel } from "../harness/bars.ts";
 import { colorBlindnessFailures, linkFailures, type ColorBlindnessFailure } from "../harness/color-blindness.ts";
 import { pageUrl } from "../harness/page-paths.ts";
 import { isAboveRatchet, ratchetFailure } from "../harness/ratchet.ts";
+import { textOverImagesOrGradients, textTheCssInserts, type CssInsertion } from "../harness/unchecked-colors.ts";
 import { chromium, desktop, phone320, screenSettings, type Screen } from "../harness/site-test-screens.ts";
 import { colorBlindnessFailureLinesToTheFix } from "./color-blindness-failure-lines.ts";
 import { savePicturesOfFailures } from "./color-blindness-pictures.ts";
@@ -126,28 +126,14 @@ testColorBlindnessRatchet("Controls and graphics stand out", async (page, path) 
   colorBlindnessFailures(await controlAndGraphicColorPairs(page, path)),
 );
 
-type IncompleteColorContrastData = { messageKey?: string };
-
-const backgroundsAxeCantRead = ["bgImage", "bgGradient"];
-
-function textOverImagesOrGradients(path: string, { incomplete }: AxeResults): string[] {
-  return incomplete
-    .flatMap(({ nodes }) => nodes)
-    .filter(({ any }) =>
-      any.some(({ data }) => backgroundsAxeCantRead.includes((data as IncompleteColorContrastData).messageKey ?? "")),
-    )
-    .map(
-      ({ target }) =>
-        `${path} ${target.join(" ")}: text over a background image or gradient, which axe can't check. ` +
-        "Whoever raises this Ratchet reviews it under DevTools' vision emulation and records what they saw in the pull request",
-    );
-}
-
 const uncheckedTextOverImagesOrGradients = "Unchecked text over images or gradients";
 
 testRatchetOnEverySite(uncheckedTextOverImagesOrGradients, (site, browser) =>
   countOnEveryPageAtEveryScreen(browser, site, async (page, path) =>
-    textOverImagesOrGradients(path, await colorContrastResults(page)),
+    textOverImagesOrGradients(
+      path,
+      (await colorContrastResults(page)).incomplete.flatMap(({ nodes }) => nodes),
+    ),
   ),
 );
 
@@ -157,31 +143,24 @@ testRatchetOnEverySite(uncheckedControlsAndGraphicsOverImagesOrGradients, (site,
   countOnEveryPageAtEveryScreen(browser, site, controlsAndGraphicsOverImagesOrGradients),
 );
 
-function textTheCssInserts(page: Page, path: string): Promise<string[]> {
-  return page.evaluate(
-    (path) =>
-      [...document.body.querySelectorAll("*")]
-        .filter((element) => element.checkVisibility())
-        .flatMap((element) =>
-          ["::before", "::after"].flatMap((pseudoElement) => {
-            const { content, display } = getComputedStyle(element, pseudoElement);
-            const text = content
-              .replace(/url\([^)]*\)/g, "")
-              .replace(/"\s*"/g, "")
-              .trim();
-            if (display === "none" || ["", "none", "normal"].includes(text)) return [];
-            const name = element.id
-              ? `#${element.id}`
-              : [element.localName, ...[...element.classList].map((className) => `.${className}`)].join("");
-            return [`${path} ${name}${pseudoElement}: the CSS inserts ${content}, which no color check reads`];
-          }),
-        ),
-    path,
+function cssInsertions(page: Page): Promise<CssInsertion[]> {
+  return page.evaluate(() =>
+    [...document.body.querySelectorAll("*")]
+      .filter((element) => element.checkVisibility())
+      .flatMap((element) =>
+        (["::before", "::after"] as const).map((pseudoElement) => {
+          const { content, display } = getComputedStyle(element, pseudoElement);
+          const { id, localName, classList } = element;
+          return { element: { id, localName, classNames: [...classList] }, pseudoElement, content, display };
+        }),
+      ),
   );
 }
 
 const uncheckedTextTheCssInserts = "Unchecked text the CSS inserts";
 
 testRatchetOnEverySite(uncheckedTextTheCssInserts, (site, browser) =>
-  countOnEveryPageAtEveryScreen(browser, site, textTheCssInserts),
+  countOnEveryPageAtEveryScreen(browser, site, async (page, path) =>
+    textTheCssInserts(path, await cssInsertions(page)),
+  ),
 );
