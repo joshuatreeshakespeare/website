@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { findFocusOrderProblems, type KeyboardWalk } from "../harness/focus-order.ts";
 import { pageUrl } from "../harness/page-paths.ts";
-import { focusedElementIsUncovered, pressTab } from "./keyboard-steps.ts";
+import { focusedElementIsUncovered, focusedElementLooksDifferentBlurred, pressTab } from "./keyboard-steps.ts";
 import { builtPagePaths, pageJudgedTestSites, siteTag } from "./sites.ts";
 
 type FocusState = { readingOrder: string[]; focused: string | null };
@@ -62,6 +62,13 @@ async function focusedElementsFailing(
   return failing;
 }
 
+// Photos and scrolling bands that move would change between two screenshots whatever the focus style.
+async function openHeldStill(page: Page, url: string): Promise<void> {
+  await page.clock.install();
+  await page.goto(url);
+  await page.addStyleTag({ content: "*, ::before, ::after { animation-play-state: paused !important; }" });
+}
+
 for (const site of pageJudgedTestSites) {
   for (const path of builtPagePaths(site)) {
     test(
@@ -89,6 +96,21 @@ for (const site of pageJudgedTestSites) {
         );
 
         expect(covered, `${site.name} site's ${path}`).toEqual([]);
+      },
+    );
+
+    test(
+      `${site.name} site's ${path} shows a focus indicator on each element Tab reaches`,
+      { tag: siteTag(site) },
+      async ({ page, browserName }) => {
+        await openHeldStill(page, pageUrl(path, site.url));
+        const { readingOrder } = await readFocusState(page);
+
+        const unchanged = await focusedElementsFailing(page, browserName, readingOrder.length, () =>
+          focusedElementLooksDifferentBlurred(page),
+        );
+
+        expect(unchanged, `${site.name} site's ${path}`).toEqual([]);
       },
     );
   }

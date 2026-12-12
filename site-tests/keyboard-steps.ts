@@ -29,3 +29,20 @@ export async function focusedElementIsUncovered(page: Page): Promise<boolean> {
     });
   });
 }
+
+// Blurs the focused element to compare it with itself unfocused. Chromium's next Tab still moves on from it.
+export async function focusedElementLooksDifferentBlurred(page: Page): Promise<boolean> {
+  const area = await page.evaluate(() => {
+    const ringAllowance = 8;
+    const box = (document.activeElement ?? document.body).getBoundingClientRect();
+    const x = Math.max(box.left - ringAllowance, 0);
+    const y = Math.max(box.top - ringAllowance, 0);
+    const width = Math.min(box.right + ringAllowance, window.innerWidth) - x;
+    const height = Math.min(box.bottom + ringAllowance, window.innerHeight) - y;
+    return { x, y, width, height };
+  });
+  const focused = await page.screenshot({ clip: area });
+  await page.evaluate(() => (document.activeElement as HTMLElement).blur());
+  const blurred = await page.screenshot({ clip: area });
+  return !focused.equals(blurred);
+}
