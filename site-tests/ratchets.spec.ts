@@ -10,7 +10,7 @@ import { chromium, desktop, phone320, screenSettings, type Screen } from "../har
 import { colorBlindnessFailureLinesToTheFix } from "./color-blindness-failure-lines.ts";
 import { savePicturesOfFailures } from "./color-blindness-pictures.ts";
 import { colorContrastResults, textColorPairs } from "./color-pairs.ts";
-import { controlAndGraphicColorPairs } from "./controls-and-graphics.ts";
+import { controlAndGraphicColorPairs, controlsAndGraphicsOverImagesOrGradients } from "./controls-and-graphics.ts";
 import { colorPairsInForcedStates } from "./forced-states.ts";
 import { linksInText } from "./links-in-text.ts";
 import { builtPagePaths, contentSite, siteTag } from "./sites.ts";
@@ -129,6 +129,18 @@ test(
     );
 
     expect(ratchetFailure(ratchetOf(uncheckedTextOverImagesOrGradients), counted)).toBeUndefined();
+  },
+);
+
+const uncheckedControlsAndGraphicsOverImagesOrGradients = "Unchecked controls and graphics over images or gradients";
+
+test(
+  `${contentSite.name} site holds the Ratchet of ${uncheckedControlsAndGraphicsOverImagesOrGradients}`,
+  { tag: siteTag(contentSite) },
+  async ({ browser }) => {
+    const counted = await countOnEveryPageAtEveryScreen(browser, controlsAndGraphicsOverImagesOrGradients);
+
+    expect(ratchetFailure(ratchetOf(uncheckedControlsAndGraphicsOverImagesOrGradients), counted)).toBeUndefined();
   },
 );
 
