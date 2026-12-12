@@ -1,8 +1,16 @@
 import type { Page } from "@playwright/test";
 
 // WebKit's plain Tab skips links, so it presses Alt+Tab, as a keyboard user with full keyboard access does.
+function tabKey(browserName: string): string {
+  return browserName === "webkit" ? "Alt+Tab" : "Tab";
+}
+
 export async function pressTab(page: Page, browserName: string): Promise<void> {
-  await page.keyboard.press(browserName === "webkit" ? "Alt+Tab" : "Tab");
+  await page.keyboard.press(tabKey(browserName));
+}
+
+export async function pressShiftTab(page: Page, browserName: string): Promise<void> {
+  await page.keyboard.press(`Shift+${tabKey(browserName)}`);
 }
 
 export async function focusedElementIsUncovered(page: Page): Promise<boolean> {
