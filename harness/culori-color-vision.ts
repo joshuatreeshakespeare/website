@@ -12,7 +12,7 @@ import type { Kind } from "./color-blindness.ts";
 
 const toLinearRgb = converter("lrgb");
 
-const deficiencyFilters = {
+const kindFilters = {
   protan: filterDeficiencyProt,
   deutan: filterDeficiencyDeuter,
   tritan: filterDeficiencyTrit,
@@ -25,7 +25,7 @@ function clampToDisplay(channel: number): number {
 // culori applies Machado's matrices to whatever channels it is given, so it is handed linear channels in an rgb color.
 export function luminanceSeenWithColorBlindness(color: string, kind: Kind, severity: number): number {
   const { r, g, b } = toLinearRgb(color) ?? refuseColor(color);
-  const seen = deficiencyFilters[kind](severity)({ mode: "rgb", r, g, b }) as Rgb;
+  const seen = kindFilters[kind](severity)({ mode: "rgb", r, g, b }) as Rgb;
   return wcagLuminance({
     mode: "lrgb",
     r: clampToDisplay(seen.r),
