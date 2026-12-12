@@ -10,6 +10,7 @@ import { chromium, desktop, phone320, screenSettings, type Screen } from "../har
 import { colorBlindnessFailureLinesToTheFix } from "./color-blindness-failure-lines.ts";
 import { savePicturesOfFailures } from "./color-blindness-pictures.ts";
 import { colorContrastResults, textColorPairs } from "./color-pairs.ts";
+import { controlAndGraphicColorPairs } from "./controls-and-graphics.ts";
 import { colorPairsInForcedStates } from "./forced-states.ts";
 import { linksInText } from "./links-in-text.ts";
 import { builtPagePaths, contentSite, siteTag } from "./sites.ts";
@@ -94,6 +95,10 @@ testColorBlindnessRatchet("Text readable with Color blindness", async (page, pat
 
 testColorBlindnessRatchet("Links stand apart from their text", async (page, path) =>
   (await linksInText(page, path)).flatMap(linkFailures),
+);
+
+testColorBlindnessRatchet("Controls and graphics stand out", async (page, path) =>
+  colorBlindnessFailures(await controlAndGraphicColorPairs(page, path)),
 );
 
 type IncompleteColorContrastData = { messageKey?: string };
