@@ -13,6 +13,10 @@ export type PairOnPage = { page: string; selector: string; state?: ForcedState; 
 
 export type StepResult = { severity: number; ratio: number };
 
+export type Vision = "typical" | Kind;
+
+export type ColorBlindnessFailure = { pairOnPage: PairOnPage; vision: Vision; line: string };
+
 function severityText(severity: number): string {
   return severity.toFixed(1);
 }
@@ -94,18 +98,18 @@ function stepResults(pair: ColorPair, kind: Kind): StepResult[] {
   return severitySteps.map((severity) => ({ severity, ratio: contrastRatioWithColorBlindness(pair, kind, severity) }));
 }
 
-export function colorBlindnessFailureLines(pairs: PairOnPage[]): string[] {
-  return pairs.flatMap((pairOnPage) =>
-    [
-      typicalColorVisionFailureLine(pairOnPage),
-      ...kinds.map((kind) => colorBlindnessFailureLine(pairOnPage, kind, stepResults(pairOnPage.pair, kind))),
-    ].filter((line) => line !== undefined),
-  );
+function failuresUnder(pairOnPage: PairOnPage, vision: Vision, line: string | undefined): ColorBlindnessFailure[] {
+  return line === undefined ? [] : [{ pairOnPage, vision, line }];
 }
 
-export type Vision = "typical" | Kind;
-
-export type ColorBlindnessFailure = { pairOnPage: PairOnPage; vision: Vision; line: string };
+export function colorBlindnessFailures(pairs: PairOnPage[]): ColorBlindnessFailure[] {
+  return pairs.flatMap((pairOnPage) => [
+    ...failuresUnder(pairOnPage, "typical", typicalColorVisionFailureLine(pairOnPage)),
+    ...kinds.flatMap((kind) =>
+      failuresUnder(pairOnPage, kind, colorBlindnessFailureLine(pairOnPage, kind, stepResults(pairOnPage.pair, kind))),
+    ),
+  ]);
+}
 
 export type RuleLocation = { file: string; line: number };
 

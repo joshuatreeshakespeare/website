@@ -2,7 +2,7 @@ import { expect, test, type Browser, type Page } from "@playwright/test";
 import type { AxeResults } from "axe-core";
 import { readFileSync } from "node:fs";
 import { parseBars, ratchetLevel } from "../harness/bars.ts";
-import { colorBlindnessFailureLines } from "../harness/color-blindness.ts";
+import { colorBlindnessFailures } from "../harness/color-blindness.ts";
 import { pageUrl } from "../harness/page-paths.ts";
 import { ratchetFailure } from "../harness/ratchet.ts";
 import { chromium, desktop, phone320, screenSettings, type Screen } from "../harness/site-test-screens.ts";
@@ -44,10 +44,10 @@ test(
   { tag: siteTag(contentSite) },
   async ({ browser }) => {
     const counted = await countOnEveryPageAtEveryScreen(browser, async (page, path) =>
-      colorBlindnessFailureLines([
+      colorBlindnessFailures([
         ...textColorPairs(path, await colorContrastResults(page)),
         ...(await colorPairsInForcedStates(page, path)),
-      ]),
+      ]).map(({ line }) => line),
     );
 
     expect(ratchetFailure(ratchetOf(textReadableWithColorBlindness), counted)).toBeUndefined();

@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import {
   colorBlindnessFailureLine,
-  colorBlindnessFailureLines,
+  colorBlindnessFailures,
   contrastRatioWithColorBlindness,
   failureLineToTheFix,
   thresholdAxeAssigned,
@@ -98,7 +98,7 @@ describe("colorBlindnessFailureLine", () => {
   });
 });
 
-describe("colorBlindnessFailureLines", () => {
+describe("colorBlindnessFailures", () => {
   test("checks each Kind at every Severity step from 0.1 to 1.0", () => {
     const redOnBlack = {
       page: "/",
@@ -107,8 +107,12 @@ describe("colorBlindnessFailureLines", () => {
       threshold: 4.5,
     };
 
-    expect(colorBlindnessFailureLines([redOnBlack])).toEqual([
-      "/ h1: #ff0000 on #000000, protan 0.4–1.0, worst 3.28:1 at 1.0, needs 4.5:1",
+    expect(colorBlindnessFailures([redOnBlack])).toEqual([
+      {
+        pairOnPage: redOnBlack,
+        vision: "protan",
+        line: "/ h1: #ff0000 on #000000, protan 0.4–1.0, worst 3.28:1 at 1.0, needs 4.5:1",
+      },
     ]);
   });
 
@@ -120,9 +124,11 @@ describe("colorBlindnessFailureLines", () => {
       threshold: 4.5,
     };
 
-    expect(colorBlindnessFailureLines([grayOnWhite])).toContain(
-      "/ p: #777777 on #ffffff, typical + grayscale, 4.47:1, needs 4.5:1",
-    );
+    expect(colorBlindnessFailures([grayOnWhite])).toContainEqual({
+      pairOnPage: grayOnWhite,
+      vision: "typical",
+      line: "/ p: #777777 on #ffffff, typical + grayscale, 4.47:1, needs 4.5:1",
+    });
   });
 });
 
