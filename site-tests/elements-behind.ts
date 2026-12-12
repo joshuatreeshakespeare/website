@@ -10,7 +10,8 @@ export type ElementsBehindInPage = { elementsBehind(element: Element, at?: Point
 // Defines window.elementsBehind in the page: the elements painted behind an element on screen, at its center or at a
 // point it draws, such as its pseudo-element's, nearest first, so a positioned element meets what's under it rather
 // than its ancestors. Where the element itself isn't hit, such as an SVG shape whose center falls outside its fill,
-// the list starts at its nearest ancestor that is.
+// the list starts at its nearest ancestor that is. Every element takes the pointer while it reads, since the hit test
+// skips one with pointer-events: none, whose background still shows.
 export async function installElementsBehind(page: Page): Promise<void> {
   await page.evaluate(() => {
     const centerOnScreen = (element: Element) => {
@@ -22,9 +23,19 @@ export async function installElementsBehind(page: Page): Promise<void> {
       window.scrollTo({ left: at.x - innerWidth / 2, top: at.y - innerHeight / 2, behavior: "instant" });
       return { x: at.x - scrollX, y: at.y - scrollY };
     };
+    const everyElementTakesThePointer = new CSSStyleSheet();
+    everyElementTakesThePointer.replaceSync("*, *::before, *::after { pointer-events: auto !important }");
+    const elementsFromPoint = (x: number, y: number) => {
+      document.adoptedStyleSheets = [...document.adoptedStyleSheets, everyElementTakesThePointer];
+      const stack = document.elementsFromPoint(x, y);
+      document.adoptedStyleSheets = document.adoptedStyleSheets.filter(
+        (sheet) => sheet !== everyElementTakesThePointer,
+      );
+      return stack;
+    };
     (window as unknown as ElementsBehindInPage).elementsBehind = (element, at) => {
       const { x, y } = at === undefined ? centerOnScreen(element) : pointOnScreen(at);
-      const stack = document.elementsFromPoint(x, y);
+      const stack = elementsFromPoint(x, y);
       const hit = stack.findIndex((candidate) => candidate.contains(element));
       if (hit === -1) throw new Error(`Nothing on screen at (${x}, ${y}) for ${element.outerHTML.slice(0, 120)}`);
       return stack.slice(stack[hit] === element ? hit + 1 : hit);

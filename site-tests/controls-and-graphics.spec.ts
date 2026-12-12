@@ -154,3 +154,18 @@ test("reads a positioned pseudo-element's shape beside the background behind its
     }),
   );
 });
+
+test("reads a background on an element that lets the pointer through", async ({ page }) => {
+  await showStandInPage(
+    page,
+    ".panel { background: rgb(27 27 27); pointer-events: none }",
+    `<div class="panel"><svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true">` +
+      `<rect id="mark" width="24" height="24" fill="rgb(226 226 226)" style="pointer-events: auto"/></svg></div>`,
+  );
+
+  const pairs = await controlAndGraphicColorPairs(page, "/stand-in/");
+
+  expect(pairs).toContainEqual(
+    expect.objectContaining({ selector: "#mark", pair: { foreground: "#e2e2e2", background: "#1b1b1b" } }),
+  );
+});
