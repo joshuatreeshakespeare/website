@@ -172,10 +172,16 @@ function missingCue(linkPair: PairOnPage, state: ForcedState, cues: Cues): Color
 
 export type RuleLocation = { file: string; line: number };
 
-export type PairDetails = { text: string; foregroundRule?: RuleLocation; backgroundRule?: RuleLocation };
+// A shape's color may come from its own attribute, such as fill, rather than a stylesheet rule.
+export type PairDetails = { text: string; foregroundRule?: RuleLocation | "attribute"; backgroundRule?: RuleLocation };
 
-function ruleText(rule: RuleLocation | undefined): string {
+function ruleText(rule: RuleLocation | "attribute" | undefined, part: string | undefined): string {
+  if (rule === "attribute") return `its ${part} attribute`;
   return rule === undefined ? "the browser's default" : `${rule.file}:${rule.line}`;
+}
+
+function linkToTheFlaggedText(pageAddress: string, text: string): string {
+  return text.trim() === "" ? pageAddress : textFragmentLink(pageAddress, text);
 }
 
 export function failureLineToTheFix(
@@ -184,8 +190,9 @@ export function failureLineToTheFix(
   changePreview: string | undefined,
 ): string {
   const against = pairOnPage.surroundingText === undefined ? "background" : "the text's color";
-  const rules = `color from ${ruleText(foregroundRule)}, ${against} from ${ruleText(backgroundRule)}`;
-  const link = changePreview === undefined ? [] : [textFragmentLink(pageUrl(pairOnPage.page, changePreview), text)];
+  const { part } = pairOnPage;
+  const rules = `color from ${ruleText(foregroundRule, part)}, ${against} from ${ruleText(backgroundRule, part)}`;
+  const link = changePreview === undefined ? [] : [linkToTheFlaggedText(pageUrl(pairOnPage.page, changePreview), text)];
   return [line, rules, ...link].join("; ");
 }
 

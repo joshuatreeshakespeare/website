@@ -192,6 +192,21 @@ describe("failureLineToTheFix", () => {
     );
   });
 
+  test("names the attribute that sets a shape's color", () => {
+    const iconFailure = { ...bandTextFailure, pairOnPage: { ...bandText, part: "fill" } };
+    const details = { ...bandTextDetails, foregroundRule: "attribute" as const };
+
+    expect(failureLineToTheFix(iconFailure, details, changePreview)).toContain("color from its fill attribute,");
+  });
+
+  test("links to the page itself when the flagged element has no text", () => {
+    const details = { ...bandTextDetails, text: "" };
+
+    expect(failureLineToTheFix(bandTextFailure, details, changePreview)).toEndWith(
+      "; https://joshuatreeshakespeare.github.io/website-previews/pr-124/about/",
+    );
+  });
+
   test("leaves the link out without a Change preview, since the line names the page's path", () => {
     expect(failureLineToTheFix(bandTextFailure, bandTextDetails, undefined)).toBe(
       "/about/ .band > p: #c0392b on #ffffff, protan 1.0, worst 3.8:1 at 1.0, needs 4.5:1; " +
