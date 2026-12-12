@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { menuButton } from "./site-menu-steps.ts";
 import { unsearchableSite, workshopPage } from "./sites.ts";
 
 const homePage = unsearchableSite.url;
@@ -11,7 +12,7 @@ test.beforeEach(async ({ page }) => {
 test("the site menu doesn't print", async ({ page }) => {
   await page.goto(homePage);
 
-  await expect(page.locator("summary", { hasText: "Menu" })).toBeHidden();
+  await expect(menuButton(page)).toBeHidden();
 });
 
 test("the banner doesn't print", async ({ page }) => {

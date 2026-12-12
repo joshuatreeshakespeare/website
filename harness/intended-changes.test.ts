@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import type { ListedPage } from "./content-change-pages.ts";
 import {
   declareIntendedChanges,
-  hasUnintendedVisualChange,
+  hasUnintendedChange,
   matchIntendedChanges,
   parseIntendedChanges,
 } from "./intended-changes.ts";
@@ -77,21 +77,17 @@ describe("matchIntendedChanges", () => {
   });
 });
 
-describe("hasUnintendedVisualChange", () => {
-  test("is true for any Visual change when nothing is declared", () => {
-    const about: PageComparison = { page: "/about/", screen: "desktop", kind: "removed page" };
-
-    expect(hasUnintendedVisualChange(matchIntendedChanges([about], []))).toBe(true);
+describe("hasUnintendedChange", () => {
+  test("is true when any change isn't intended", () => {
+    expect(hasUnintendedChange([{ intended: true }, { intended: false }])).toBe(true);
   });
 
-  test("is false when every Visual change was declared", () => {
-    const about: PageComparison = { page: "/about/", screen: "desktop", kind: "removed page" };
-
-    expect(hasUnintendedVisualChange(matchIntendedChanges([about], ["/about/"]))).toBe(false);
+  test("is false when every change is intended", () => {
+    expect(hasUnintendedChange([{ intended: true }])).toBe(false);
   });
 
-  test("is false when a declared page has no Visual change", () => {
-    expect(hasUnintendedVisualChange(matchIntendedChanges([], ["/about/"]))).toBe(false);
+  test("is false when nothing changed", () => {
+    expect(hasUnintendedChange([])).toBe(false);
   });
 });
 

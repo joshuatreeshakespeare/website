@@ -117,6 +117,19 @@ img {
   white-space: nowrap;
 }
 
+.skip-link:focus {
+  top: 8px;
+  left: 8px;
+  z-index: 100;
+  width: auto;
+  height: auto;
+  padding: 12px 16px;
+  clip-path: none;
+  color: var(--text);
+  background: white;
+  outline: 2px solid var(--text);
+}
+
 .site-header {
   position: relative;
   display: flex;

@@ -26,8 +26,12 @@ _Avoid_: Code change, technical change
 A difference in how a page looks between the live New site and a proposed change.
 _Avoid_: Pixel diff, regression, screenshot diff
 
+**Accessibility-tree change**:
+A difference in what a screen reader hears on a page, its headings, landmarks and names, between `main` and a proposed change.
+_Avoid_: ARIA diff, snapshot diff
+
 **Intended change**:
-A Visual change that a proposed change declares it means to make. A proposed change that declares none promises no Visual change at all.
+A Visual change or Accessibility-tree change that a proposed change declares it means to make. A proposed change that declares none promises neither at all.
 _Avoid_: Expected diff, allowed change
 
 **Bar**:
