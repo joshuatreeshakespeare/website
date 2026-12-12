@@ -175,7 +175,8 @@ export function failureLineToTheFix(
   { text, foregroundRule, backgroundRule }: PairDetails,
   changePreview: string | undefined,
 ): string {
-  const rules = `color from ${ruleText(foregroundRule)}, background from ${ruleText(backgroundRule)}`;
+  const against = pairOnPage.surroundingText === undefined ? "background" : "the text's color";
+  const rules = `color from ${ruleText(foregroundRule)}, ${against} from ${ruleText(backgroundRule)}`;
   const link = changePreview === undefined ? [] : [textFragmentLink(pageUrl(pairOnPage.page, changePreview), text)];
   return [line, rules, ...link].join("; ");
 }

@@ -160,6 +160,14 @@ describe("failureLineToTheFix", () => {
     );
   });
 
+  test("names the stylesheet line of the rule that sets a link's surrounding text color", () => {
+    const linkFailure = { ...bandTextFailure, pairOnPage: { ...bandText, surroundingText: ".band > p" } };
+
+    expect(failureLineToTheFix(linkFailure, bandTextDetails, changePreview)).toContain(
+      "color from static/css/site.css:120, the text's color from static/css/site.css:88;",
+    );
+  });
+
   test("names the browser's default for a color no rule sets", () => {
     const details = { ...bandTextDetails, backgroundRule: undefined };
 

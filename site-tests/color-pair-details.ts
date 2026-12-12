@@ -38,11 +38,11 @@ async function ruleSettingBackground(session: CDPSession, nodeId: number | undef
   return lastRuleSetting(matchedCSSRules, backgroundProperties);
 }
 
-type ElementsOfPair = { text: string; element: number; background: number };
+type ElementsOfPair = { text: string; element: number; background: number; surroundingText: number };
 
 // Indexes into every element in document order, the order CDP's querySelectorAll("*") lists them in.
-function elementsOfPair(page: Page, selector: string): Promise<ElementsOfPair> {
-  return page.locator(selector).evaluate((element: HTMLElement) => {
+function elementsOfPair(page: Page, { selector, surroundingText }: PairOnPage): Promise<ElementsOfPair> {
+  return page.locator(selector).evaluate((element: HTMLElement, surroundingText) => {
     const elements = [...document.querySelectorAll("*")];
     const ancestors = (from: Element | null): Element[] =>
       from === null ? [] : [from, ...ancestors(from.parentElement)];
@@ -53,8 +53,10 @@ function elementsOfPair(page: Page, selector: string): Promise<ElementsOfPair> {
       text: element.innerText,
       element: elements.indexOf(element),
       background: backgroundElement === undefined ? -1 : elements.indexOf(backgroundElement),
+      surroundingText:
+        surroundingText === undefined ? -1 : elements.indexOf(element.closest(surroundingText) as Element),
     };
-  });
+  }, surroundingText);
 }
 
 // A site stylesheet is served from static/ as it is, so its lines are the repo's.
@@ -77,13 +79,13 @@ export async function colorPairDetailsReader(page: Page, siteUrl: string) {
 
   async function details(pairOnPage: PairOnPage): Promise<PairDetails> {
     return inForcedState(page, document, pairOnPage, async () => {
-      const { text, element, background } = await elementsOfPair(page, pairOnPage.selector);
+      const { text, element, background, surroundingText } = await elementsOfPair(page, pairOnPage);
       const nodeIds = await document.nodeIdsOf("*");
       const foregroundRule = ruleLocation(await ruleSettingColor(session, nodeIds[element] as number), colorProperties);
-      const backgroundRule = ruleLocation(
-        await ruleSettingBackground(session, nodeIds[background]),
-        backgroundProperties,
-      );
+      const backgroundRule =
+        pairOnPage.surroundingText === undefined
+          ? ruleLocation(await ruleSettingBackground(session, nodeIds[background]), backgroundProperties)
+          : ruleLocation(await ruleSettingColor(session, nodeIds[surroundingText] as number), colorProperties);
       return {
         text,
         ...(foregroundRule === undefined ? {} : { foregroundRule }),
