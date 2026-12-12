@@ -16,7 +16,7 @@ function closeWhenFocusLeaves(menu: HTMLDetailsElement): void {
   });
 }
 
-function handleKeyboard(menu: HTMLDetailsElement): void {
+function closeOnEscapeAndWhenFocusLeaves(menu: HTMLDetailsElement): void {
   const button = menu.querySelector("summary");
   if (button === null) {
     throw new Error("The site menu has no summary button");
@@ -25,4 +25,4 @@ function handleKeyboard(menu: HTMLDetailsElement): void {
   closeWhenFocusLeaves(menu);
 }
 
-document.querySelectorAll<HTMLDetailsElement>("details.site-menu").forEach(handleKeyboard);
+document.querySelectorAll<HTMLDetailsElement>("details.site-menu").forEach(closeOnEscapeAndWhenFocusLeaves);
