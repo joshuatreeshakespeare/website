@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import {
+  formatAccessibilityTreeReport,
   hasUnintendedAccessibilityTreeChange,
   matchAccessibilityTreeChanges,
   type PageTrees,
@@ -74,5 +75,37 @@ describe("a Content change's accessibility-tree changes", () => {
     const changes = matchAccessibilityTreeChanges([renamedHeading], intendedPages);
 
     expect(hasUnintendedAccessibilityTreeChange(changes)).toBe(true);
+  });
+});
+
+describe("formatAccessibilityTreeReport", () => {
+  test("says there are no accessibility-tree changes when every tree matches", () => {
+    expect(formatAccessibilityTreeReport([])).toContain("No accessibility-tree changes.");
+  });
+
+  test("heads each change with its page, its screen and whether it's intended", () => {
+    const report = formatAccessibilityTreeReport([{ ...renamedHeading, intended: false }]);
+
+    expect(report).toContain("### `/workshop/` at desktop, **not intended**");
+  });
+
+  test("shows a change as the lines main had and the lines the change has", () => {
+    const change = {
+      page: "/",
+      screen: "phone 320",
+      before: '- main:\n  - heading "Home" [level=1]\n  - paragraph: Welcome',
+      after: '- main:\n  - heading "Welcome home" [level=1]\n  - paragraph: Welcome',
+      intended: true,
+    } as const;
+
+    expect(formatAccessibilityTreeReport([change])).toContain(
+      '```diff\n  - main:\n-   - heading "Home" [level=1]\n+   - heading "Welcome home" [level=1]\n    - paragraph: Welcome\n```',
+    );
+  });
+
+  test("says how to fix an unintended change", () => {
+    const report = formatAccessibilityTreeReport([{ ...renamedHeading, intended: false }]);
+
+    expect(report).toContain("doesn't list under Intended changes fails the checks");
   });
 });
