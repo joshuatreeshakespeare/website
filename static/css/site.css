@@ -541,7 +541,9 @@ img {
   line-height: 28px;
 }
 
-.band-peach p a {
+.band-peach p a,
+.band-cast p a,
+.band-director p a {
   color: rgb(22 22 22);
 }
 
