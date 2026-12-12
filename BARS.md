@@ -134,6 +134,13 @@ A Bar that counts known failures it can't fix yet writes `- Ratchet: <the level>
 - Checks: `site-tests/ratchets.spec.ts`
 - Runs: Developer change only
 
+### Color blindness failures the same in every engine
+
+- Measure: Color pairs on each page of the Content site and the Fixture site that fail in Firefox or WebKit but not in Chromium at the same Screen, with the same viewport and device settings, at every Screen of each engine: text Color pairs from axe's `color-contrast` passes and violations, the borders of controls and the fills and strokes of SVG shapes, read and judged as "Text readable with Color blindness" and "Controls and graphics stand out" read and judge them, at rest. Simulating Color blindness is the same math in every engine, so another engine can only add a failure by computing a color differently. Without Chromium's DevTools Protocol, Firefox and WebKit skip what those Bars read through it: the stylesheet lines of a failure line, forced `:hover` and `:focus-visible` and the focus outlines they show, shapes a `::before` or `::after` draws, whose own box only it finds, and the pictures of a failure. Links in text are skipped too, since their Color pairs are made of the text colors already read
+- Threshold: 0
+- Checks: `site-tests/color-blindness-engine-differences.spec.ts`, `test:full-matrix`
+- Runs: Weekly on main
+
 ### Still for a visitor who prefers reduced motion
 
 - Measure: pages of the Content site that, with `prefers-reduced-motion: reduce` emulated, run an animation or advance a carousel over time, in Chromium on a 320 × 568 phone and at desktop

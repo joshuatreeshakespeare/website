@@ -5,6 +5,7 @@ import {
   colorBlindnessPictures,
   contrastRatioWithColorBlindness,
   failureLineToTheFix,
+  failureLinesChromiumLacks,
   linkFailures,
   thresholdAxeAssigned,
 } from "./color-blindness.ts";
@@ -295,5 +296,17 @@ describe("colorBlindnessPictures", () => {
       "about-mail-send-button-before-border-top-typical.png",
       "about-mail-send-button-before-border-top-tritan.png",
     ]);
+  });
+});
+
+describe("failureLinesChromiumLacks", () => {
+  const grayText = "/ p: #777777 on #ffffff, typical + grayscale, 4.48:1, needs 4.5:1";
+
+  test("keeps a failure line Chromium lacks", () => {
+    expect(failureLinesChromiumLacks([grayText], [])).toEqual([grayText]);
+  });
+
+  test("drops a failure line Chromium also has", () => {
+    expect(failureLinesChromiumLacks([grayText], [grayText])).toEqual([]);
   });
 });

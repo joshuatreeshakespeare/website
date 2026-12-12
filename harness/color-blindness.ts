@@ -227,3 +227,9 @@ export function colorBlindnessPictures(failures: ColorBlindnessFailure[]): Color
     })),
   );
 }
+
+// Color blindness is the same math in every engine, so another engine can only fail a pair Chromium passes by computing
+// one of its colors differently.
+export function failureLinesChromiumLacks(engineLines: string[], chromiumLines: string[]): string[] {
+  return engineLines.filter((line) => !chromiumLines.includes(line));
+}

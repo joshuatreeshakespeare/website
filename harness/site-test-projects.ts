@@ -39,6 +39,9 @@ function runsWidthIndependentSpecs(engine: Engine, screen: Screen): boolean {
   return engine === widthIndependentSpecsRunAt.engine && screen === widthIndependentSpecsRunAt.screen;
 }
 
+// Compares another engine's Color blindness failures with Chromium's, so it runs only where every engine runs.
+const engineDifferencesSpec = "color-blindness-engine-differences.spec.ts";
+
 const noJavaScriptSpec = "no-javascript.spec.ts";
 const printSpec = "print.spec.ts";
 const zoomSpec = "zoom.spec.ts";
@@ -65,6 +68,7 @@ function screenProject(engine: Engine, screen: Screen): Project {
     name: `${engine.name} ${screen.name}`,
     use: screenUse(engine, screen),
     testIgnore: [
+      engineDifferencesSpec,
       noJavaScriptSpec,
       printSpec,
       zoomSpec,
@@ -72,6 +76,12 @@ function screenProject(engine: Engine, screen: Screen): Project {
       ...(runsWidthIndependentSpecs(engine, screen) ? [] : widthIndependentSpecs),
     ],
   };
+}
+
+function weeklyScreenProject(engine: Engine, screen: Screen): Project {
+  const project = screenProject(engine, screen);
+  if (engine === chromium) return project;
+  return { ...project, testIgnore: project.testIgnore.filter((spec) => spec !== engineDifferencesSpec) };
 }
 
 function noJavaScriptProject(screen: Screen): Project {
@@ -121,7 +131,7 @@ const projectsByRun = {
     zoomProject,
   ],
   "Weekly on main": [
-    ...everyEngine.flatMap((engine) => engine.screens.map((screen) => screenProject(engine, screen))),
+    ...everyEngine.flatMap((engine) => engine.screens.map((screen) => weeklyScreenProject(engine, screen))),
     ...noJavaScriptProjects,
     printProject,
     zoomProject,

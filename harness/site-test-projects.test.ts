@@ -255,6 +255,29 @@ describe("projectsFor", () => {
   test("runs a width-independent spec on a Content change only in Chromium at the 320 phone", () => {
     expect(projectsRunning("valid-html.spec.ts", "Content change")).toEqual(["Chromium phone 320"]);
   });
+
+  test("runs the engine-differences spec weekly on main in every Firefox and WebKit project", () => {
+    expect(projectsRunning("color-blindness-engine-differences.spec.ts", "Weekly on main")).toEqual([
+      "Firefox desktop",
+      "Firefox narrow 320",
+      "Firefox narrow 390",
+      "Firefox tablet portrait",
+      "Firefox tablet landscape",
+      "WebKit desktop",
+      "WebKit phone 320",
+      "WebKit phone 390",
+      "WebKit tablet portrait",
+      "WebKit tablet landscape",
+    ]);
+  });
+
+  test("runs the engine-differences spec in no project on a Developer change", () => {
+    expect(projectsRunning("color-blindness-engine-differences.spec.ts")).toEqual([]);
+  });
+
+  test("runs the engine-differences spec in no project on a Content change", () => {
+    expect(projectsRunning("color-blindness-engine-differences.spec.ts", "Content change")).toEqual([]);
+  });
 });
 
 describe("browsersFor", () => {
