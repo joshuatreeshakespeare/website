@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { CDPSession, Page } from "@playwright/test";
 import axe, { type AxeResults } from "axe-core";
 import type { ForcedState, PairOnPage } from "../harness/color-blindness.ts";
 import { textColorPairs } from "./color-pairs.ts";
@@ -20,21 +20,57 @@ function colorContrastResultsOfLinkOrControl(page: Page, index: number): Promise
     );
 }
 
-export async function colorPairsInForcedStates(page: Page, path: string): Promise<PairOnPage[]> {
-  await page.evaluate(axe.source);
-  const session = await page.context().newCDPSession(page);
+async function nodeIdsOfLinksAndControls(session: CDPSession): Promise<number[]> {
   await session.send("DOM.enable");
   await session.send("CSS.enable");
   const { root } = await session.send("DOM.getDocument", { depth: 0 });
   const { nodeIds } = await session.send("DOM.querySelectorAll", { nodeId: root.nodeId, selector: linksAndControls });
+  return nodeIds;
+}
+
+async function inStateOfNode<T>(
+  session: CDPSession,
+  nodeId: number,
+  state: ForcedState,
+  act: () => Promise<T>,
+): Promise<T> {
+  await session.send("CSS.forcePseudoState", { nodeId, forcedPseudoClasses: pseudoClassesForced[state] });
+  const result = await act();
+  await session.send("CSS.forcePseudoState", { nodeId, forcedPseudoClasses: [] });
+  return result;
+}
+
+export async function colorPairsInForcedStates(page: Page, path: string): Promise<PairOnPage[]> {
+  await page.evaluate(axe.source);
+  const session = await page.context().newCDPSession(page);
   const pairs: PairOnPage[] = [];
-  for (const [index, nodeId] of nodeIds.entries()) {
-    for (const [state, forcedPseudoClasses] of Object.entries(pseudoClassesForced) as [ForcedState, string[]][]) {
-      await session.send("CSS.forcePseudoState", { nodeId, forcedPseudoClasses });
-      pairs.push(...textColorPairs(path, await colorContrastResultsOfLinkOrControl(page, index), state));
-      await session.send("CSS.forcePseudoState", { nodeId, forcedPseudoClasses: [] });
+  for (const [index, nodeId] of (await nodeIdsOfLinksAndControls(session)).entries()) {
+    for (const state of Object.keys(pseudoClassesForced) as ForcedState[]) {
+      const results = await inStateOfNode(session, nodeId, state, () =>
+        colorContrastResultsOfLinkOrControl(page, index),
+      );
+      pairs.push(...textColorPairs(path, results, state));
     }
   }
   await session.detach();
   return pairs;
+}
+
+// A pair found in a forced state was found with the state forced on the link or control holding its element.
+export async function inForcedState<T>(
+  page: Page,
+  session: CDPSession,
+  { selector, state }: PairOnPage,
+  act: () => Promise<T>,
+): Promise<T> {
+  if (state === undefined) return act();
+  const index = await page
+    .locator(selector)
+    .evaluate(
+      (element, linksAndControls) =>
+        [...document.querySelectorAll(linksAndControls)].indexOf(element.closest(linksAndControls) as Element),
+      linksAndControls,
+    );
+  const nodeId = (await nodeIdsOfLinksAndControls(session))[index] as number;
+  return inStateOfNode(session, nodeId, state, act);
 }
