@@ -79,3 +79,12 @@ export function graphicColorPairs(page: string, graphics: GraphicOnPage[]): Pair
     }),
   );
 }
+
+// The declarations, shorthands first, any of which may set the color of a Color pair's part.
+export function propertiesSettingColor(part: string | undefined): string[] {
+  if (part === undefined) return ["color"];
+  if (shapeParts.includes(part)) return [part];
+  if (part === "outline") return ["outline", "outline-color"];
+  const borderSides = part === "border" ? sides.map((side) => `border-${side}`) : part.split(" and ");
+  return ["border", "border-color", ...borderSides.flatMap((side) => [side, `${side}-color`])];
+}

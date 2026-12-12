@@ -1,5 +1,10 @@
 import { describe, expect, test } from "bun:test";
-import { backgroundBeside, graphicColorPairs, visibleBorders } from "./controls-and-graphics.ts";
+import {
+  backgroundBeside,
+  graphicColorPairs,
+  propertiesSettingColor,
+  visibleBorders,
+} from "./controls-and-graphics.ts";
 
 describe("backgroundBeside", () => {
   test("takes the nearest background that isn't transparent", () => {
@@ -122,5 +127,30 @@ describe("graphicColorPairs", () => {
     const icon = { selector: "svg > path", drawnBy: { shape }, backgrounds: [white] };
 
     expect(graphicColorPairs("/", [icon])).toEqual([]);
+  });
+});
+
+describe("propertiesSettingColor", () => {
+  test("names the text color's property for text", () => {
+    expect(propertiesSettingColor(undefined)).toEqual(["color"]);
+  });
+
+  test("names the properties that can set the color of each border side drawn", () => {
+    expect(propertiesSettingColor("border-top and border-bottom")).toEqual([
+      "border",
+      "border-color",
+      "border-top",
+      "border-top-color",
+      "border-bottom",
+      "border-bottom-color",
+    ]);
+  });
+
+  test("names the properties that can set an outline's color", () => {
+    expect(propertiesSettingColor("outline")).toEqual(["outline", "outline-color"]);
+  });
+
+  test("names the shape property a fill comes from", () => {
+    expect(propertiesSettingColor("fill")).toEqual(["fill"]);
   });
 });
