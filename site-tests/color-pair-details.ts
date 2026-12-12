@@ -1,5 +1,6 @@
 import type { CDPSession, Page } from "@playwright/test";
 import type { PairDetails, PairOnPage, RuleLocation } from "../harness/color-blindness.ts";
+import { isDrawnOutside, propertiesSettingColor } from "../harness/controls-and-graphics.ts";
 import { inForcedState, pageDocument } from "./forced-states.ts";
 
 function matchedStyles(session: CDPSession, nodeId: number) {
@@ -9,8 +10,6 @@ function matchedStyles(session: CDPSession, nodeId: number) {
 type RuleMatch = NonNullable<Awaited<ReturnType<typeof matchedStyles>>["matchedCSSRules"]>[number];
 
 type Declaration = RuleMatch["rule"]["style"]["cssProperties"][number];
-
-const colorProperties = ["color"];
 
 const backgroundProperties = ["background-color", "background"];
 
@@ -24,12 +23,44 @@ function lastRuleSetting(matchedRules: RuleMatch[], properties: string[]): RuleM
   return matchedRules.findLast((match) => declarationSetting(match, properties) !== undefined);
 }
 
-// The cascade lists matched rules from weakest to strongest, and inherited ones from the parent outward.
-async function ruleSettingColor(session: CDPSession, nodeId: number): Promise<RuleMatch | undefined> {
-  const { matchedCSSRules = [], inherited = [] } = await matchedStyles(session, nodeId);
-  return [matchedCSSRules, ...inherited.map((entry) => entry.matchedCSSRules)]
-    .map((matchedRules) => lastRuleSetting(matchedRules, colorProperties))
+type ColorSetting = RuleMatch | "attribute" | undefined;
+
+type MatchedStyles = Awaited<ReturnType<typeof matchedStyles>>;
+
+const inheritedProperties = ["color", "fill", "stroke"];
+
+function pseudoElementRules({ pseudoElements = [] }: MatchedStyles, pseudoElement: string): RuleMatch[] {
+  return pseudoElements.find(({ pseudoType }) => `::${pseudoType}` === pseudoElement)?.matches ?? [];
+}
+
+function ownRules(styles: MatchedStyles, pseudoElement: string | undefined): RuleMatch[] {
+  return pseudoElement === undefined ? (styles.matchedCSSRules ?? []) : pseudoElementRules(styles, pseudoElement);
+}
+
+function isSetByAttribute({ attributesStyle }: MatchedStyles, properties: string[]): boolean {
+  return attributesStyle?.cssProperties.some(({ name }) => properties.includes(name)) === true;
+}
+
+function inheritedRuleSetting({ inherited = [] }: MatchedStyles, properties: string[]): RuleMatch | undefined {
+  const inheritedOnes = properties.filter((property) => inheritedProperties.includes(property));
+  return inherited
+    .map((entry) => lastRuleSetting(entry.matchedCSSRules, inheritedOnes))
     .find((match) => match !== undefined);
+}
+
+// The cascade lists matched rules from weakest to strongest, and inherited ones from the parent outward.
+// A stylesheet rule beats a presentation attribute, such as an SVG shape's fill.
+async function ruleSettingColor(
+  session: CDPSession,
+  nodeId: number,
+  { pseudoElement, part }: Pick<PairOnPage, "pseudoElement" | "part">,
+): Promise<ColorSetting> {
+  const properties = propertiesSettingColor(part);
+  const styles = await matchedStyles(session, nodeId);
+  const ownRule = lastRuleSetting(ownRules(styles, pseudoElement), properties);
+  if (ownRule !== undefined) return ownRule;
+  if (isSetByAttribute(styles, properties)) return "attribute";
+  return inheritedRuleSetting(styles, properties);
 }
 
 async function ruleSettingBackground(session: CDPSession, nodeId: number | undefined): Promise<RuleMatch | undefined> {
@@ -41,22 +72,27 @@ async function ruleSettingBackground(session: CDPSession, nodeId: number | undef
 type ElementsOfPair = { text: string; element: number; background: number; surroundingText: number };
 
 // Indexes into every element in document order, the order CDP's querySelectorAll("*") lists them in.
-function elementsOfPair(page: Page, { selector, surroundingText }: PairOnPage): Promise<ElementsOfPair> {
-  return page.locator(selector).evaluate((element: HTMLElement, surroundingText) => {
-    const elements = [...document.querySelectorAll("*")];
-    const ancestors = (from: Element | null): Element[] =>
-      from === null ? [] : [from, ...ancestors(from.parentElement)];
-    const backgroundElement = ancestors(element).find(
-      (candidate) => getComputedStyle(candidate).backgroundColor !== "rgba(0, 0, 0, 0)",
-    );
-    return {
-      text: element.innerText,
-      element: elements.indexOf(element),
-      background: backgroundElement === undefined ? -1 : elements.indexOf(backgroundElement),
-      surroundingText:
-        surroundingText === undefined ? -1 : elements.indexOf(element.closest(surroundingText) as Element),
-    };
-  }, surroundingText);
+// A graphic has no innerText, and a field's innerText is empty.
+function elementsOfPair(page: Page, pairOnPage: PairOnPage): Promise<ElementsOfPair> {
+  const { selector, surroundingText } = pairOnPage;
+  return page.locator(selector).evaluate(
+    (element: HTMLElement, { surroundingText, drawnOutside }) => {
+      const elements = [...document.querySelectorAll("*")];
+      const ancestors = (from: Element | null): Element[] =>
+        from === null ? [] : [from, ...ancestors(from.parentElement)];
+      const backgroundElement = ancestors(drawnOutside ? element.parentElement : element).find(
+        (candidate) => getComputedStyle(candidate).backgroundColor !== "rgba(0, 0, 0, 0)",
+      );
+      return {
+        text: element.innerText ?? "",
+        element: elements.indexOf(element),
+        background: backgroundElement === undefined ? -1 : elements.indexOf(backgroundElement),
+        surroundingText:
+          surroundingText === undefined ? -1 : elements.indexOf(element.closest(surroundingText) as Element),
+      };
+    },
+    { surroundingText, drawnOutside: isDrawnOutside(pairOnPage) },
+  );
 }
 
 // A site stylesheet is served from static/ as it is, so its lines are the repo's.
@@ -70,6 +106,10 @@ export async function colorPairDetailsReader(page: Page, siteUrl: string) {
   session.on("CSS.styleSheetAdded", ({ header }) => stylesheetUrls.set(header.styleSheetId, header.sourceURL));
   const document = await pageDocument(session);
 
+  function settingLocation(setting: ColorSetting, part: string | undefined): RuleLocation | "attribute" | undefined {
+    return setting === "attribute" ? setting : ruleLocation(setting, propertiesSettingColor(part));
+  }
+
   function ruleLocation(match: RuleMatch | undefined, properties: string[]): RuleLocation | undefined {
     if (match?.rule.origin !== "regular") return undefined;
     const stylesheetUrl = stylesheetUrls.get(match.rule.styleSheetId as string) as string;
@@ -81,11 +121,14 @@ export async function colorPairDetailsReader(page: Page, siteUrl: string) {
     return inForcedState(page, document, pairOnPage, async () => {
       const { text, element, background, surroundingText } = await elementsOfPair(page, pairOnPage);
       const nodeIds = await document.nodeIdsOf("*");
-      const foregroundRule = ruleLocation(await ruleSettingColor(session, nodeIds[element] as number), colorProperties);
+      const foregroundRule = settingLocation(
+        await ruleSettingColor(session, nodeIds[element] as number, pairOnPage),
+        pairOnPage.part,
+      );
       const backgroundRule =
         pairOnPage.surroundingText === undefined
           ? ruleLocation(await ruleSettingBackground(session, nodeIds[background]), backgroundProperties)
-          : ruleLocation(await ruleSettingColor(session, nodeIds[surroundingText] as number), colorProperties);
+          : settingLocation(await ruleSettingColor(session, nodeIds[surroundingText] as number, {}), undefined);
       return {
         text,
         ...(foregroundRule === undefined ? {} : { foregroundRule }),

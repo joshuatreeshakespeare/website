@@ -173,7 +173,11 @@ function missingCue(linkPair: PairOnPage, state: ForcedState, cues: Cues): Color
 export type RuleLocation = { file: string; line: number };
 
 // A shape's color may come from its own attribute, such as fill, rather than a stylesheet rule.
-export type PairDetails = { text: string; foregroundRule?: RuleLocation | "attribute"; backgroundRule?: RuleLocation };
+export type PairDetails = {
+  text: string;
+  foregroundRule?: RuleLocation | "attribute";
+  backgroundRule?: RuleLocation | "attribute";
+};
 
 function ruleText(rule: RuleLocation | "attribute" | undefined, part: string | undefined): string {
   if (rule === "attribute") return `its ${part} attribute`;
