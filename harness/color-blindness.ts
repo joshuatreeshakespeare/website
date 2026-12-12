@@ -107,6 +107,8 @@ const severitySteps = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0];
 
 const contrastThresholds = { text: 4.5, largeText: 3 };
 
+export const nonTextThreshold = 3;
+
 export function thresholdAxeAssigned(expectedContrastRatio: string): number {
   const allowed = Object.values(contrastThresholds).map(ratioText);
   if (!allowed.includes(expectedContrastRatio))
