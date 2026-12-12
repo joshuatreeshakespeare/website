@@ -5,7 +5,12 @@ import type { PageDocument } from "./forced-states.ts";
 // A point on the page, from its top left corner however far it's scrolled.
 export type PointOnPage = { x: number; y: number };
 
-export type ElementsBehindInPage = { elementsBehind(element: Element, point?: PointOnPage): Element[] };
+export type BoxOnScreen = { x: number; y: number; width: number; height: number };
+
+export type ElementsBehindInPage = {
+  boxCenteredOnScreen(element: Element): BoxOnScreen;
+  elementsBehind(element: Element, point?: PointOnPage): Element[];
+};
 
 // Defines window.elementsBehind in the page: the elements painted behind an element on screen, at its center or at a
 // point it draws, such as its pseudo-element's, nearest first, so a positioned element meets what's under it rather
@@ -14,9 +19,13 @@ export type ElementsBehindInPage = { elementsBehind(element: Element, point?: Po
 // skips one with pointer-events: none, whose background still shows.
 export async function installElementsBehind(page: Page): Promise<void> {
   await page.evaluate(() => {
-    const centerOnScreen = (element: Element) => {
+    const boxCenteredOnScreen = (element: Element) => {
       element.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" });
       const { x, y, width, height } = element.getBoundingClientRect();
+      return { x, y, width, height };
+    };
+    const centerOnScreen = (element: Element) => {
+      const { x, y, width, height } = boxCenteredOnScreen(element);
       return { x: x + width / 2, y: y + height / 2 };
     };
     const pointOnScreen = (point: PointOnPage) => {
@@ -33,6 +42,7 @@ export async function installElementsBehind(page: Page): Promise<void> {
       );
       return stack;
     };
+    (window as unknown as ElementsBehindInPage).boxCenteredOnScreen = boxCenteredOnScreen;
     (window as unknown as ElementsBehindInPage).elementsBehind = (element, point) => {
       const { x, y } = point === undefined ? centerOnScreen(element) : pointOnScreen(point);
       const stack = elementsFromPoint(x, y);
