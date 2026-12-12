@@ -1,7 +1,12 @@
 import type { CDPSession, Page } from "@playwright/test";
 import type { PairDetails, PairOnPage, RuleLocation } from "../harness/color-blindness.ts";
 import { isDrawnOutside, propertiesSettingColor } from "../harness/controls-and-graphics.ts";
-import { installElementsBehind, type ElementsBehindInPage } from "./elements-behind.ts";
+import {
+  installElementsBehind,
+  pseudoElementCenter,
+  type ElementsBehindInPage,
+  type PointOnPage,
+} from "./elements-behind.ts";
 import { inForcedState, pageDocument } from "./forced-states.ts";
 
 function matchedStyles(session: CDPSession, nodeId: number) {
@@ -74,12 +79,12 @@ type ElementsOfPair = { text: string; element: number; background: number; surro
 
 // Indexes into every element in document order, the order CDP's querySelectorAll("*") lists them in.
 // A graphic has no innerText, and a field's innerText is empty.
-function elementsOfPair(page: Page, pairOnPage: PairOnPage): Promise<ElementsOfPair> {
+function elementsOfPair(page: Page, pairOnPage: PairOnPage, at: PointOnPage | undefined): Promise<ElementsOfPair> {
   const { selector, surroundingText } = pairOnPage;
   return page.locator(selector).evaluate(
-    (element: HTMLElement, { surroundingText, drawnOutside }) => {
+    (element: HTMLElement, { surroundingText, drawnOutside, at }) => {
       const elements = [...document.querySelectorAll("*")];
-      const behind = (window as unknown as ElementsBehindInPage).elementsBehind(element);
+      const behind = (window as unknown as ElementsBehindInPage).elementsBehind(element, at);
       const backgroundElement = (drawnOutside ? behind : [element, ...behind]).find(
         (candidate) => getComputedStyle(candidate).backgroundColor !== "rgba(0, 0, 0, 0)",
       );
@@ -91,8 +96,12 @@ function elementsOfPair(page: Page, pairOnPage: PairOnPage): Promise<ElementsOfP
           surroundingText === undefined ? -1 : elements.indexOf(element.closest(surroundingText) as Element),
       };
     },
-    { surroundingText, drawnOutside: isDrawnOutside(pairOnPage) },
+    { surroundingText, drawnOutside: isDrawnOutside(pairOnPage), at },
   );
+}
+
+function indexAmongElements(page: Page, selector: string): Promise<number> {
+  return page.locator(selector).evaluate((element) => [...document.querySelectorAll("*")].indexOf(element));
 }
 
 // A site stylesheet is served from static/ as it is, so its lines are the repo's.
@@ -120,7 +129,12 @@ export async function colorPairDetailsReader(page: Page, siteUrl: string) {
 
   async function details(pairOnPage: PairOnPage): Promise<PairDetails> {
     return inForcedState(page, document, pairOnPage, async () => {
-      const { text, element, background, surroundingText } = await elementsOfPair(page, pairOnPage);
+      const { selector, pseudoElement } = pairOnPage;
+      const at =
+        pseudoElement === undefined
+          ? undefined
+          : await pseudoElementCenter(page, document, await indexAmongElements(page, selector), pseudoElement);
+      const { text, element, background, surroundingText } = await elementsOfPair(page, pairOnPage, at);
       const nodeIds = await document.nodeIdsOf("*");
       const foregroundRule = settingLocation(
         await ruleSettingColor(session, nodeIds[element] as number, pairOnPage),
