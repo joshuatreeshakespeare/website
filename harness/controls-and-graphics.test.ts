@@ -202,6 +202,20 @@ describe("graphicsOverImagesOrGradients", () => {
     ]);
   });
 
+  test("names the element on its page as a failure line does, its state before its pseudo-element", () => {
+    const tag = {
+      selector: ".tag",
+      state: "hover" as const,
+      pseudoElement: "::after" as const,
+      drawnBy: { border: fieldBorder },
+      layers: { ofElement: plain("rgba(0, 0, 0, 0)"), behind: [photo] },
+    };
+
+    expect(graphicsOverImagesOrGradients("/", [tag])).toEqual([
+      expect.stringMatching(/^\/ \.tag:hover::after border-bottom: /),
+    ]);
+  });
+
   test("leaves out a graphic over a single color", () => {
     const icon = { ...iconOverPhoto, layers: { ofElement: plain(white), behind: [photo] } };
 

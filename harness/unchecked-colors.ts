@@ -1,5 +1,5 @@
 import { colorContrastDataOf, selectorOf, type AxeNode } from "./axe-results.ts";
-import type { PseudoElement } from "./color-blindness.ts";
+import type { PseudoElement } from "./element-on-page.ts";
 
 export const reviewUnderVisionEmulation =
   "Whoever raises this Ratchet reviews it under DevTools' vision emulation and records what they saw in the pull request";

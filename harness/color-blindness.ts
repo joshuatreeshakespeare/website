@@ -1,4 +1,5 @@
 import { luminanceSeenWithColorBlindness, luminanceSeenWithTypicalColorVision } from "./culori-color-vision.ts";
+import { elementOnPageText, forcedStates, type ElementOnPage, type ForcedState } from "./element-on-page.ts";
 import { oneOf } from "./one-of.ts";
 import { pageUrl } from "./page-paths.ts";
 import { textFragmentLink } from "./text-fragment.ts";
@@ -7,24 +8,9 @@ export type Kind = "protan" | "deutan" | "tritan";
 
 export type ColorPair = { foreground: string; background: string };
 
-export const forcedStates = ["hover", "focus-visible"] as const;
-
-export type ForcedState = (typeof forcedStates)[number];
-
-export type PseudoElement = "::before" | "::after";
-
 // A link's Color pair is its color beside the color of the text around it, which surroundingText names.
 // A control's or graphic's Color pair is the color of the part it draws, such as its border, beside the background.
-export type PairOnPage = {
-  page: string;
-  selector: string;
-  state?: ForcedState;
-  pseudoElement?: PseudoElement;
-  part?: string;
-  pair: ColorPair;
-  threshold: number;
-  surroundingText?: string;
-};
+export type PairOnPage = ElementOnPage & { pair: ColorPair; threshold: number; surroundingText?: string };
 
 export type StepResult = { severity: number; ratio: number };
 
@@ -62,11 +48,9 @@ function worstStep(steps: StepResult[]): StepResult {
   return steps.reduce((worst, step) => (step.ratio < worst.ratio ? step : worst));
 }
 
-function pairText({ page, selector, state, pseudoElement, part, pair, surroundingText }: PairOnPage): string {
-  const stateText = state === undefined ? "" : `:${state}`;
-  const partText = part === undefined ? "" : ` ${part}`;
+function pairText({ pair, surroundingText, ...elementOnPage }: PairOnPage): string {
   const meeting = surroundingText === undefined ? "on" : "beside the text's";
-  return `${page} ${selector}${stateText}${pseudoElement ?? ""}${partText}: ${pair.foreground} ${meeting} ${pair.background}`;
+  return `${elementOnPageText(elementOnPage)}: ${pair.foreground} ${meeting} ${pair.background}`;
 }
 
 function needsText({ threshold, surroundingText }: PairOnPage): string {
@@ -209,9 +193,8 @@ function picturedVisions(failedVisions: Vision[]): PictureVision[] {
   return ["typical", ...failedVisions.filter((vision) => vision !== "typical"), ...grayscale];
 }
 
-function pictureFileName({ page, selector, state, pseudoElement, part }: PairOnPage, vision: PictureVision): string {
-  const pairName = [page, selector, state ?? "", pseudoElement ?? "", part ?? ""]
-    .join(" ")
+function pictureFileName(pairOnPage: PairOnPage, vision: PictureVision): string {
+  const pairName = elementOnPageText(pairOnPage)
     .replace(/[^A-Za-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
   return `${pairName}-${vision}.png`;

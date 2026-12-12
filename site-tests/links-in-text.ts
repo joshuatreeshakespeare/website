@@ -2,7 +2,8 @@ import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import type { AxeResults, NodeResult } from "axe-core";
 import { colorContrastDataOf, selectorOf } from "../harness/axe-results.ts";
-import { forcedStates, type Cues, type LinkInText } from "../harness/color-blindness.ts";
+import type { Cues, LinkInText } from "../harness/color-blindness.ts";
+import { forcedStates } from "../harness/element-on-page.ts";
 import { installAxe, runAxeRuleOn } from "./axe-in-page.ts";
 import { inForcedState, pageDocument } from "./forced-states.ts";
 

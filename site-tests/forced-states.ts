@@ -1,5 +1,6 @@
 import type { CDPSession, Page } from "@playwright/test";
-import { forcedStates, type ForcedState, type PairOnPage } from "../harness/color-blindness.ts";
+import type { PairOnPage } from "../harness/color-blindness.ts";
+import { forcedStates, type ForcedState } from "../harness/element-on-page.ts";
 import { installAxe, runAxeRuleOn } from "./axe-in-page.ts";
 import { textColorPairs } from "./color-pairs.ts";
 import { linksAndControls } from "./keyboard-steps.ts";

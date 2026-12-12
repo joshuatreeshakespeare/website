@@ -1,4 +1,5 @@
-import { nonTextThreshold, type ForcedState, type PairOnPage, type PseudoElement } from "./color-blindness.ts";
+import { nonTextThreshold, type PairOnPage } from "./color-blindness.ts";
+import { elementOnPageText, type ElementOnPage, type ForcedState, type PseudoElement } from "./element-on-page.ts";
 import { reviewUnderVisionEmulation } from "./unchecked-colors.ts";
 import { colorOver, hexColor, opacity } from "./culori-color-vision.ts";
 
@@ -69,36 +70,35 @@ function drawings({ drawnBy }: Pick<GraphicOnPage, "drawnBy">): Drawing[] {
 const shapeParts = ["fill", "stroke"];
 
 // An element's own border or outline is drawn at its edge or outside it, so the background beside it is its parent's.
-export function isDrawnOutside({ part, pseudoElement }: Pick<PairOnPage, "part" | "pseudoElement">): boolean {
+export function isDrawnOutside({ part, pseudoElement }: Pick<ElementOnPage, "part" | "pseudoElement">): boolean {
   return part !== undefined && pseudoElement === undefined && !shapeParts.includes(part);
 }
 
-type DrawingOnPage = Pick<PairOnPage, "selector" | "state" | "pseudoElement"> & Drawing & { backdrop: Backdrop };
+type DrawingOnPage = { elementOnPage: ElementOnPage; color: string; backdrop: Backdrop };
 
-function drawingsOnPage(graphics: GraphicOnPage[]): DrawingOnPage[] {
+function drawingsOnPage(page: string, graphics: GraphicOnPage[]): DrawingOnPage[] {
   return graphics.flatMap(({ selector, state, pseudoElement, layers, ...graphic }) =>
     drawings(graphic).map(({ part, color }) => {
-      const drawnOutside = isDrawnOutside({ part, ...(pseudoElement === undefined ? {} : { pseudoElement }) });
-      return {
+      const elementOnPage = {
+        page,
         selector,
         ...(state === undefined ? {} : { state }),
         ...(pseudoElement === undefined ? {} : { pseudoElement }),
         part,
-        color,
-        backdrop: backgroundBeside(drawnOutside ? layers.behind : [layers.ofElement, ...layers.behind]),
       };
+      const behind = isDrawnOutside(elementOnPage) ? layers.behind : [layers.ofElement, ...layers.behind];
+      return { elementOnPage, color, backdrop: backgroundBeside(behind) };
     }),
   );
 }
 
 export function graphicColorPairs(page: string, graphics: GraphicOnPage[]): PairOnPage[] {
-  return drawingsOnPage(graphics).flatMap(({ color, backdrop, ...drawing }) =>
+  return drawingsOnPage(page, graphics).flatMap(({ elementOnPage, color, backdrop }) =>
     backdrop === "image or gradient"
       ? []
       : [
           {
-            page,
-            ...drawing,
+            ...elementOnPage,
             pair: { foreground: hexColor(color), background: backdrop.color },
             threshold: nonTextThreshold,
           },
@@ -107,12 +107,12 @@ export function graphicColorPairs(page: string, graphics: GraphicOnPage[]): Pair
 }
 
 export function graphicsOverImagesOrGradients(page: string, graphics: GraphicOnPage[]): string[] {
-  return drawingsOnPage(graphics)
+  return drawingsOnPage(page, graphics)
     .filter(({ backdrop }) => backdrop === "image or gradient")
     .map(
-      ({ selector, state, pseudoElement, part }) =>
-        `${page} ${selector}${pseudoElement ?? ""}${state === undefined ? "" : `:${state}`} ${part}: ` +
-        `drawn over a background image or gradient, which no color check measures. ${reviewUnderVisionEmulation}`,
+      ({ elementOnPage }) =>
+        `${elementOnPageText(elementOnPage)}: drawn over a background image or gradient, which no color check measures. ` +
+        reviewUnderVisionEmulation,
     );
 }
 

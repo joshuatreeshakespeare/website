@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import type { PseudoElement } from "../harness/color-blindness.ts";
+import type { PseudoElement } from "../harness/element-on-page.ts";
 import type { PageDocument } from "./forced-states.ts";
 
 // A point on the page, from its top left corner however far it's scrolled.
