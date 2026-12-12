@@ -78,6 +78,41 @@ A Bar that may only rise writes `- Ratchet: <the level it has reached>` in place
 - Checks: `site-tests/zoom.spec.ts`
 - Runs: Developer change only
 
+### A skip link to the main content
+
+- Measure: pages of the Content site whose first Tab doesn't show a skip link to the main content (WCAG 2.4.1 Bypass blocks), in Chromium on a 320 × 568 phone and at desktop
+- Threshold: 0
+- Checks: `site-tests/skip-link.spec.ts`
+- Runs: Every change
+
+### A skip link to the main content in the theme
+
+- Measure: pages of the Fixture site whose first Tab doesn't show a skip link to the main content (WCAG 2.4.1 Bypass blocks), and a skip link that doesn't move focus to the main content when pressed, in Chromium on 320 × 568 and 390 × 844 phones, a 768 × 1024 tablet in portrait, a 1024 × 768 tablet in landscape and at desktop, in WebKit on a 320 × 568 phone and at desktop, and in Firefox narrow at 320 and at desktop, and without JavaScript in Chromium on a 320 × 568 phone and at desktop
+- Threshold: 0
+- Checks: `site-tests/skip-link.spec.ts`, `site-tests/no-javascript.spec.ts`
+- Runs: Developer change only
+
+### The site menu works by keyboard in the theme
+
+- Measure: ways the site menu fails a keyboard user (WCAG 2.1.1 Keyboard, 2.4.11 Focus not obscured): Enter or Space on its button not opening or closing it, Escape not closing it and returning focus to its button, or Tab or Shift+Tab out of the open drawer not closing it or landing focus on an element something covers, in Chromium on 320 × 568 and 390 × 844 phones, a 768 × 1024 tablet in portrait, a 1024 × 768 tablet in landscape and at desktop, in WebKit on a 320 × 568 phone and at desktop, and in Firefox narrow at 320 and at desktop, and Enter not opening or closing it without JavaScript in Chromium on a 320 × 568 phone and at desktop
+- Threshold: 0
+- Checks: `site-tests/site-menu-keyboard.spec.ts`, `site-tests/no-javascript.spec.ts`
+- Runs: Developer change only
+
+### Every link and control reached by keyboard
+
+- Measure: pages of the Content site where Tab, walking from the skip link until focus leaves the page, misses a link or control, leaves reading order or gets stuck (WCAG 2.1.1 Keyboard, 2.1.2 No keyboard trap, 2.4.3 Focus order), in Chromium on a 320 × 568 phone and at desktop
+- Threshold: 0
+- Checks: `site-tests/keyboard-walk.spec.ts`
+- Runs: Every change
+
+### Every link and control reached by keyboard in the theme
+
+- Measure: pages of the Fixture site where Tab, walking from the skip link until focus leaves the page, misses a link or control, leaves reading order or gets stuck (WCAG 2.1.1 Keyboard, 2.1.2 No keyboard trap, 2.4.3 Focus order), in Chromium on 320 × 568 and 390 × 844 phones, a 768 × 1024 tablet in portrait, a 1024 × 768 tablet in landscape and at desktop
+- Threshold: 0
+- Checks: `site-tests/keyboard-walk.spec.ts`
+- Runs: Developer change only
+
 ## Browsers
 
 ### Features are Widely available
