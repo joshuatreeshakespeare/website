@@ -15,8 +15,7 @@ export type Kind = "protan" | "deutan" | "tritan";
 
 export type ColorPair = { foreground: string; background: string };
 
-// A link's Color pair is its color beside the color of the text around it, which surroundingText names.
-// A control's or graphic's Color pair is the color of the part it draws, such as its border, beside the background.
+// surroundingText names the text around a link, whose color is the link's background.
 export type PairOnPage = ElementOnPage & { pair: ColorPair; threshold: number; surroundingText?: string };
 
 export type StepResult = { severity: number; ratio: number };
@@ -220,8 +219,7 @@ function failingPairKey({ pairOnPage: { page, selector, state, pseudoElement, pa
   return JSON.stringify([page, selector, state, pseudoElement, part, vision]);
 }
 
-// Color blindness is the same math in every engine, so another engine can only fail a pair Chromium passes by computing
-// one of its colors differently. A pair both fail may still differ in its ratio, which isn't a difference.
+// A pair both engines fail is no difference, even when its ratio differs.
 export function failuresChromiumLacks(
   engineFailures: ColorBlindnessFailure[],
   chromiumFailures: ColorBlindnessFailure[],

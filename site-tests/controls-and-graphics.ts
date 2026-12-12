@@ -46,8 +46,7 @@ type GraphicsReaderInPage = {
   };
 };
 
-// Defines window.graphicsReader in the page: computed styles resolve currentColor, and axe names each element as its
-// own results do. In a forced state it reads what the link or control and everything in it draws, and its outline.
+// Computed styles resolve currentColor, and axe's getSelector names each element as axe's own results do.
 function installGraphicsReader(page: Page): Promise<void> {
   return page.evaluate(
     ({ decorativeShapeSelectors, controls, shapes, linksAndControls }: GraphicSelectors) => {
@@ -196,8 +195,7 @@ export async function controlsAndGraphicsOverImagesOrGradients(page: Page, path:
   return graphicsOverImagesOrGradients(path, await controlsAndGraphics(page));
 }
 
-// Without Chromium's DevTools Protocol, which finds a pseudo-element's own box and forces states, every engine reads the
-// borders of controls and the shapes of icons at rest.
+// Without Chromium's DevTools Protocol, other engines read only the borders of controls and the shapes of icons at rest.
 export async function controlAndGraphicColorPairsInEveryEngine(page: Page, path: string): Promise<PairOnPage[]> {
   const graphics = await withGraphicsReader(page, () =>
     page.evaluate(() => (window as unknown as GraphicsReaderInPage).graphicsReader.graphics("page at rest", [])),

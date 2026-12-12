@@ -55,7 +55,6 @@ function inheritedRuleSetting({ inherited = [] }: MatchedStyles, properties: str
     .find((match) => match !== undefined);
 }
 
-// The cascade lists matched rules from weakest to strongest, and inherited ones from the parent outward.
 // A stylesheet rule beats a presentation attribute, such as an SVG shape's fill.
 async function ruleSettingColor(
   session: CDPSession,
@@ -79,7 +78,6 @@ async function ruleSettingBackground(session: CDPSession, nodeId: number | undef
 type ElementsOfPair = { text: string; element: number; background: number; surroundingText: number };
 
 // Indexes into every element in document order, the order CDP's querySelectorAll("*") lists them in.
-// A graphic has no innerText, and a field's innerText is empty.
 function elementsOfPair(page: Page, pairOnPage: PairOnPage, center: PointOnPage | undefined): Promise<ElementsOfPair> {
   const { selector, surroundingText } = pairOnPage;
   return page.locator(selector).evaluate(

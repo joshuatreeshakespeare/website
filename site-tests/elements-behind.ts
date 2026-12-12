@@ -12,11 +12,7 @@ export type ElementsBehindInPage = {
   elementsBehind(element: Element, point?: PointOnPage): Element[];
 };
 
-// Defines window.elementsBehind in the page: the elements painted behind an element on screen, at its center or at a
-// point it draws, such as its pseudo-element's, nearest first, so a positioned element meets what's under it rather
-// than its ancestors. Where the element itself isn't hit, such as an SVG shape whose center falls outside its fill,
-// the list starts at its nearest ancestor that is. Every element takes the pointer while it reads, since the hit test
-// skips one with pointer-events: none, whose background still shows.
+// The hit test skips elements with pointer-events: none, whose backgrounds still show, so every element takes the pointer.
 export async function installElementsBehind(page: Page): Promise<void> {
   await page.evaluate(() => {
     const boxCenteredOnScreen = (element: Element) => {
@@ -53,8 +49,7 @@ export async function installElementsBehind(page: Page): Promise<void> {
   });
 }
 
-// The center of a pseudo-element's own box, which a positioned one may draw away from its element. element indexes
-// into every element in document order, the order CDP's querySelectorAll("*") lists them in.
+// element indexes into every element in document order, the order CDP's querySelectorAll("*") lists them in.
 export async function pseudoElementCenter(
   page: Page,
   { session, nodeIdsOf }: PageDocument,

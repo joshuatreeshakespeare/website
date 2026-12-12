@@ -50,8 +50,7 @@ export type Shape = { fill: string; stroke: string; strokeWidth: string };
 
 export type DrawnBy = { border: BorderSides } | { outline: EdgeLine } | { shape: Shape };
 
-// layers holds the background of the element the graphic is drawn in, and the layers painted behind that element on
-// screen, nearest first.
+// behind lists the layers painted behind the element on screen, nearest first.
 export type GraphicOnPage = {
   selector: string;
   state?: ForcedState;
