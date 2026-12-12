@@ -137,6 +137,28 @@ _Avoid_: RUM, real user monitoring, analytics
 A foreground color and the background it's seen against, as they meet on a loaded page: text on its background, or a border, outline or icon on the color beside it.
 _Avoid_: Color combination, palette pair
 
+## Color vision
+
+**Color blindness**:
+A visitor's reduced ability, from birth, to tell some colors apart. It comes in Kinds and Severities. "Color-blind visitor" is fine.
+_Avoid_: Color vision deficiency, CVD, daltonism, colorblindness
+
+**Kind**:
+Which of the eye's three color receptors Color blindness affects: protan, deutan or tritan.
+_Avoid_: Type, red-green, blue-yellow, protanopia, protanomaly
+
+**Severity**:
+How strongly a Kind of Color blindness affects a visitor, from 0.1 (mild) to 1.0 (no working receptor of that Kind).
+_Avoid_: Degree, strength, level
+
+**Typical color vision**:
+Seeing colors with all three color receptors working. Its check also covers Grayscale, so it's labelled "typical + grayscale".
+_Avoid_: Normal vision, trichromat
+
+**Grayscale**:
+How a Color pair looks to a visitor who sees no color, only lightness.
+_Avoid_: Monochrome, monochromacy, achromatopsia
+
 ## Browsers
 
 **Widely available**:
