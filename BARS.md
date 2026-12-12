@@ -108,7 +108,7 @@ A Bar that may only rise writes `- Ratchet: <the level it has reached>` in place
 
 ### Every link and control reached by keyboard with focus in sight in the theme
 
-- Measure: pages of the Fixture site where Tab, walking from the skip link until focus leaves the page, misses a link or control, leaves reading order, gets stuck, or focuses an element that looks no different focused from unfocused or that is out of view or covered by something else (WCAG 2.1.1 Keyboard, 2.1.2 No keyboard trap, 2.4.3 Focus order, 2.4.7 Focus visible, 2.4.11 Focus not obscured), in Chromium on 320 × 568 and 390 × 844 phones, a 768 × 1024 tablet in portrait, a 1024 × 768 tablet in landscape and at desktop
+- Measure: pages of the Fixture site where Tab, walking from the skip link until focus leaves the page, misses a link or control, leaves reading order, gets stuck, or focuses an element that looks no different focused from unfocused or that is out of view or covered by something else (WCAG 2.1.1 Keyboard, 2.1.2 No keyboard trap, 2.4.3 Focus order, 2.4.7 Focus visible, 2.4.11 Focus not obscured), in Chromium on 320 × 568 and 390 × 844 phones, a 768 × 1024 tablet in portrait, a 1024 × 768 tablet in landscape and at desktop, in WebKit on a 320 × 568 phone and at desktop, and in Firefox narrow at 320 and at desktop
 - Threshold: 0
 - Checks: `site-tests/keyboard-walk.spec.ts`
 - Runs: Developer change only
