@@ -184,20 +184,27 @@ async function graphicsInForcedStates(page: Page, document: PageDocument): Promi
   return graphics;
 }
 
-async function controlsAndGraphics(page: Page): Promise<GraphicOnPage[]> {
+async function withGraphicsReader(page: Page, read: () => Promise<GraphicOnPage[]>): Promise<GraphicOnPage[]> {
   await page.evaluate(axe.source);
   await page.evaluate(() => (window as unknown as { axe: AxeInPage }).axe.setup());
   await installElementsBehind(page);
   await installGraphicsReader(page);
-  const session = await page.context().newCDPSession(page);
-  const document = await pageDocument(session);
-  const graphics = [
-    ...(await graphicsIn(page, document, "page at rest")),
-    ...(await graphicsInForcedStates(page, document)),
-  ];
-  await session.detach();
+  const graphics = await read();
   await page.evaluate(() => (window as unknown as { axe: AxeInPage }).axe.teardown());
   return graphics;
+}
+
+function controlsAndGraphics(page: Page): Promise<GraphicOnPage[]> {
+  return withGraphicsReader(page, async () => {
+    const session = await page.context().newCDPSession(page);
+    const document = await pageDocument(session);
+    const graphics = [
+      ...(await graphicsIn(page, document, "page at rest")),
+      ...(await graphicsInForcedStates(page, document)),
+    ];
+    await session.detach();
+    return graphics;
+  });
 }
 
 export async function controlAndGraphicColorPairs(page: Page, path: string): Promise<PairOnPage[]> {
@@ -206,4 +213,13 @@ export async function controlAndGraphicColorPairs(page: Page, path: string): Pro
 
 export async function controlsAndGraphicsOverImagesOrGradients(page: Page, path: string): Promise<string[]> {
   return graphicsOverImagesOrGradients(path, await controlsAndGraphics(page));
+}
+
+// Without Chromium's DevTools Protocol, which finds a pseudo-element's own box and forces states, every engine reads the
+// borders of controls and the shapes of icons at rest.
+export async function controlAndGraphicColorPairsInEveryEngine(page: Page, path: string): Promise<PairOnPage[]> {
+  const graphics = await withGraphicsReader(page, () =>
+    page.evaluate(() => (window as unknown as GraphicsReaderInPage).graphicsReader.graphics("page at rest", [])),
+  );
+  return graphicColorPairs(path, graphics);
 }
