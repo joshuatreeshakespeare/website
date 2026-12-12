@@ -1,4 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
+import { selectorOf } from "../harness/axe-results.ts";
 import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { pageUrl } from "../harness/page-paths.ts";
@@ -15,9 +16,7 @@ for (const site of pageJudgedTestSites) {
 
       expect(
         violations.flatMap(({ id, help, helpUrl, nodes }) =>
-          nodes.map(
-            ({ target, failureSummary }) => `${id}: ${help} at ${target.join(" ")}\n${failureSummary}\n${helpUrl}`,
-          ),
+          nodes.map((node) => `${id}: ${help} at ${selectorOf(node)}\n${node.failureSummary}\n${helpUrl}`),
         ),
       ).toEqual([]);
     });

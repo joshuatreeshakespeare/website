@@ -1,11 +1,11 @@
 import type { Page } from "@playwright/test";
-import axe from "axe-core";
 import { forcedStates, type ForcedState, type PairOnPage, type PseudoElement } from "../harness/color-blindness.ts";
 import {
   graphicColorPairs,
   graphicsOverImagesOrGradients,
   type GraphicOnPage,
 } from "../harness/controls-and-graphics.ts";
+import { installAxe, type AxeInPage } from "./axe-in-page.ts";
 import {
   installElementsBehind,
   pseudoElementCenter,
@@ -25,9 +25,6 @@ const decorativeShapes = [
   { selector: ".mail-send button", pseudoElement: "::before" },
   { selector: ".mail-send button", pseudoElement: "::after" },
 ];
-
-// getSelector is the axe utility that names each element in axe's own results, missing from its published types.
-type AxeInPage = { setup(): void; teardown(): void; utils: { getSelector(element: Element): string } };
 
 type Readings = {
   decorativeShapes: typeof decorativeShapes;
@@ -57,7 +54,7 @@ type GraphicsReaderInPage = {
 function installGraphicsReader(page: Page): Promise<void> {
   return page.evaluate(
     ({ decorativeShapes, controls, shapes, linksAndControls }: Readings) => {
-      const { utils } = (window as unknown as { axe: AxeInPage }).axe;
+      const { utils } = (window as unknown as AxeInPage).axe;
       const { elementsBehind } = window as unknown as ElementsBehindInPage;
       const elements = () => [...document.querySelectorAll("*")];
       const inScope = (scope: Scope) => {
@@ -185,12 +182,12 @@ async function graphicsInForcedStates(page: Page, document: PageDocument): Promi
 }
 
 async function withGraphicsReader(page: Page, read: () => Promise<GraphicOnPage[]>): Promise<GraphicOnPage[]> {
-  await page.evaluate(axe.source);
-  await page.evaluate(() => (window as unknown as { axe: AxeInPage }).axe.setup());
+  await installAxe(page);
+  await page.evaluate(() => (window as unknown as AxeInPage).axe.setup());
   await installElementsBehind(page);
   await installGraphicsReader(page);
   const graphics = await read();
-  await page.evaluate(() => (window as unknown as { axe: AxeInPage }).axe.teardown());
+  await page.evaluate(() => (window as unknown as AxeInPage).axe.teardown());
   return graphics;
 }
 

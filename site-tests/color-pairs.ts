@@ -1,23 +1,21 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import type { AxeResults } from "axe-core";
+import { colorContrastDataOf, selectorOf } from "../harness/axe-results.ts";
 import { thresholdAxeAssigned, type ForcedState, type PairOnPage } from "../harness/color-blindness.ts";
 
 export function colorContrastResults(page: Page): Promise<AxeResults> {
   return new AxeBuilder({ page }).withRules(["color-contrast"]).analyze();
 }
 
-type ColorContrastData = { fgColor: string; bgColor: string; expectedContrastRatio: string };
-
 export function textColorPairs(path: string, { passes, violations }: AxeResults, state?: ForcedState): PairOnPage[] {
   return [...passes, ...violations]
     .flatMap(({ nodes }) => nodes)
-    .map(({ target, any }) => {
-      const { fgColor, bgColor, expectedContrastRatio } = any.find(({ id }) => id === "color-contrast")
-        ?.data as ColorContrastData;
+    .map((node) => {
+      const { fgColor, bgColor, expectedContrastRatio } = colorContrastDataOf(node);
       return {
         page: path,
-        selector: target.join(" "),
+        selector: selectorOf(node),
         ...(state === undefined ? {} : { state }),
         pair: { foreground: fgColor, background: bgColor },
         threshold: thresholdAxeAssigned(expectedContrastRatio),

@@ -1,16 +1,12 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
-import axe, { type AxeResults, type NodeResult } from "axe-core";
+import type { AxeResults, NodeResult } from "axe-core";
+import { colorContrastDataOf, selectorOf } from "../harness/axe-results.ts";
 import { forcedStates, type Cues, type LinkInText } from "../harness/color-blindness.ts";
+import { installAxe, runAxeRuleOn } from "./axe-in-page.ts";
 import { inForcedState, pageDocument } from "./forced-states.ts";
 
-type ColorContrastData = { fgColor: string };
-
 const nonColorCue = "link-in-text-block-style";
-
-function selectorOf({ target }: Pick<NodeResult, "target">): string {
-  return target.join(" ");
-}
 
 function hasNonColorCue({ passes }: AxeResults, selector: string): boolean {
   return passes
@@ -23,10 +19,7 @@ function textColorsOf({ passes, violations }: AxeResults): Map<string, string> {
     [...passes, ...violations]
       .filter(({ id }) => id === "color-contrast")
       .flatMap(({ nodes }) => nodes)
-      .map((node) => [
-        selectorOf(node),
-        (node.any.find(({ id }) => id === "color-contrast")?.data as ColorContrastData).fgColor,
-      ]),
+      .map((node) => [selectorOf(node), colorContrastDataOf(node).fgColor]),
   );
 }
 
@@ -36,23 +29,16 @@ function textColorOf(textColors: Map<string, string>, selector: string): string 
   return color;
 }
 
-// axe runs in the page itself: AxeBuilder finishes each run in a new blank page, too slow to repeat for every state.
-function linkInTextBlockResults(page: Page, selector: string): Promise<AxeResults> {
-  return page
-    .locator(selector)
-    .evaluate((element) =>
-      (window as unknown as { axe: typeof axe }).axe.run(element, { runOnly: ["link-in-text-block"] }),
-    );
-}
-
 async function cuesOf(page: Page, results: AxeResults, selector: string): Promise<Cues> {
-  await page.evaluate(axe.source);
+  await installAxe(page);
   const session = await page.context().newCDPSession(page);
   const document = await pageDocument(session);
   const cues: Cues = { rest: hasNonColorCue(results, selector), hover: false, "focus-visible": false };
   for (const state of forcedStates)
     cues[state] = hasNonColorCue(
-      await inForcedState(page, document, { selector, state }, () => linkInTextBlockResults(page, selector)),
+      await inForcedState(page, document, { selector, state }, () =>
+        runAxeRuleOn(page.locator(selector), "link-in-text-block"),
+      ),
       selector,
     );
   await session.detach();

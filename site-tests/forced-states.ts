@@ -1,6 +1,6 @@
 import type { CDPSession, Page } from "@playwright/test";
-import axe, { type AxeResults } from "axe-core";
 import { forcedStates, type ForcedState, type PairOnPage } from "../harness/color-blindness.ts";
+import { installAxe, runAxeRuleOn } from "./axe-in-page.ts";
 import { textColorPairs } from "./color-pairs.ts";
 import { linksAndControls } from "./keyboard-steps.ts";
 
@@ -9,16 +9,6 @@ const pseudoClassesForced: Record<ForcedState, string[]> = {
   hover: ["hover"],
   "focus-visible": ["focus", "focus-visible"],
 };
-
-// axe runs in the page itself: AxeBuilder finishes each run in a new blank page, too slow to repeat for every link and control.
-function colorContrastResultsOfLinkOrControl(page: Page, index: number): Promise<AxeResults> {
-  return page
-    .locator(linksAndControls)
-    .nth(index)
-    .evaluate((element) =>
-      (window as unknown as { axe: typeof axe }).axe.run(element, { runOnly: ["color-contrast"] }),
-    );
-}
 
 export type PageDocument = { session: CDPSession; nodeIdsOf: (selector: string) => Promise<number[]> };
 
@@ -47,14 +37,14 @@ export async function inStateOfNode<T>(
 }
 
 export async function colorPairsInForcedStates(page: Page, path: string): Promise<PairOnPage[]> {
-  await page.evaluate(axe.source);
+  await installAxe(page);
   const session = await page.context().newCDPSession(page);
   const { nodeIdsOf } = await pageDocument(session);
   const pairs: PairOnPage[] = [];
   for (const [index, nodeId] of (await nodeIdsOf(linksAndControls)).entries()) {
     for (const state of forcedStates) {
       const results = await inStateOfNode(session, nodeId, state, () =>
-        colorContrastResultsOfLinkOrControl(page, index),
+        runAxeRuleOn(page.locator(linksAndControls).nth(index), "color-contrast"),
       );
       pairs.push(...textColorPairs(path, results, state));
     }
