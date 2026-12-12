@@ -1,5 +1,7 @@
 import {
   converter,
+  formatHex,
+  parse,
   filterDeficiencyDeuter,
   filterDeficiencyProt,
   filterDeficiencyTrit,
@@ -34,6 +36,14 @@ export function luminanceSeenWithColorBlindness(color: string, kind: Kind, sever
 
 export function luminanceSeenWithTypicalColorVision(color: string): number {
   return wcagLuminance(toLinearRgb(color) ?? refuseColor(color));
+}
+
+export function hexColor(color: string): string {
+  return formatHex(parse(color) ?? refuseColor(color));
+}
+
+export function opacity(color: string): number {
+  return (parse(color) ?? refuseColor(color)).alpha ?? 1;
 }
 
 function refuseColor(color: string): never {
