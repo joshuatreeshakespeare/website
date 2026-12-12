@@ -50,6 +50,20 @@ A Bar that may only rise writes `- Ratchet: <the level it has reached>` in place
 - Checks: `site-tests/accessibility.spec.ts`
 - Runs: Developer change only
 
+### Still for a visitor who prefers reduced motion
+
+- Measure: pages of the Content site that, with `prefers-reduced-motion: reduce` emulated, run an animation or advance a carousel over time, in Chromium on a 320 × 568 phone and at desktop
+- Threshold: 0
+- Checks: `site-tests/reduced-motion.spec.ts`
+- Runs: Every change
+
+### The theme is still for a visitor who prefers reduced motion
+
+- Measure: pages of the Fixture site that, with `prefers-reduced-motion: reduce` emulated, run an animation or advance a carousel over time, in Chromium on 320 × 568 and 390 × 844 phones, a 768 × 1024 tablet in portrait, a 1024 × 768 tablet in landscape and at desktop, in WebKit on a 320 × 568 phone and at desktop, and in Firefox narrow at 320 and at desktop
+- Threshold: 0
+- Checks: `site-tests/reduced-motion.spec.ts`
+- Runs: Developer change only
+
 ## Browsers
 
 ### Features are Widely available
