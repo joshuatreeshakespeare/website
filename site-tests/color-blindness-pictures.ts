@@ -17,12 +17,15 @@ const surroundingPixels = 48;
 
 type Clip = { x: number; y: number; width: number; height: number };
 
+// Scrolls in the page rather than through Playwright, which waits for an element to stop moving, as a carousel's never does.
 async function clipAround(page: Page, selector: string): Promise<Clip> {
-  const element = page.locator(selector);
-  await element.scrollIntoViewIfNeeded();
-  const box = await element.boundingBox();
+  const box = await page.locator(selector).evaluate((element) => {
+    element.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" });
+    const { x, y, width, height } = element.getBoundingClientRect();
+    return { x, y, width, height };
+  });
   const viewport = page.viewportSize();
-  if (box === null || viewport === null) throw new Error(`${selector} isn't on screen to picture`);
+  if (viewport === null) throw new Error(`${selector} isn't on screen to picture`);
   const [left, top] = [Math.max(0, box.x - surroundingPixels), Math.max(0, box.y - surroundingPixels)];
   const right = Math.min(viewport.width, box.x + box.width + surroundingPixels);
   const bottom = Math.min(viewport.height, box.y + box.height + surroundingPixels);
