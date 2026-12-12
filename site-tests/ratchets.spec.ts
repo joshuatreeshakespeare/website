@@ -13,7 +13,7 @@ import { colorContrastResults, textColorPairs } from "./color-pairs.ts";
 import { controlAndGraphicColorPairs, controlsAndGraphicsOverImagesOrGradients } from "./controls-and-graphics.ts";
 import { colorPairsInForcedStates } from "./forced-states.ts";
 import { linksInText } from "./links-in-text.ts";
-import { builtPagePaths, contentSite, siteTag, type TestSite } from "./sites.ts";
+import { builtPagePaths, contentSite, siteTag, unsearchableSite, type TestSite } from "./sites.ts";
 
 const countedScreens = [phone320, desktop];
 
@@ -69,7 +69,10 @@ async function savePicturesOfFailuresOnPages(
 // A site's Bars are named after the Content site's, with what sets them apart, such as " in the theme".
 type RatchetedSite = { site: TestSite; barNameEnding: string };
 
-const ratchetedSites: RatchetedSite[] = [{ site: contentSite, barNameEnding: "" }];
+const ratchetedSites: RatchetedSite[] = [
+  { site: contentSite, barNameEnding: "" },
+  { site: unsearchableSite, barNameEnding: " in the theme" },
+];
 
 function barOnEverySite(barName: string): { site: TestSite; siteBarName: string }[] {
   return ratchetedSites.map(({ site, barNameEnding }) => ({ site, siteBarName: `${barName}${barNameEnding}` }));

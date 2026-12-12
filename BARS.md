@@ -57,12 +57,26 @@ A Bar that counts known failures it can't fix yet writes `- Ratchet: <the level>
 - Checks: `site-tests/ratchets.spec.ts`
 - Runs: Every change
 
+### Text readable with Color blindness in the theme
+
+- Measure: text Color pairs on each page of the Fixture site, from axe's `color-contrast` passes and violations at rest and with each link and control forced into `:hover`, then `:focus-visible`, that fall below the contrast threshold axe assigned them for Typical color vision or for a color-blind visitor of any Kind (protan, deutan, tritan) at any Severity from 0.1 to 1.0, in Chromium on a 320 × 568 phone and at desktop, counted once for Typical color vision and once for each Kind they fail, in each state at each Screen
+- Ratchet: 179, failing under deutan only, at rest and in `:hover` and `:focus-visible`: 151 for text in `rgb(130 117 96)` and 28 for text in `rgb(163 146 119)`, both on white, their colors tracked in [#153](https://github.com/joshuatreeshakespeare/website/issues/153)
+- Checks: `site-tests/ratchets.spec.ts`
+- Runs: Developer change only
+
 ### Links stand apart from their text
 
 - Measure: links on each page of the Content site that axe's `link-in-text-block` finds in a block of text and with no non-color cue at rest, whose color falls below 3:1 beside the color of that text, with no rounding, for Typical color vision or for a color-blind visitor of any Kind (protan, deutan, tritan) at any Severity from 0.1 to 1.0, or that gain no non-color cue with the link forced into `:hover`, then `:focus-visible`, in Chromium on a 320 × 568 phone and at desktop, counted once for Typical color vision, once for each Kind they fail and once for each state without a cue, at each Screen
 - Ratchet: 0, since axe finds no link of the Content site in a block of text today; how in-text links look waits on [#141](https://github.com/joshuatreeshakespeare/website/issues/141)
 - Checks: `site-tests/ratchets.spec.ts`
 - Runs: Every change
+
+### Links stand apart from their text in the theme
+
+- Measure: links on each page of the Fixture site that axe's `link-in-text-block` finds in a block of text and with no non-color cue at rest, whose color falls below 3:1 beside the color of that text, with no rounding, for Typical color vision or for a color-blind visitor of any Kind (protan, deutan, tritan) at any Severity from 0.1 to 1.0, or that gain no non-color cue with the link forced into `:hover`, then `:focus-visible`, in Chromium on a 320 × 568 phone and at desktop, counted once for Typical color vision, once for each Kind they fail and once for each state without a cue, at each Screen
+- Ratchet: 2, for the link in the square-photo band's text in `:hover` at both Screens, `rgb(130 117 96)` beside the text's `rgb(27 27 27)` with no non-color cue, its colors tracked in [#153](https://github.com/joshuatreeshakespeare/website/issues/153)
+- Checks: `site-tests/ratchets.spec.ts`
+- Runs: Developer change only
 
 ### Controls and graphics stand out
 
@@ -71,12 +85,26 @@ A Bar that counts known failures it can't fix yet writes `- Ratchet: <the level>
 - Checks: `site-tests/ratchets.spec.ts`
 - Runs: Every change
 
+### Controls and graphics stand out in the theme
+
+- Measure: Color pairs on each page of the Fixture site of a control's border, an SVG shape's fill or stroke and a shape a `::before` or `::after` draws with its border, at rest and with each link and control forced into `:hover`, then `:focus-visible`, which also reads its outline, read from computed styles with `currentColor` resolved, beside the background painted behind the element on screen at its center, or at the center of a pseudo-element's own box, its own background included except for its own border or outline, with see-through backgrounds composited over what's behind them and backgrounds on elements with `pointer-events: none` read too, that fall below 3:1, with no rounding, for Typical color vision or for a color-blind visitor of any Kind (protan, deutan, tritan) at any Severity from 0.1 to 1.0, in Chromium on a 320 × 568 phone and at desktop, counted once for Typical color vision and once for each Kind they fail, in each state at each Screen. The decorative shapes on one list in `site-tests/controls-and-graphics.ts`, the footer triangle and the lines on the mail-send button, aren't counted. One drawn over a background image or gradient is counted by "Unchecked controls and graphics over images or gradients" instead
+- Ratchet: 368, failing under Typical color vision and all three Kinds at both Screens: 312 for the underline of each of the 13 mail fields, `rgb(226 226 226)` on white at 1.29:1, at rest, in `:hover` and in `:focus-visible`, tracked in [#154](https://github.com/joshuatreeshakespeare/website/issues/154); and 56 for the border of each of the 7 mail-send buttons in `:hover`, `rgb(254 222 169)` on white at 1.29:1, tracked in [#155](https://github.com/joshuatreeshakespeare/website/issues/155)
+- Checks: `site-tests/ratchets.spec.ts`
+- Runs: Developer change only
+
 ### Unchecked text over images or gradients
 
 - Measure: text on each page of the Content site that axe's `color-contrast` rule can't check, reporting it as needing review because it sits over a background image or gradient, in Chromium on a 320 × 568 phone and at desktop. Whoever raises the Ratchet reviews the text under DevTools' vision emulation and records what they saw in the pull request
 - Ratchet: 0
 - Checks: `site-tests/ratchets.spec.ts`
 - Runs: Every change
+
+### Unchecked text over images or gradients in the theme
+
+- Measure: text on each page of the Fixture site that axe's `color-contrast` rule can't check, reporting it as needing review because it sits over a background image or gradient, in Chromium on a 320 × 568 phone and at desktop. Whoever raises the Ratchet reviews the text under DevTools' vision emulation and records what they saw in the pull request
+- Ratchet: 0
+- Checks: `site-tests/ratchets.spec.ts`
+- Runs: Developer change only
 
 ### Unchecked controls and graphics over images or gradients
 
@@ -85,12 +113,26 @@ A Bar that counts known failures it can't fix yet writes `- Ratchet: <the level>
 - Checks: `site-tests/ratchets.spec.ts`
 - Runs: Every change
 
+### Unchecked controls and graphics over images or gradients in the theme
+
+- Measure: borders, outlines and shapes on each page of the Fixture site, read as "Controls and graphics stand out" reads them, drawn over a background image or gradient that shows through to them, which has no single color to measure against, in Chromium on a 320 × 568 phone and at desktop. Whoever raises the Ratchet reviews them under DevTools' vision emulation and records what they saw in the pull request
+- Ratchet: 0
+- Checks: `site-tests/ratchets.spec.ts`
+- Runs: Developer change only
+
 ### Unchecked text the CSS inserts
 
 - Measure: `::before` and `::after` elements on each page of the Content site whose `content` puts text on screen, which no color check reads, in Chromium on a 320 × 568 phone and at desktop. Text inserted only in print isn't counted
 - Ratchet: 0
 - Checks: `site-tests/ratchets.spec.ts`
 - Runs: Every change
+
+### Unchecked text the CSS inserts in the theme
+
+- Measure: `::before` and `::after` elements on each page of the Fixture site whose `content` puts text on screen, which no color check reads, in Chromium on a 320 × 568 phone and at desktop. Text inserted only in print isn't counted
+- Ratchet: 0
+- Checks: `site-tests/ratchets.spec.ts`
+- Runs: Developer change only
 
 ### Still for a visitor who prefers reduced motion
 
