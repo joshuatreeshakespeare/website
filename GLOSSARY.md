@@ -26,8 +26,12 @@ _Avoid_: Code change, technical change
 A difference in how a page looks between the live New site and a proposed change.
 _Avoid_: Pixel diff, regression, screenshot diff
 
+**Accessibility-tree change**:
+A difference in what a screen reader hears on a page, its headings, landmarks and names, between `main` and a proposed change.
+_Avoid_: ARIA diff, snapshot diff
+
 **Intended change**:
-A Visual change that a proposed change declares it means to make. A proposed change that declares none promises no Visual change at all.
+A Visual change or Accessibility-tree change that a proposed change declares it means to make. A proposed change that declares none promises neither at all.
 _Avoid_: Expected diff, allowed change
 
 **Bar**:
@@ -128,6 +132,32 @@ _Avoid_: Synthetic monitoring, Lighthouse score
 **Visitor measure**:
 How a page loads in real visitors' browsers, with no identity attached.
 _Avoid_: RUM, real user monitoring, analytics
+
+**Color pair**:
+A foreground color and the background it's seen against, as they meet on a loaded page: text on its background, or a border, outline or icon on the color beside it.
+_Avoid_: Color combination, palette pair
+
+## Color vision
+
+**Color blindness**:
+A visitor's reduced ability, from birth, to tell some colors apart. It comes in Kinds and Severities. "Color-blind visitor" is fine.
+_Avoid_: Color vision deficiency, CVD, daltonism, colorblindness
+
+**Kind**:
+Which of the eye's three color receptors Color blindness affects: protan, deutan or tritan.
+_Avoid_: Type, red-green, blue-yellow, protanopia, protanomaly
+
+**Severity**:
+How strongly a Kind of Color blindness affects a visitor, from 0.1 (mild) to 1.0 (no working receptor of that Kind).
+_Avoid_: Degree, strength, level
+
+**Typical color vision**:
+Seeing colors with all three color receptors working. Its check also covers Grayscale, so it's labelled "typical + grayscale".
+_Avoid_: Normal vision, trichromat
+
+**Grayscale**:
+How a Color pair looks to a visitor who sees no color, only lightness.
+_Avoid_: Monochrome, monochromacy, achromatopsia
 
 ## Browsers
 

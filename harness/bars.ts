@@ -65,3 +65,12 @@ export function findMissingChecks(bars: Bar[], checkExists: (check: string) => b
       .map((check) => `${entry} "${bar.name}" names the check "${check}", which doesn't exist`),
   );
 }
+
+export function ratchetLevel(bars: Bar[], name: string): number {
+  const bar = bars.find((candidate) => candidate.name === name) ?? refuse(name, "isn't there");
+  if (bar.limit.kind !== "ratchet") refuse(name, "has a Threshold, not a Ratchet");
+  const level = /^\d+/.exec(bar.limit.value)?.[0];
+  if (level === undefined)
+    refuse(name, `has the Ratchet "${bar.limit.value}", which doesn't start with a whole number`);
+  return Number(level);
+}

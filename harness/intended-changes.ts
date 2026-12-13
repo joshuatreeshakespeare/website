@@ -34,18 +34,25 @@ function isVisualChange(page: PageComparison): boolean {
   return page.kind !== "on both sites" || page.changedPixels > 0;
 }
 
-export type MarkedVisualChange = PageComparison & { intended: boolean };
+export type MarkedChange<Change> = Change & { intended: boolean };
+
+export function markIntended<Change extends { page: string }>(
+  changes: Change[],
+  intendedPages: string[],
+): MarkedChange<Change>[] {
+  return changes.map((change) => ({ ...change, intended: intendedPages.includes(change.page) }));
+}
+
+export function hasUnintendedChange(changes: { intended: boolean }[]): boolean {
+  return changes.some((change) => !change.intended);
+}
+
+export type MarkedVisualChange = MarkedChange<PageComparison>;
 
 export type IntendedChangesMatch = { visualChanges: MarkedVisualChange[]; unchangedIntendedPages: string[] };
 
 export function matchIntendedChanges(pages: PageComparison[], intendedPages: string[]): IntendedChangesMatch {
-  const visualChanges = pages
-    .filter(isVisualChange)
-    .map((page) => ({ ...page, intended: intendedPages.includes(page.page) }));
+  const visualChanges = markIntended(pages.filter(isVisualChange), intendedPages);
   const changedPages = new Set(visualChanges.map((change) => change.page));
   return { visualChanges, unchangedIntendedPages: intendedPages.filter((page) => !changedPages.has(page)) };
-}
-
-export function hasUnintendedVisualChange({ visualChanges }: IntendedChangesMatch): boolean {
-  return visualChanges.some((change) => !change.intended);
 }

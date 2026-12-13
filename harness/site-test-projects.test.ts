@@ -94,6 +94,14 @@ describe("projectsFor", () => {
     expect(projectsRunning("share-cards.spec.ts")).toEqual(["Chromium phone 320"]);
   });
 
+  test("runs the ratchets spec only in Chromium at the 320 phone", () => {
+    expect(projectsRunning("ratchets.spec.ts")).toEqual(["Chromium phone 320"]);
+  });
+
+  test("runs the band-looks spec only in Chromium at the 320 phone", () => {
+    expect(projectsRunning("band-looks.spec.ts")).toEqual(["Chromium phone 320"]);
+  });
+
   test("runs a layout spec in all nine projects", () => {
     expect(projectsRunning("carousel.spec.ts")).toEqual([
       "Chromium desktop",
@@ -105,6 +113,51 @@ describe("projectsFor", () => {
       "Firefox narrow 320",
       "WebKit desktop",
       "WebKit phone 320",
+    ]);
+  });
+
+  test("runs the keyboard walk in all nine projects on a Developer change", () => {
+    expect(projectsRunning("keyboard-walk.spec.ts")).toEqual([
+      "Chromium desktop",
+      "Chromium phone 320",
+      "Chromium phone 390",
+      "Chromium tablet portrait",
+      "Chromium tablet landscape",
+      "Firefox desktop",
+      "Firefox narrow 320",
+      "WebKit desktop",
+      "WebKit phone 320",
+    ]);
+  });
+
+  test("runs the keyboard walk at every engine's every screen weekly on main", () => {
+    expect(projectsRunning("keyboard-walk.spec.ts", "Weekly on main")).toEqual([
+      "Chromium desktop",
+      "Chromium phone 320",
+      "Chromium phone 390",
+      "Chromium tablet portrait",
+      "Chromium tablet landscape",
+      "Firefox desktop",
+      "Firefox narrow 320",
+      "Firefox narrow 390",
+      "Firefox tablet portrait",
+      "Firefox tablet landscape",
+      "WebKit desktop",
+      "WebKit phone 320",
+      "WebKit phone 390",
+      "WebKit tablet portrait",
+      "WebKit tablet landscape",
+    ]);
+  });
+
+  test("runs the accessibility-tree spec only in Chromium at the 320 phone and desktop on a Developer change", () => {
+    expect(projectsRunning("accessibility-tree.spec.ts")).toEqual(["Chromium desktop", "Chromium phone 320"]);
+  });
+
+  test("runs the accessibility-tree spec only in Chromium at the 320 phone and desktop weekly on main", () => {
+    expect(projectsRunning("accessibility-tree.spec.ts", "Weekly on main")).toEqual([
+      "Chromium desktop",
+      "Chromium phone 320",
     ]);
   });
 
@@ -137,7 +190,27 @@ describe("projectsFor", () => {
     expect(developerChangeProject("Chromium Letter page in print").use.viewport).toEqual({ width: 816, height: 1056 });
   });
 
-  test("runs a Content change at desktop and the 320 phone, and without JavaScript", () => {
+  test("sizes the 200% zoom project as the desktop halved, 640 by 360", () => {
+    expect(developerChangeProject("Chromium desktop at 200% zoom").use.viewport).toEqual({ width: 640, height: 360 });
+  });
+
+  test("doubles the text of the 200% zoom project", () => {
+    expect(developerChangeProject("Chromium desktop at 200% zoom").use.deviceScaleFactor).toBe(2);
+  });
+
+  test("runs the zoom spec only in the 200% zoom project on a Developer change", () => {
+    expect(projectsRunning("zoom.spec.ts")).toEqual(["Chromium desktop at 200% zoom"]);
+  });
+
+  test("runs the zoom spec only in the 200% zoom project on a Content change", () => {
+    expect(projectsRunning("zoom.spec.ts", "Content change")).toEqual(["Chromium desktop at 200% zoom"]);
+  });
+
+  test("runs the zoom spec only in the 200% zoom project weekly on main", () => {
+    expect(projectsRunning("zoom.spec.ts", "Weekly on main")).toEqual(["Chromium desktop at 200% zoom"]);
+  });
+
+  test("runs a Content change at desktop, the 320 phone, without JavaScript and at 200% zoom", () => {
     const projects = projectsFor("Content change");
 
     expect(projects.map(({ name }) => name)).toEqual([
@@ -145,10 +218,11 @@ describe("projectsFor", () => {
       "Chromium phone 320",
       "Chromium phone 320 without JavaScript",
       "Chromium desktop without JavaScript",
+      "Chromium desktop at 200% zoom",
     ]);
   });
 
-  test("runs every engine at every screen weekly on main, with the no-JavaScript and print projects", () => {
+  test("runs every engine at every screen weekly on main, with the no-JavaScript, print and zoom projects", () => {
     const projects = projectsFor("Weekly on main");
 
     expect(projects.map(({ name }) => name)).toEqual([
@@ -170,6 +244,7 @@ describe("projectsFor", () => {
       "Chromium phone 320 without JavaScript",
       "Chromium desktop without JavaScript",
       "Chromium Letter page in print",
+      "Chromium desktop at 200% zoom",
     ]);
   });
 
@@ -179,6 +254,29 @@ describe("projectsFor", () => {
 
   test("runs a width-independent spec on a Content change only in Chromium at the 320 phone", () => {
     expect(projectsRunning("valid-html.spec.ts", "Content change")).toEqual(["Chromium phone 320"]);
+  });
+
+  test("runs the engine-differences spec weekly on main in every Firefox and WebKit project", () => {
+    expect(projectsRunning("color-blindness-engine-differences.spec.ts", "Weekly on main")).toEqual([
+      "Firefox desktop",
+      "Firefox narrow 320",
+      "Firefox narrow 390",
+      "Firefox tablet portrait",
+      "Firefox tablet landscape",
+      "WebKit desktop",
+      "WebKit phone 320",
+      "WebKit phone 390",
+      "WebKit tablet portrait",
+      "WebKit tablet landscape",
+    ]);
+  });
+
+  test("runs the engine-differences spec in no project on a Developer change", () => {
+    expect(projectsRunning("color-blindness-engine-differences.spec.ts")).toEqual([]);
+  });
+
+  test("runs the engine-differences spec in no project on a Content change", () => {
+    expect(projectsRunning("color-blindness-engine-differences.spec.ts", "Content change")).toEqual([]);
   });
 });
 

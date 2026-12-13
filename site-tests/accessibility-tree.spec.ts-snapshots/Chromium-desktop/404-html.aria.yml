@@ -1,0 +1,32 @@
+- link "Skip to main content":
+  - /url: "#main"
+- banner:
+  - link "Joshua Tree Shakespeare Company home":
+    - /url: /website/
+    - img "Joshua Tree Shakespeare Company home"
+  - link "Donate":
+    - /url: https://www.zeffy.com/en-US/donation-form/fixture-donation
+  - link "Sign in":
+    - /url: /website/m/
+  - group: Menu
+- main:
+  - heading "Page Not Found" [level=1]
+  - paragraph: We can’t seem to find the page you’re looking for.
+  - paragraph:
+    - link "Go To Home Page":
+      - /url: /website/
+- contentinfo:
+  - navigation "Footer":
+    - list:
+      - listitem:
+        - link "Subscribe":
+          - /url: /website/subscribe/
+  - paragraph:
+    - link "Donate":
+      - /url: https://www.zeffy.com/en-US/donation-form/fixture-donation
+  - paragraph: Joshua Tree Shakespeare Company
+  - paragraph: 1 Fixture Street, Fixture Town
+  - paragraph:
+    - link "fixture-contact@example.org":
+      - /url: mailto:fixture-contact@example.org
+  - paragraph: © Joshua Tree Shakespeare Company, all rights reserved

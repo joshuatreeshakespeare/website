@@ -1,14 +1,15 @@
 import { expect, type Page } from "@playwright/test";
 import { test } from "./width-test.ts";
+import { menuButton, siteMenu } from "./site-menu-steps.ts";
 import { unsearchableSite } from "./sites.ts";
 
 test.beforeEach(async ({ page }) => {
   await page.goto(unsearchableSite.url);
-  await page.locator("summary", { hasText: "Menu" }).click();
+  await menuButton(page).click();
 });
 
 function drawerLink(page: Page, name: string) {
-  return page.getByRole("navigation", { name: "Site" }).getByRole("link", { name, exact: true, includeHidden: true });
+  return siteMenu(page).getByRole("link", { name, exact: true, includeHidden: true });
 }
 
 const accountLinks = [

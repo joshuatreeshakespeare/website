@@ -1,6 +1,9 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 import { pageUrl } from "../harness/page-paths.ts";
 import { goToThirdPhoto } from "./carousel-steps.ts";
+import { expectMainContentShown } from "./page-checks.ts";
+import { menuButton, siteMenu } from "./site-menu-steps.ts";
+import { testSkipLinkMovesFocusToMainContent } from "./skip-link-test.ts";
 import { builtPagePaths, pageJudgedTestSites, siteTag, unsearchableSite, workshopPage } from "./sites.ts";
 import { test } from "./width-test.ts";
 
@@ -9,9 +12,7 @@ for (const site of pageJudgedTestSites) {
     test(`${site.name} site's ${path} shows its main content`, { tag: siteTag(site) }, async ({ page }) => {
       await page.goto(pageUrl(path, site.url));
 
-      const main = page.getByRole("main");
-      await expect(main).toBeVisible();
-      await expect(main).toHaveText(/\S/, { useInnerText: true });
+      await expectMainContentShown(page);
     });
   }
 }
@@ -21,10 +22,31 @@ const homePage = unsearchableSite.url;
 test("the site menu opens", async ({ page }) => {
   await page.goto(homePage);
 
-  await page.locator("summary", { hasText: "Menu" }).click();
+  await menuButton(page).click();
 
-  await expect(page.getByRole("navigation", { name: "Site" }).getByRole("link", { name: "About" })).toBeVisible();
+  await expect(siteMenu(page).getByRole("link", { name: "About" })).toBeVisible();
 });
+
+test("Enter on the menu button opens the site menu", async ({ page }) => {
+  await page.goto(homePage);
+  await menuButton(page).focus();
+
+  await page.keyboard.press("Enter");
+
+  await expect(siteMenu(page)).toBeVisible();
+});
+
+test("Enter on the close button closes the site menu", async ({ page }) => {
+  await page.goto(homePage);
+  await menuButton(page).focus();
+  await page.keyboard.press("Enter");
+
+  await page.keyboard.press("Enter");
+
+  await expect(siteMenu(page)).toBeHidden();
+});
+
+testSkipLinkMovesFocusToMainContent();
 
 test("the carousel shows its first photo", async ({ page }) => {
   await page.goto(workshopPage);

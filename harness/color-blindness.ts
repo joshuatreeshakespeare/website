@@ -1,0 +1,117 @@
+import { luminanceSeenWithColorBlindness, luminanceSeenWithTypicalColorVision } from "./culori-color-vision.ts";
+import { elementOnPageText, type ElementOnPage } from "./element-on-page.ts";
+import { oneOf } from "./one-of.ts";
+
+export type Kind = "protan" | "deutan" | "tritan";
+
+export type ColorPair = { foreground: string; background: string };
+
+// surroundingText names the text around a link, whose color is the link's background.
+export type PairOnPage = ElementOnPage & { pair: ColorPair; threshold: number; surroundingText?: string };
+
+export type StepResult = { severity: number; ratio: number };
+
+export type Vision = "typical" | Kind;
+
+export type ColorBlindnessFailure = { pairOnPage: PairOnPage; vision: Vision; line: string };
+
+function severityText(severity: number): string {
+  return severity.toFixed(1);
+}
+
+function ratioText(ratio: number): string {
+  return `${Math.floor(ratio * 100) / 100}:1`;
+}
+
+function neighborRuns(steps: StepResult[], fails: (step: StepResult) => boolean): StepResult[][] {
+  return steps.reduce<StepResult[][]>((runs, step, index) => {
+    if (!fails(step)) return runs;
+    const previous = steps[index - 1];
+    const lastRun = runs.at(-1);
+    if (previous !== undefined && fails(previous) && lastRun !== undefined) lastRun.push(step);
+    else runs.push([step]);
+    return runs;
+  }, []);
+}
+
+function rangeText(run: StepResult[]): string {
+  const [first, last] = [run[0], run.at(-1)] as [StepResult, StepResult];
+  return first === last
+    ? severityText(first.severity)
+    : `${severityText(first.severity)}–${severityText(last.severity)}`;
+}
+
+function worstStep(steps: StepResult[]): StepResult {
+  return steps.reduce((worst, step) => (step.ratio < worst.ratio ? step : worst));
+}
+
+export function pairText({ pair, surroundingText, ...elementOnPage }: PairOnPage): string {
+  const meeting = surroundingText === undefined ? "on" : "beside the text's";
+  return `${elementOnPageText(elementOnPage)}: ${pair.foreground} ${meeting} ${pair.background}`;
+}
+
+function needsText({ threshold, surroundingText }: PairOnPage): string {
+  const cue = surroundingText === undefined ? "" : " or a non-color cue";
+  return `needs ${ratioText(threshold)}${cue}`;
+}
+
+export function colorBlindnessFailureLine(pairOnPage: PairOnPage, kind: Kind, steps: StepResult[]): string | undefined {
+  const { threshold } = pairOnPage;
+  const runs = neighborRuns(steps, ({ ratio }) => ratio < threshold);
+  if (runs.length === 0) return undefined;
+  const worst = worstStep(runs.flat());
+  return (
+    `${pairText(pairOnPage)}, ${kind} ${runs.map(rangeText).join(", ")}, ` +
+    `worst ${ratioText(worst.ratio)} at ${severityText(worst.severity)}, ${needsText(pairOnPage)}`
+  );
+}
+
+function contrastRatio({ foreground, background }: ColorPair, luminanceSeen: (color: string) => number): number {
+  const [lighter, darker] = [foreground, background].map(luminanceSeen).sort((first, second) => second - first) as [
+    number,
+    number,
+  ];
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+export function contrastRatioWithColorBlindness(pair: ColorPair, kind: Kind, severity: number): number {
+  return contrastRatio(pair, (color) => luminanceSeenWithColorBlindness(color, kind, severity));
+}
+
+function typicalColorVisionFailureLine(pairOnPage: PairOnPage): string | undefined {
+  const ratio = contrastRatio(pairOnPage.pair, luminanceSeenWithTypicalColorVision);
+  if (ratio >= pairOnPage.threshold) return undefined;
+  return `${pairText(pairOnPage)}, typical + grayscale, ${ratioText(ratio)}, ${needsText(pairOnPage)}`;
+}
+
+const kinds: Kind[] = ["protan", "deutan", "tritan"];
+
+const severitySteps = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0];
+
+const contrastThresholds = { text: 4.5, largeText: 3 };
+
+export const nonTextThreshold = 3;
+
+export function thresholdAxeAssigned(expectedContrastRatio: string): number {
+  const allowed = Object.values(contrastThresholds).map(ratioText);
+  if (!allowed.includes(expectedContrastRatio))
+    throw new Error(`axe assigned the threshold "${expectedContrastRatio}", which isn't ${oneOf(allowed)}`);
+  return Number.parseFloat(expectedContrastRatio);
+}
+
+function stepResults(pair: ColorPair, kind: Kind): StepResult[] {
+  return severitySteps.map((severity) => ({ severity, ratio: contrastRatioWithColorBlindness(pair, kind, severity) }));
+}
+
+function failuresUnder(pairOnPage: PairOnPage, vision: Vision, line: string | undefined): ColorBlindnessFailure[] {
+  return line === undefined ? [] : [{ pairOnPage, vision, line }];
+}
+
+export function colorBlindnessFailures(pairs: PairOnPage[]): ColorBlindnessFailure[] {
+  return pairs.flatMap((pairOnPage) => [
+    ...failuresUnder(pairOnPage, "typical", typicalColorVisionFailureLine(pairOnPage)),
+    ...kinds.flatMap((kind) =>
+      failuresUnder(pairOnPage, kind, colorBlindnessFailureLine(pairOnPage, kind, stepResults(pairOnPage.pair, kind))),
+    ),
+  ]);
+}

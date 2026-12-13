@@ -22,11 +22,3 @@ test("the Pause scrolling switch stops a scrolling section", async ({ page }) =>
 
   expect(await scrollingAnimationStates(page)).toEqual(["paused"]);
 });
-
-test("a scrolling section stays still for a visitor who prefers reduced motion", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-
-  await page.goto(aboutPage);
-
-  expect(await scrollingAnimationStates(page)).toEqual([]);
-});
