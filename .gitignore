@@ -9,3 +9,6 @@ playwright-report/
 visual-changes/
 .timings/
 performance-change-report/
+/.agents/
+/.claude/
+/skills-lock.json

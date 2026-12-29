@@ -1,20 +1,10 @@
+import { join } from "node:path";
 import js from "@eslint/js";
-import { defineConfig } from "eslint/config";
+import { defineConfig, includeIgnoreFile } from "eslint/config";
 import tseslint from "typescript-eslint";
 
 export default defineConfig(
-  {
-    ignores: [
-      "node_modules/",
-      ".tools/",
-      "public/",
-      "resources/",
-      "site-tests/built/",
-      "test-results/",
-      "playwright-report/",
-      "visual-changes/",
-    ],
-  },
+  includeIgnoreFile(join(import.meta.dirname, ".gitignore")),
   js.configs.recommended,
   tseslint.configs.strict,
   { rules: { complexity: ["error", 5] } },
