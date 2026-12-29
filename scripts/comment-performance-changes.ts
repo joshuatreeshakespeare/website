@@ -1,4 +1,4 @@
-import { mkdtemp } from "node:fs/promises";
+import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { commentInPlace } from "../harness/comment-in-place.ts";
@@ -17,7 +17,9 @@ const neededBy = "Commenting the Performance-change report";
 async function downloadReport(checksRun: string): Promise<string> {
   const folder = await mkdtemp(join(tmpdir(), "performance-change-report-"));
   await gh(["run", "download", checksRun, "--name", performanceChangeReportArtifact, "--dir", folder]);
-  return Bun.file(join(folder, "performance-change-report.md")).text();
+  const report = await Bun.file(join(folder, "performance-change-report.md")).text();
+  await rm(folder, { recursive: true, force: true });
+  return report;
 }
 
 const checksRun = requiredEnvironment(process.env, "CHECKS_RUN_ID", neededBy);

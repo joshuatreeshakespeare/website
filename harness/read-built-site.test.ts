@@ -1,11 +1,13 @@
 import { describe, expect, test } from "bun:test";
-import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { readBuiltSite } from "./read-built-site.ts";
+import { scratchFolders } from "./scratch-folders.ts";
+
+const scratchFolder = scratchFolders();
 
 async function standInBuiltSite() {
-  const folder = await mkdtemp(join(tmpdir(), "public-"));
+  const folder = await scratchFolder("public-");
   await mkdir(join(folder, "about"));
   await writeFile(join(folder, "about", "index.html"), "<h1>About</h1>");
   await writeFile(join(folder, "about", "cast.jpg"), "not really a picture");

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { changePreviewFolder, changePreviewOfFolder, changePreviewUrl } from "./change-preview.ts";
+import { changePreviewFolder, changePreviewOfFolder, changePreviewOfRun, changePreviewUrl } from "./change-preview.ts";
 
 describe("changePreviewUrl", () => {
   test("addresses a PR's Change preview in its own folder on the previews site", () => {
@@ -26,5 +26,21 @@ describe("changePreviewOfFolder", () => {
 
   test("finds no Change preview in a folder named otherwise", () => {
     expect(changePreviewOfFolder("assets")).toBeUndefined();
+  });
+});
+
+describe("changePreviewOfRun", () => {
+  test("addresses the Change preview of the pull request the run checks", () => {
+    expect(changePreviewOfRun({ CHANGE_PREVIEW_PULL_REQUEST: "124" })).toBe(
+      "https://joshuatreeshakespeare.github.io/website-previews/pr-124/",
+    );
+  });
+
+  test("finds no Change preview for a run whose pull request has none", () => {
+    expect(changePreviewOfRun({ CHANGE_PREVIEW_PULL_REQUEST: "" })).toBeUndefined();
+  });
+
+  test("finds no Change preview for a run outside a pull request", () => {
+    expect(changePreviewOfRun({})).toBeUndefined();
   });
 });

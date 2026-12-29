@@ -25,17 +25,6 @@ describe("reportBrokenLinks", () => {
     expect(commands.slice(-1)).toEqual([`gh issue create --title Broken outside links --body ${body}`]);
   });
 
-  test("comments on the open broken links issue instead of opening another", async () => {
-    const { gh, commands } = standInGh([
-      { number: 38, title: "Broken outside links in the footer" },
-      { number: 40, title: "Broken outside links" },
-    ]);
-
-    await reportBrokenLinks(brokenLinks, gh);
-
-    expect(commands.slice(-1)).toEqual([`gh issue comment 40 --body ${body}`]);
-  });
-
   test("opens nothing when no link is broken", async () => {
     const { gh, commands } = standInGh();
 

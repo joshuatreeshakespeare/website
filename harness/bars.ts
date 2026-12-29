@@ -1,6 +1,12 @@
+import { oneOf } from "./one-of.ts";
 import { readField, readQuoted, readRegisterSections, type RegisterSection } from "./register-sections.ts";
 
-const runTimes = ["Every change", "Developer change only", "Weekly against the Production site"] as const;
+const runTimes = [
+  "Every change",
+  "Developer change only",
+  "Weekly against the Production site",
+  "Weekly on main",
+] as const;
 
 export type RunTime = (typeof runTimes)[number];
 
@@ -34,12 +40,7 @@ function isRunTime(runs: string): runs is RunTime {
 
 function readRunTime(section: RegisterSection): RunTime {
   const runs = readField(section, "Runs", entry);
-  return isRunTime(runs)
-    ? runs
-    : refuse(
-        section.name,
-        `runs "${runs}", which isn't Every change, Developer change only or Weekly against the Production site`,
-      );
+  return isRunTime(runs) ? runs : refuse(section.name, `runs "${runs}", which isn't ${oneOf(runTimes)}`);
 }
 
 function toBar(section: RegisterSection): Bar {
@@ -63,4 +64,13 @@ export function findMissingChecks(bars: Bar[], checkExists: (check: string) => b
       .filter((check) => !checkExists(check))
       .map((check) => `${entry} "${bar.name}" names the check "${check}", which doesn't exist`),
   );
+}
+
+export function ratchetLevel(bars: Bar[], name: string): number {
+  const bar = bars.find((candidate) => candidate.name === name) ?? refuse(name, "isn't there");
+  if (bar.limit.kind !== "ratchet") refuse(name, "has a Threshold, not a Ratchet");
+  const level = /^\d+/.exec(bar.limit.value)?.[0];
+  if (level === undefined)
+    refuse(name, `has the Ratchet "${bar.limit.value}", which doesn't start with a whole number`);
+  return Number(level);
 }

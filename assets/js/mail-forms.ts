@@ -12,8 +12,16 @@ function emailFrom(form: HTMLFormElement): void {
     event.preventDefault();
     const address = form.getAttribute("action")?.replace(/^mailto:/, "") ?? "";
     const subject = form.querySelector<HTMLInputElement>('input[name="subject"]')?.value ?? "";
-    location.href = mailtoUrl(address, subject, fieldsOf(form));
+    openEmail(mailtoUrl(address, subject, fieldsOf(form)));
   });
+}
+
+function openEmail(url: string): void {
+  const link = document.createElement("a");
+  link.href = url;
+  document.body.append(link);
+  link.click();
+  link.remove();
 }
 
 document.querySelectorAll<HTMLFormElement>("[data-mail-form]").forEach(emailFrom);

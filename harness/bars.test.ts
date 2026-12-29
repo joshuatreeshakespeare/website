@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { findMissingChecks, parseBars } from "./bars.ts";
+import { findMissingChecks, parseBars, ratchetLevel } from "./bars.ts";
 
 const accessibilityBar = `## Accessibility
 
@@ -74,11 +74,17 @@ describe("parseBars", () => {
     );
   });
 
+  test("reads a Bar that runs weekly on main", () => {
+    const register = accessibilityBar.replace("Developer change only", "Weekly on main");
+
+    expect(parseBars(register)[0]?.runs).toBe("Weekly on main");
+  });
+
   test("refuses a Bar that runs at a time the checks don't know, naming the Bar", () => {
     const register = accessibilityBar.replace("Developer change only", "Sometimes");
 
     expect(() => parseBars(register)).toThrow(
-      `BARS.md: the Bar "No accessibility violations" runs "Sometimes", which isn't Every change, Developer change only or Weekly against the Production site`,
+      `BARS.md: the Bar "No accessibility violations" runs "Sometimes", which isn't Every change, Developer change only, Weekly against the Production site or Weekly on main`,
     );
   });
 });
@@ -100,5 +106,39 @@ describe("findMissingChecks", () => {
     expect(findMissingChecks(bars, checkExists)).toEqual([
       `BARS.md: the Bar "No accessibility violations" names the check "lint:spelling", which doesn't exist`,
     ]);
+  });
+});
+
+describe("ratchetLevel", () => {
+  test("reads the level of the named Bar's Ratchet", () => {
+    const register = accessibilityBar.replace("- Threshold: 0", "- Ratchet: 42");
+
+    expect(ratchetLevel(parseBars(register), "No accessibility violations")).toBe(42);
+  });
+
+  test("refuses a Bar that isn't in the register, naming it", () => {
+    expect(() => ratchetLevel(parseBars(accessibilityBar), "Fast pages")).toThrow(
+      `BARS.md: the Bar "Fast pages" isn't there`,
+    );
+  });
+
+  test("refuses a Bar held to a Threshold, naming it", () => {
+    expect(() => ratchetLevel(parseBars(accessibilityBar), "No accessibility violations")).toThrow(
+      `BARS.md: the Bar "No accessibility violations" has a Threshold, not a Ratchet`,
+    );
+  });
+
+  test("reads the level before a note beside it", () => {
+    const register = accessibilityBar.replace("- Threshold: 0", "- Ratchet: 42, its colors tracked in #153");
+
+    expect(ratchetLevel(parseBars(register), "No accessibility violations")).toBe(42);
+  });
+
+  test("refuses a Ratchet that doesn't start with a whole number, naming its Bar", () => {
+    const register = accessibilityBar.replace("- Threshold: 0", "- Ratchet: some");
+
+    expect(() => ratchetLevel(parseBars(register), "No accessibility violations")).toThrow(
+      `BARS.md: the Bar "No accessibility violations" has the Ratchet "some", which doesn't start with a whole number`,
+    );
   });
 });

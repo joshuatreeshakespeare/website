@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import type { ListedPage } from "./content-change-pages.ts";
 import {
   declareIntendedChanges,
-  hasUnintendedVisualChange,
+  hasUnintendedChange,
   matchIntendedChanges,
   parseIntendedChanges,
 } from "./intended-changes.ts";
@@ -41,13 +41,13 @@ describe("parseIntendedChanges", () => {
 
 describe("matchIntendedChanges", () => {
   test("marks a Visual change on a declared page as intended", () => {
-    const about: PageComparison = { page: "/about/", width: "desktop", kind: "new page" };
+    const about: PageComparison = { page: "/about/", screen: "desktop", kind: "new page" };
 
     expect(matchIntendedChanges([about], ["/about/"]).visualChanges).toEqual([{ ...about, intended: true }]);
   });
 
   test("marks a Visual change on an undeclared page as not intended", () => {
-    const about: PageComparison = { page: "/about/", width: "desktop", kind: "new page" };
+    const about: PageComparison = { page: "/about/", screen: "desktop", kind: "new page" };
 
     expect(matchIntendedChanges([about], ["/workshop/"]).visualChanges).toEqual([{ ...about, intended: false }]);
   });
@@ -55,7 +55,7 @@ describe("matchIntendedChanges", () => {
   test("leaves out a page that looks the same", () => {
     const same: PageComparison = {
       page: "/",
-      width: "mobile",
+      screen: "phone 320",
       kind: "on both sites",
       changedPixels: 0,
       totalPixels: 9,
@@ -67,7 +67,7 @@ describe("matchIntendedChanges", () => {
   test("lists a declared page with no Visual change", () => {
     const same: PageComparison = {
       page: "/",
-      width: "mobile",
+      screen: "phone 320",
       kind: "on both sites",
       changedPixels: 0,
       totalPixels: 9,
@@ -77,21 +77,17 @@ describe("matchIntendedChanges", () => {
   });
 });
 
-describe("hasUnintendedVisualChange", () => {
-  test("is true for any Visual change when nothing is declared", () => {
-    const about: PageComparison = { page: "/about/", width: "desktop", kind: "removed page" };
-
-    expect(hasUnintendedVisualChange(matchIntendedChanges([about], []))).toBe(true);
+describe("hasUnintendedChange", () => {
+  test("is true when any change isn't intended", () => {
+    expect(hasUnintendedChange([{ intended: true }, { intended: false }])).toBe(true);
   });
 
-  test("is false when every Visual change was declared", () => {
-    const about: PageComparison = { page: "/about/", width: "desktop", kind: "removed page" };
-
-    expect(hasUnintendedVisualChange(matchIntendedChanges([about], ["/about/"]))).toBe(false);
+  test("is false when every change is intended", () => {
+    expect(hasUnintendedChange([{ intended: true }])).toBe(false);
   });
 
-  test("is false when a declared page has no Visual change", () => {
-    expect(hasUnintendedVisualChange(matchIntendedChanges([], ["/about/"]))).toBe(false);
+  test("is false when nothing changed", () => {
+    expect(hasUnintendedChange([])).toBe(false);
   });
 });
 

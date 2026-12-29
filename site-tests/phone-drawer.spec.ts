@@ -1,46 +1,31 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
+import { test } from "./width-test.ts";
+import { menuButton, siteMenu } from "./site-menu-steps.ts";
 import { unsearchableSite } from "./sites.ts";
 
-test.beforeEach(async ({ page }, testInfo) => {
-  test.skip(
-    testInfo.project.name !== "mobile",
-    "Only phones move Donate and sign-in into the drawer, as on the Old site",
-  );
+test.beforeEach(async ({ page }) => {
   await page.goto(unsearchableSite.url);
+  await menuButton(page).click();
 });
 
-test("on phones the header shows no link but the logo", async ({ page }) => {
-  const visibleLinks = page.getByRole("banner").getByRole("link").filter({ visible: true });
+function drawerLink(page: Page, name: string) {
+  return siteMenu(page).getByRole("link", { name, exact: true, includeHidden: true });
+}
 
-  await expect(visibleLinks).toHaveAccessibleName(/ home$/);
-});
+const accountLinks = [
+  { name: "Sign in", path: "m/" },
+  { name: "Create Account", path: "m/create-account" },
+  { name: "My Account", path: "m/account" },
+];
 
-test("on phones the drawer links to Donate", async ({ page }) => {
-  await page.locator("summary", { hasText: "Menu" }).click();
+for (const name of ["Donate", ...accountLinks.map((link) => link.name)]) {
+  test(`the drawer holds ${name} only on a narrow screen`, async ({ page, wide }) => {
+    await expect(drawerLink(page, name)).toBeVisible({ visible: !wide });
+  });
+}
 
-  await expect(page.getByRole("navigation", { name: "Site" }).getByRole("link", { name: "Donate" })).toBeVisible();
-});
-
-test("on phones the drawer's sign-in link goes to /m/", async ({ page }) => {
-  await page.locator("summary", { hasText: "Menu" }).click();
-
-  await page.getByRole("navigation", { name: "Site" }).getByRole("link", { name: "Sign in" }).click();
-
-  await expect(page).toHaveURL(new URL("m/", unsearchableSite.url).href);
-});
-
-test("on phones the drawer's Create Account link goes to /m/create-account", async ({ page }) => {
-  await page.locator("summary", { hasText: "Menu" }).click();
-
-  await page.getByRole("navigation", { name: "Site" }).getByRole("link", { name: "Create Account" }).click();
-
-  await expect(page).toHaveURL(new URL("m/create-account", unsearchableSite.url).href);
-});
-
-test("on phones the drawer's My Account link goes to /m/account", async ({ page }) => {
-  await page.locator("summary", { hasText: "Menu" }).click();
-
-  await page.getByRole("navigation", { name: "Site" }).getByRole("link", { name: "My Account" }).click();
-
-  await expect(page).toHaveURL(new URL("m/account", unsearchableSite.url).href);
-});
+for (const { name, path } of accountLinks) {
+  test(`the drawer's ${name} link goes to /${path}`, async ({ page }) => {
+    await expect(drawerLink(page, name)).toHaveJSProperty("href", new URL(path, unsearchableSite.url).href);
+  });
+}

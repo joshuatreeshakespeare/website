@@ -7,7 +7,7 @@ describe("imageFolder", () => {
   });
 
   test("names a page's folder after its path", () => {
-    expect(imageFolder("/romeo-%26-juliet-auditions/", "mobile")).toBe("mobile/romeo-%26-juliet-auditions");
+    expect(imageFolder("/romeo-%26-juliet-auditions/", "phone 320")).toBe("phone 320/romeo-%26-juliet-auditions");
   });
 
   test("joins a nested page's path with dashes", () => {

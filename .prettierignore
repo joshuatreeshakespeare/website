@@ -9,3 +9,4 @@ test-results/
 playwright-report/
 visual-changes/
 baseline/
+site-tests/*-snapshots/

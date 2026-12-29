@@ -9,13 +9,15 @@
     <script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" defer></script>
     {{- end }}
     <meta name="description" content="{{ .Description }}">
+    {{ partial "share-card.html" . }}
     {{- if not site.Params.searchable }}
     <meta name="robots" content="noindex">
     {{- end }}
   </head>
   <body>
+    <a class="skip-link visually-hidden" href="#main">Skip to main content</a>
     {{ partial "header.html" . }}
-    <main>
+    <main id="main" tabindex="-1">
       {{- partial "banner.html" . }}
       {{ block "main" . }}{{ end }}
     </main>

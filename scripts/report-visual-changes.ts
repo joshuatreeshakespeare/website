@@ -2,6 +2,12 @@ import { chromium, type Browser } from "@playwright/test";
 import { appendFile, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { accessibilityTreeOfPage } from "../harness/accessibility-tree-of-page.ts";
+import {
+  formatAccessibilityTreeReport,
+  matchAccessibilityTreeChanges,
+  type PageTrees,
+} from "../harness/accessibility-tree-changes.ts";
 import { buildSite } from "../harness/build-site.ts";
 import { pagePathsIn, serveFolder } from "../harness/built-folder.ts";
 import { comparePage, type Shoot } from "../harness/compare-page.ts";
@@ -9,18 +15,14 @@ import { compareScreenshots } from "../harness/compare-screenshots.ts";
 import { readChangedPaths } from "../harness/changed-paths.ts";
 import type { ListedPage } from "../harness/content-change-pages.ts";
 import { git } from "../harness/git.ts";
-import {
-  declareIntendedChanges,
-  hasUnintendedVisualChange,
-  matchIntendedChanges,
-} from "../harness/intended-changes.ts";
+import { declareIntendedChanges, hasUnintendedChange, matchIntendedChanges } from "../harness/intended-changes.ts";
 import { listPages } from "../harness/list-pages.ts";
 import { pageUrl } from "../harness/page-paths.ts";
 import { pairPages, type PagePair } from "../harness/page-pairs.ts";
 import { hugo as hugoRelease } from "../harness/hugo-release.ts";
 import { pinnedBinary, pinnedVersionFile } from "../harness/pinned-binary.ts";
-import { screens, screenWidths, type ScreenWidth } from "../harness/screens.ts";
 import { screenshotPage } from "../harness/screenshot-page.ts";
+import { visualChangeScreens } from "../harness/visual-change-screens.ts";
 import { formatVisualChangeReport, type MainSite, type PageComparison } from "../harness/visual-change-report.ts";
 
 const [base = "origin/main"] = process.argv.slice(2);
@@ -60,24 +62,58 @@ async function saveImages(images: Record<string, Buffer>): Promise<void> {
   }
 }
 
-async function shootAndCompare(browser: Browser, pair: PagePair, width: ScreenWidth): Promise<PageComparison> {
+type VisualChangeScreen = (typeof visualChangeScreens.screens)[number];
+
+async function shootAndCompare(browser: Browser, pair: PagePair, screen: VisualChangeScreen): Promise<PageComparison> {
   const siteUrls = { before: mainUrl, after: changeUrl };
-  const shoot: Shoot = (side) => screenshotPage(browser, screens[width], pageUrl(pair.page, siteUrls[side]));
-  const { comparison, images } = await comparePage(pair, width, { shoot, compareScreenshots });
+  const shoot: Shoot = (side) => screenshotPage(browser, screen.settings, pageUrl(pair.page, siteUrls[side]));
+  const { comparison, images } = await comparePage(pair, screen.name, { shoot, compareScreenshots });
   await saveImages(images);
   return comparison;
 }
 
-async function comparePages(pairs: PagePair[]): Promise<PageComparison[]> {
+async function readTrees(browser: Browser, { page }: PagePair, screen: VisualChangeScreen): Promise<PageTrees> {
+  const read = (siteUrl: string) => accessibilityTreeOfPage(browser, screen.settings, pageUrl(page, siteUrl));
+  return { page, screen: screen.name, before: await read(mainUrl), after: await read(changeUrl) };
+}
+
+type PagesCompared = { pages: PageComparison[]; trees: PageTrees[] };
+
+async function comparePages(pairs: PagePair[]): Promise<PagesCompared> {
   const browser = await chromium.launch();
-  const comparisons: PageComparison[] = [];
+  const compared: PagesCompared = { pages: [], trees: [] };
   for (const pair of pairs) {
-    for (const width of screenWidths) {
-      comparisons.push(await shootAndCompare(browser, pair, width));
+    for (const screen of visualChangeScreens.screens) {
+      compared.pages.push(await shootAndCompare(browser, pair, screen));
+      if (pair.kind === "on both sites") {
+        compared.trees.push(await readTrees(browser, pair, screen));
+      }
     }
   }
   await browser.close();
-  return comparisons;
+  return compared;
+}
+
+async function serveAndComparePages(scratch: string, mainSite: MainSite): Promise<PagesCompared> {
+  const mainPages = mainSite === "built" ? pagePathsIn(join(scratch, "main")) : [];
+  const servers = [serveFolder(join(scratch, "main"), mainPort), serveFolder(join(scratch, "change"), changePort)];
+  try {
+    return await comparePages(pairPages(mainPages, pagePathsIn(join(scratch, "change"))));
+  } finally {
+    servers.forEach((server) => server.stop());
+  }
+}
+
+async function buildAndComparePages() {
+  const scratch = await mkdtemp(join(tmpdir(), "visual-changes-"));
+  try {
+    const { mainSite, listedPages: mainListedPages } = await buildMain(scratch);
+    const changeListedPages = await buildChange(scratch);
+    const { pages, trees } = await serveAndComparePages(scratch, mainSite);
+    return { mainSite, mainListedPages, changeListedPages, pages, trees };
+  } finally {
+    await rm(scratch, { recursive: true, force: true });
+  }
 }
 
 async function publishReport(report: string): Promise<void> {
@@ -89,20 +125,23 @@ async function publishReport(report: string): Promise<void> {
 }
 
 await rm(reportFolder, { recursive: true, force: true });
-const scratch = await mkdtemp(join(tmpdir(), "visual-changes-"));
-const { mainSite, listedPages: mainListedPages } = await buildMain(scratch);
-const changeListedPages = await buildChange(scratch);
-const mainPages = mainSite === "built" ? pagePathsIn(join(scratch, "main")) : [];
-const servers = [serveFolder(join(scratch, "main"), mainPort), serveFolder(join(scratch, "change"), changePort)];
-const pages = await comparePages(pairPages(mainPages, pagePathsIn(join(scratch, "change"))));
-servers.forEach((server) => server.stop());
+const { mainSite, mainListedPages, changeListedPages, pages, trees } = await buildAndComparePages();
 const intendedPages = declareIntendedChanges({
   changedPaths: await readChangedPaths(base, git),
   description: process.env.PULL_REQUEST_DESCRIPTION ?? "",
   listedPages: [...mainListedPages, ...changeListedPages],
 });
 const match = matchIntendedChanges(pages, intendedPages);
-await publishReport(formatVisualChangeReport({ mainSite, ...match }));
-if (hasUnintendedVisualChange(match)) {
+const screensShot = {
+  engine: visualChangeScreens.engine,
+  screens: visualChangeScreens.screens.map(({ name }) => name),
+};
+const treeChanges = matchAccessibilityTreeChanges(trees, intendedPages);
+await publishReport(
+  [formatVisualChangeReport({ mainSite, ...match, screensShot }), formatAccessibilityTreeReport(treeChanges)].join(
+    "\n\n",
+  ),
+);
+if (hasUnintendedChange([...match.visualChanges, ...treeChanges])) {
   process.exitCode = 1;
 }

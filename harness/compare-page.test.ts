@@ -9,30 +9,30 @@ function compareWith(changedPixels: number) {
 
 describe("comparePage", () => {
   test("keeps only the after image of a new page", async () => {
-    const { images } = await comparePage({ page: "/workshop/", kind: "new page" }, "mobile", {
+    const { images } = await comparePage({ page: "/workshop/", kind: "new page" }, "phone 320", {
       shoot,
       compareScreenshots: compareWith(0),
     });
 
-    expect(images).toEqual({ "mobile/workshop/after.png": Buffer.from("after") });
+    expect(images).toEqual({ "phone 320/workshop/after.png": Buffer.from("after") });
   });
 
   test("keeps only the before image of a removed page", async () => {
-    const { images } = await comparePage({ page: "/workshop/", kind: "removed page" }, "mobile", {
+    const { images } = await comparePage({ page: "/workshop/", kind: "removed page" }, "phone 320", {
       shoot,
       compareScreenshots: compareWith(0),
     });
 
-    expect(images).toEqual({ "mobile/workshop/before.png": Buffer.from("before") });
+    expect(images).toEqual({ "phone 320/workshop/before.png": Buffer.from("before") });
   });
 
   test("marks a page only the change has as a new page", async () => {
-    const { comparison } = await comparePage({ page: "/workshop/", kind: "new page" }, "mobile", {
+    const { comparison } = await comparePage({ page: "/workshop/", kind: "new page" }, "phone 320", {
       shoot,
       compareScreenshots: compareWith(0),
     });
 
-    expect(comparison).toEqual({ page: "/workshop/", width: "mobile", kind: "new page" });
+    expect(comparison).toEqual({ page: "/workshop/", screen: "phone 320", kind: "new page" });
   });
 
   test("counts the changed pixels of a page on both sites", async () => {
@@ -43,7 +43,7 @@ describe("comparePage", () => {
 
     expect(comparison).toEqual({
       page: "/about/",
-      width: "desktop",
+      screen: "desktop",
       kind: "on both sites",
       changedPixels: 25,
       totalPixels: 1000,

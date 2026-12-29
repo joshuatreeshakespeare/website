@@ -1,0 +1,77 @@
+name: full-matrix
+
+on:
+  schedule:
+    - cron: "0 8 * * 1"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  site-tests:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    env:
+      SITE_TEST_RUN: Weekly on main
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: .bun-version
+      - run: bun install --frozen-lockfile
+      - name: List the browsers the site-test run needs
+        run: |
+          browsers=$(bun run --silent list:site-test-browsers)
+          echo "BROWSERS=$browsers" >> "$GITHUB_ENV"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .tools
+          key: hugo-${{ runner.os }}-${{ hashFiles('.hugo-version') }}
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ env.BROWSERS }}-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+      - run: bunx playwright install --with-deps $BROWSERS
+      - run: bun run test:full-matrix --shard=${{ matrix.shard }}/2 --reporter=dot,json
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: full-matrix-reports/shard-${{ matrix.shard }}.json
+      - if: "!cancelled()"
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: full-matrix-report-${{ matrix.shard }}
+          path: full-matrix-reports/
+          if-no-files-found: error
+
+  report-failure:
+    needs: site-tests
+    if: failure() && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: .bun-version
+      - run: bun install --frozen-lockfile
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: full-matrix-report-*
+          path: full-matrix-reports/
+          merge-multiple: true
+      - run: |
+          shopt -s nullglob
+          bun run report:full-matrix-failure "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" full-matrix-reports/*.json
+        env:
+          GH_TOKEN: ${{ github.token }}

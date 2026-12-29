@@ -1,11 +1,13 @@
 import { describe, expect, test } from "bun:test";
-import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { readFrontMatter } from "./read-front-matter.ts";
+import { scratchFolders } from "./scratch-folders.ts";
+
+const scratchFolder = scratchFolders();
 
 async function standInContent(files: Record<string, string>) {
-  const folder = await mkdtemp(join(tmpdir(), "content-"));
+  const folder = await scratchFolder("content-");
   await mkdir(join(folder, "about"));
   for (const [path, text] of Object.entries(files)) await writeFile(join(folder, path), text);
   return folder;

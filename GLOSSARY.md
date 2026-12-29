@@ -26,8 +26,12 @@ _Avoid_: Code change, technical change
 A difference in how a page looks between the live New site and a proposed change.
 _Avoid_: Pixel diff, regression, screenshot diff
 
+**Accessibility-tree change**:
+A difference in what a screen reader hears on a page, its headings, landmarks and names, between `main` and a proposed change.
+_Avoid_: ARIA diff, snapshot diff
+
 **Intended change**:
-A Visual change that a proposed change declares it means to make. A proposed change that declares none promises no Visual change at all.
+A Visual change or Accessibility-tree change that a proposed change declares it means to make. A proposed change that declares none promises neither at all.
 _Avoid_: Expected diff, allowed change
 
 **Bar**:
@@ -44,6 +48,10 @@ _Avoid_: Quick checks, PR checks
 **Slow tier**:
 The checks that run once a pull request is ready for review, again on each push while it isn't a draft, and on every push to main: the site tests and the Visual change report, in parallel.
 _Avoid_: Merge checks, full checks, nightly
+
+**Weekly full matrix**:
+The site tests at every engine and every Screen, run on main once a week outside the checks, so a bug that shows in only one engine at one Screen surfaces without slowing each change. It never blocks a change; a failure opens an issue.
+_Avoid_: Nightly, full run, cron tests
 
 ## Sites
 
@@ -85,6 +93,24 @@ The Test site built from stand-in content, which tests the theme.
 The Test site built from the real `content/` folder.
 _Avoid_: Real site, real built site
 
+## Screens
+
+**Screen**:
+A size and kind of device the site is tested at, such as the 320 phone, a tablet in portrait or landscape, desktop or a Letter page in print.
+_Avoid_: Viewport, device, breakpoint, width
+
+**Narrow**:
+A Screen below the site's one width breakpoint, where the stylesheet's mobile-first base applies.
+_Avoid_: Mobile, phone layout, small screen
+
+**Wide**:
+A Screen at or above the site's one width breakpoint, which may offer more but never anything a Narrow Screen can't reach.
+_Avoid_: Desktop layout, large screen
+
+**Firefox narrow**:
+Firefox at a phone's size with touch, standing in for a phone because Firefox can't be tested as one. It isn't Firefox for Android.
+_Avoid_: Firefox phone, Firefox mobile
+
 ## Measures
 
 **Timing record**:
@@ -106,6 +132,38 @@ _Avoid_: Synthetic monitoring, Lighthouse score
 **Visitor measure**:
 How a page loads in real visitors' browsers, with no identity attached.
 _Avoid_: RUM, real user monitoring, analytics
+
+**Color pair**:
+A foreground color and the background it's seen against, as they meet on a loaded page: text on its background, or a border, outline or icon on the color beside it.
+_Avoid_: Color combination, palette pair
+
+## Color vision
+
+**Color blindness**:
+A visitor's reduced ability, from birth, to tell some colors apart. It comes in Kinds and Severities. "Color-blind visitor" is fine.
+_Avoid_: Color vision deficiency, CVD, daltonism, colorblindness
+
+**Kind**:
+Which of the eye's three color receptors Color blindness affects: protan, deutan or tritan.
+_Avoid_: Type, red-green, blue-yellow, protanopia, protanomaly
+
+**Severity**:
+How strongly a Kind of Color blindness affects a visitor, from 0.1 (mild) to 1.0 (no working receptor of that Kind).
+_Avoid_: Degree, strength, level
+
+**Typical color vision**:
+Seeing colors with all three color receptors working. Its check also covers Grayscale, so it's labelled "typical + grayscale".
+_Avoid_: Normal vision, trichromat
+
+**Grayscale**:
+How a Color pair looks to a visitor who sees no color, only lightness.
+_Avoid_: Monochrome, monochromacy, achromatopsia
+
+## Browsers
+
+**Widely available**:
+Said of a web feature that every major browser has supported for at least 30 months.
+_Avoid_: Baseline (the Timing record), browser support
 
 ## Growth
 
